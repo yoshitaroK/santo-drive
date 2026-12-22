@@ -19,6 +19,7 @@ function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g
       for(let k=0;k<26;k++){e.fillStyle=pick(['#5a7a4a','#a8432e','#d9c79a','#3a4a5a','#8a5a2a','#c98d3a']);const w=rr(7,13),h=rr(22,46);e.fillRect(10+k*19,300-h,w,h)}
       for(let k=0;k<4;k++){const X=60+k*125+rr(-20,20),Y=rr(300,325);const c=pick(['#2d3646','#5b2e2a','#4b4a3a','#30303a','#6e5a48']);e.fillStyle='#8a5f45';e.beginPath();e.ellipse(X,Y,17,21,0,0,TAU);e.fill();e.fillStyle='#1c1512';e.beginPath();e.ellipse(X,Y-7,19,17,0,PI,0);e.fill();e.fillStyle=c;e.beginPath();e.ellipse(X,Y+66,40,50,0,PI,0);e.fill();e.fillRect(X-40,Y+64,80,70)}
       e.fillStyle='#3a2416';e.fillRect(0,430,Q,82)}
+    else if(zh&&SIN[i])SIN[i](e,Q);
     else{for(let r=0;r<5;r++){const Y=130+r*76;e.fillStyle='#6d5238';e.fillRect(8,Y,Q-16,7);e.fillStyle='rgba(0,0,0,.28)';e.fillRect(8,Y+7,Q-16,14);let u=14;while(u<Q-30){const w=i===5||i===11?rr(6,13):rr(12,30),h=rr(26,58);e.fillStyle=pick(i===6?['#e4567a','#f3c64a','#f0a6c0','#7aa04c','#fff2f0','#b06ad0','#4f7a36']:['#c9573a','#e2bf62','#56806a','#efe6d6','#7f4a58','#4c7290','#b7c4c9','#d98d4a','#2f3a4a']);e.fillRect(u,Y-h,w,h);e.fillStyle='rgba(255,255,255,.25)';e.fillRect(u+2,Y-h+3,2,h-8);u+=w+rr(1,6)}}}
     e.restore();
     // 手前：看板・枠・扉（ガラスの所は透明）
