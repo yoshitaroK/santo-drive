@@ -63,7 +63,11 @@ def rd(s, i, k='f'):
 def base(s, i):
     im = rd(s, i)
     if im is None: im = np.full((H, W, 3), 46, np.uint8); cv2.putText(im, f'{s} {i}', (int(60*Q), int(560*Q)), 0, 3*Q, (150, 150, 150), max(1, int(4*Q)), cv2.LINE_AA)
-    return im.astype(np.float32)
+    return grade(im, .5 if s[0] in 'HP' else 1.)
+def _lut(k): x = np.clip((np.arange(256)/255-.03*k)/(1-.03*k), 0, 1)*(1+.04*k); return (np.clip(x*(1-.26*k)+np.clip(x*x*(3-2*x), 0, 1)*.26*k, 0, 1)*255).astype(np.float32)
+LUT = {k: _lut(k) for k in (.5, 1.)}; YW = np.array([.0722, .7152, .2126], np.float32)
+def grade(im, k):                                            # 色の仕上げ：黒を少ししめて、明暗と色あいをわずかに強める（操作画面は半分の強さ）
+    x = LUT[k][im]; y = (x@YW)[..., None]; return y+(x-y)*(1+.06*k)
 def over(im, h):                                             # 透明な絵を重ねる
     if h is None: return
     if h.shape[0] != im.shape[0]: h = cv2.resize(h.astype(np.float32)*np.concatenate([np.repeat(h[..., 3:]/255., 3, 2), np.ones_like(h[..., 3:])], 2).astype(np.float32), im.shape[1::-1], interpolation=cv2.INTER_AREA); im *= 1-h[..., 3:]/255; im += h[..., :3]
@@ -81,7 +85,7 @@ def frame(f):
             t = f-PH0-k*3; e = ease((t+5)/15); q = 1-smooth((f-(PH1-10))/9); al = np.clip((t+5)/8, 0, 1)*q
             if al <= 0: continue
             dy = 70*(1-e)+46*(1-q); X = round((x-SW/2-BZ)*Q); Y = round((PY+dy)*Q); paste(im, np.zeros((shB.shape[0], shB.shape[1], 3), np.float32), shB[..., None], X-g, Y-g+int(14*Q), al); paste(im, body, mB, X, Y, al)
-            sc = rd(ps, min(f-PH0, 55)); sc = np.full((sh, sw, 3), 60, np.float32) if sc is None else sc.astype(np.float32); hd = rd(ps, min(f-PH0, 55), 'h')
+            sc = rd(ps, min(f-PH0, 55)); sc = np.full((sh, sw, 3), 60, np.float32) if sc is None else grade(sc, .5); hd = rd(ps, min(f-PH0, 55), 'h')
             if hd is not None: sc = cv2.resize(sc, (max(sc.shape[1], sw), round(max(sc.shape[1], sw)*sc.shape[0]/sc.shape[1])), interpolation=cv2.INTER_CUBIC); over(sc, hd)
             paste(im, cv2.resize(sc, (sw, sh), interpolation=cv2.INTER_AREA), mS, X+bz, Y+bz, al); labels[k].draw(im, ease((t-4)/14), q, 0)
     if s in TEMP and s[0] == 'S': temp.draw(im, 1)
