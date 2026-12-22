@@ -150,4 +150,5 @@
 - 指の操作（◀▶▲▼・スティック・見回し・画面の大きさごとの配置）: `node dev/touch-pad.js`　／　ハンドル操作: `node dev/touch.js`
 - 操作ボタンの見た目を画面の大きさごとに撮る: `node dev/pad-shot.js`
 - 「指が離れた」という知らせが届かなかったとき: `node dev/touch-lost.js`（動かなくなったり、踏みっぱなしになったりしないか）
+- 紹介ページの写真を撮り直す: `python3 dev/photos.py`（街の名前を付けると、その街だけ）
 - 画面の撮影: `node dev/shot.js d '[{"js":"start()","n":3,"f":"a"}]'`（d=パソコン、p=スマホ縦、h=紹介写真用の高精細）。画像は WORK に出る。まとめて見るのは `dev/mont.py`
