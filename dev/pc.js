@@ -1,0 +1,23 @@
+// パソコンの操作（矢印キー・マウス）と、版の番号・新しい版のお知らせの確認： node dev/pc.js
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(async()=>{const S=process.env.WORK||require('os').tmpdir(),D=path.resolve(__dirname,'..');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+let n=0,ng=0;const er=[],ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×',m,c?'':'→ '+JSON.stringify(x))},VER=fs.readFileSync(D+'/version.txt','utf8').trim();
+// 本物のアドレスのかわりに、手元のファイルを返す。net で version.txt の答えを変える
+async function open(ctx,net){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+  await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});if(u.host!=='santo.test')return r.abort();
+    if(u.pathname==='/version.txt')return net.v==null?r.abort():r.fulfill({body:net.v,contentType:'text/plain'});return r.fulfill({path:D+'/index.html',contentType:'text/html'})});
+  await p.goto('https://santo.test/');await p.waitForFunction('window.__ready',null,{timeout:150000});await p.evaluate('draw=()=>{};0');
+  return{p,c,until:(js,ms=4000)=>p.waitForFunction(js,null,{timeout:ms,polling:40}).then(()=>true,()=>false),st:()=>p.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))).then(()=>({steer:+input.steer.toFixed(2),gas:input.gas,brake:input.brake,turn:input.turn,v:+me.v.toFixed(2),lookY:+lookY.toFixed(2),n:held.size}))')}}
+await Promise.all([(async()=>{const{p,until,st}=await open({viewport:{width:1280,height:720}},{v:VER+'\n'}),mid=async s=>{const r=await p.locator(s).boundingBox();return[r.x+r.width/2,r.y+r.height/2]};
+  ok('同じ版なら 番号だけ',await p.textContent('#ver')==='版 '+VER,await p.textContent('#ver'));await p.click('.town.D');await p.click('#go');await until('!menuOpen');await p.evaluate('for(const c of cars)c.on=false;0');
+  await p.keyboard.down('ArrowUp');ok('↑で進む',await until('me.v>2'),await st());await p.keyboard.down('ArrowRight');ok('→で右へ切れる',await until('input.steer>.9'),await st());await p.keyboard.up('ArrowRight');ok('離すと戻る',await until('input.steer===0'),await st());await p.keyboard.up('ArrowUp');
+  await p.keyboard.down('a');ok('Aで左へ切れる',await until('input.steer<-.9'),await st());await p.keyboard.up('a');await until('input.steer===0');await p.keyboard.down('ArrowDown');ok('↓で止まってバック',await until('me.v<-1',8000),await st());await p.keyboard.up('ArrowDown');
+  await p.evaluate('goTown("D");for(const c of cars)c.on=false;0');await p.mouse.move(...await mid('#gas'));await p.mouse.down();ok('マウスで▲を押すと進む',await until('me.v>1.5'),await st());await p.mouse.move(...await mid('#brk'),{steps:4});let s=await st();ok('押したまま▼へ動かすとブレーキ',s.brake===1&&!s.gas,s);await p.mouse.move(640,300,{steps:3});await p.mouse.up();s=await st();ok('外で離しても残らない',!s.gas&&!s.brake&&!s.n,s);
+  await p.mouse.move(...await mid('#bl'));await p.mouse.down();ok('マウスで◀を押すと左へ',await until('input.steer<-.5'),await st());await p.mouse.up();ok('離すと戻る（マウス）',await until('input.steer===0'),await st());
+  await p.mouse.move(640,260);await p.mouse.down();await p.mouse.move(790,290,{steps:6});s=await st();ok('画面をドラッグすると見回せる',Math.abs(s.lookY)>.5&&!s.gas,s);await p.mouse.up();ok('離すと前に戻る',await until('lookY===0'),await st());
+  await p.keyboard.press('c');ok('Cで視点が変わる',await p.evaluate('view')===1);await p.keyboard.press('m');ok('Mでメニュー',await p.evaluate('menuOpen'))})(),
+ (async()=>{const net={v:'9.9-abcde\n'},{p,until}=await open({viewport:{width:844,height:326},hasTouch:true,isMobile:true},net);ok('新しい版があると知らせる',await until('$("ver").textContent.includes("新しい版")'),await p.textContent('#ver'));
+  await Promise.all([p.waitForURL('**/?v=9.9-abcde',{timeout:20000}),p.tap('#ver')]).then(()=>ok('押すと読み込み直す',true),e=>ok('押すと読み込み直す',false,e.message))})(),
+ (async()=>{const{p,until}=await open({viewport:{width:844,height:326},hasTouch:true,isMobile:true},{v:null});ok('つながらなくても 番号は出る',await p.textContent('#ver')==='版 '+VER,await p.textContent('#ver'));await p.tap('#go');await until('!menuOpen');await p.tap('#gas');await p.tap('#place');await until('menuOpen');await p.tap('#ver');
+  const t=await p.textContent('#tlog');ok('番号を押すと記録が見える',await p.locator('#tlog').isVisible()&&t.includes(VER)&&/start .*右/.test(t),t);await p.screenshot({path:S+'/tlog.png'});await p.tap('#ver');ok('もう一度押すと消える',!await p.locator('#tlog').isVisible())})()]);
+ok('ページのエラーなし',!er.length,er);console.log(ng?`×が ${ng}件（${n}件中）`:`全部○（${n}件）`);await b.close();process.exit(ng?1:0)})().catch(e=>{console.error(e);process.exit(2)});

@@ -4,7 +4,7 @@ for(const[n,w,h]of[['q1',360,640],['q2',780,390]]){const c=await b.newContext({v
 await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});
 await p.evaluate(()=>{(0,eval)('window.__draw=draw;draw=()=>{}')}); // 描画を止めて操作だけ確認
-await p.waitForTimeout(300);await p.tap('.town.L');await p.tap('#segt [data-k="1"]');await p.tap('#go');await p.waitForTimeout(300);
+await p.waitForTimeout(300);await p.tap('.town.L');await p.tap('#segt [data-k="1"]');await p.tap('#go');await p.waitForTimeout(300);await p.evaluate(()=>{(0,eval)('setCtl(2)')});
 const cd=await c.newCDPSession(p);const bb=await p.locator('#wheel').boundingBox(),g=await p.locator('#gas').boundingBox(),k=await p.locator('#brk').boundingBox();
 const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,R=bb.width*.4,P=(a)=>({x:cx+Math.sin(a)*R,y:cy-Math.cos(a)*R,id:1}),G={x:g.x+g.width/2,y:g.y+g.height/2,id:2};
 await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[P(0)]});await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[P(0),G]});

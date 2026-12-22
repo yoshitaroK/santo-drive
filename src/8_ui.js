@@ -15,22 +15,18 @@ let toastT=0;function toast(a,b,c){const t=$('toast');t.firstElementChild.textCo
 function setTime(i,now){timeIdx=i;if(now){timeT=1;applyTime(i)}else timeT=0;$('ltime').textContent=TIMES[i].n;for(const b of $('segt').children)b.setAttribute('aria-pressed',+b.dataset.k===i);store.set('t',i)}
 function setView(i){view=i;$('lview').textContent=VIEWS[i];heroG.body.visible=i!==2;cockpit.visible=i===2;for(const w of wheelsM)w.visible=i!==2;camP.set(me.x-me.fx*7,3.5,me.z-me.fz*7);camH=me.h;steerM.parent.visible=innerWidth>innerHeight;resize()}
 function selectTown(k){selTown=k;for(const b of document.querySelectorAll('.town'))b.setAttribute('aria-pressed',b.dataset.t===k);$('go').textContent=(playing&&curTown===k?'つづきを走る':TOWN[k].name+'を走る')}
-function openMenu(){$('menu').hidden=false;$('hud').hidden=true;input.gas=input.brake=0;input.keys={};selectTown(curTown||selTown);menuOpen=true;resize()}
+function openMenu(){$('menu').hidden=false;$('hud').hidden=true;letGo();selectTown(curTown||selTown);menuOpen=true;checkVer();resize()}
 let menuOpen=true;
 function start(){const fresh=!playing||curTown!==selTown;playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;if(fresh){goTown(selTown);curTown=selTown;townUI(selTown);toast(TOWN[selTown].name,TOWN[selTown].side<0?'左側通行です':'右側通行です',TOWN[selTown].sign)}setView(view);resize()}
 function townUI(k){const t=TOWN[k];$('pname').textContent=t.name;$('pside').textContent=t.side<0?'左側通行':'右側通行';$('place').style.background=t.sign;U.uGlow.value.setRGB(...t.glow)}
 function bindUI(){
   for(const b of document.querySelectorAll('.town'))b.onclick=()=>{selectTown(b.dataset.t)};for(const b of $('segt').children)b.onclick=()=>setTime(+b.dataset.k);for(const b of $('segq').children)b.onclick=()=>{perfOff=false;prevF=noGain=0;setQuality(b.dataset.q)};
   $('go').onclick=start;$('place').onclick=$('mapb').onclick=openMenu;$('bview').onclick=()=>setView((view+1)%4);$('btime').onclick=()=>setTime((timeIdx+1)%3);$('bfix').onclick=backToRoad;$('bsnd').onclick=toggleSound;
-  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'ハンドルを回して曲がります。止まってからブレーキを押すとバック';
-  const wh=$('wheel');let a0=0,base=0,pid=null;const ang=e=>{const r=wh.getBoundingClientRect();return atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
-  wh.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{wh.setPointerCapture(pid)}catch{}a0=ang(e);base=input.steer*WMAX;input.drag=true;input.kb=false});
-  wh.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=wh.getBoundingClientRect(),d=hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);const a=ang(e);if(d<14){a0=a;return}base=clamp(base+angDiff(a,a0),-WMAX,WMAX);a0=a;input.steer=base/WMAX});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;input.drag=false;input.kb=true};for(const t of['pointerup','pointercancel','lostpointercapture'])wh.addEventListener(t,up);
-  for(const[id,k]of[['gas','gas'],['brk','brake']]){const b=$(id),ids=new Set(),set=()=>{input[k]=ids.size?1:0;b.classList.toggle('on',ids.size>0)};b.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{b.setPointerCapture(e.pointerId)}catch{}set()});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,e=>{ids.delete(e.pointerId);set()})}
+  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'左の◀▶で曲がり、右の▲で進みます。▼はブレーキ、止まってから押すとバック。画面をなぞると、まわりを見られます';
+  bindHands();
   addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')backToRoad();if(k==='m'||k==='Escape')openMenu()});
-  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener('blur',()=>{input.keys={}});
-  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());$('view').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});
+  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
   addEventListener('resize',()=>{resize();steerM.parent.visible=innerWidth>innerHeight})}
 const WMAX=1.9;
 /* 音（初期状態は消音） */

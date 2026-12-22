@@ -2,7 +2,7 @@
    新潟風・上海風の街で使う表面（水田、瓦、川、光る壁、大画面）
    ============================================================ */
 /* 遠くの山並み：方角と高さから絵を引き、その時間の日ざしで照らして、かすみをかける */
-const MTNF=`uniform sampler2D mA,mB;uniform float uMtn,uTod;
+const MTNF=`uniform sampler2D mA,mB;uniform float uTod;
 vec3 mtn(vec3 d,vec3 c,float lod){if(uMtn<.002||d.y>.205||d.y<-.02)return c;float el=asin(d.y)*57.29578;vec2 u=vec2(atan(d.x,-d.z)/6.28318+.5,(max(el,-.1)+.35)/12.);vec4 a=textureLod(mA,u,lod);if(a.a<.004)return c;vec4 b=textureLod(mB,u,lod);
 float sh=uTod<.5?b.r:uTod<1.5?b.g:b.b;sh*=sh;vec3 al=g2l(a.rgb);float sn=smoothstep(.20,.55,al.g);al=mix(al*vec3(.80,.74,.86),al,sn);vec3 L=al*(uSunC*sh*(uTod>.5&&uTod<1.5?1.25:1.)+shI(vec3(0.,.9,.2))*.95)*.31831;
 float D=(b.a-.35)*32308.+3000.,f=1.-exp(-D*(uTod<.5?.000040:uTod<1.5?.000046:.00007)*(1.25-.55*smoothstep(0.,5.,el)));vec3 hz=skyC(normalize(vec3(d.x,.13,d.z)),5.)*(uTod<.5?vec3(.80,.90,1.02):vec3(.92,.90,.98));return mix(c,mix(L,hz,max(f,smoothstep(.5,-.15,el)*.55)),a.a*uMtn);}`;
