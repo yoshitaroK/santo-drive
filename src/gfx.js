@@ -177,7 +177,7 @@ k*=SHK;
 #endif
 gC=c*lc*k*(1.-.35*q.z)*mix(.6,1.,smoothstep(0.,.5,f.y));gF=.055;
 em=alb*mix(.0,1.5,uNight)*step(.74,f.y)*(1.-gM);alb*=.9;ao=mix(.55,1.,smoothstep(0.,.6,vP.y));`,
-sign:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.35;em=alb*mix(.0,2.6,smoothstep(.15,1.,uNight));alb*=.8;`,
+sign:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.35;em=alb*mix(.0,2.6,smoothstep(.15,1.,uNight));em*=vC;alb*=.8;`,
 ground:`
 #ifdef DECAL
 if(texture2D(tC,vU).a<.45)discard;

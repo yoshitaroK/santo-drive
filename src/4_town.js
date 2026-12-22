@@ -91,8 +91,8 @@ function row(t,e,k,st){const L=[];let s=e.tr[0]*.4,end=e.len-e.tr[1]*.4;
 const addR=roads.filter(r=>r.add);
 
 function treeAt(t,x,z,s,col){if(roadDist(x,z)<.4)return;trees.push([cur,x,z,s,rnd()*TAU,col]);solid(x,z,.5,.5)}
-function sign(id,P,x0,x1,y0,y1,zf){ // 壁の看板（正面向き）
-  const a=P(x0,zf,y0);B(SG[id][4]||'sign',a[0],a[2]).quad(a,P(x1,zf,y0),P(x1,zf,y1),P(x0,zf,y1),[1,1,1],SG[id])}
+function sign(id,P,x0,x1,y0,y1,zf,cc=[1,1,1]){ // 壁の看板（正面向き）。cc=夜の明るさ
+  const a=P(x0,zf,y0);B(SG[id][4]||'sign',a[0],a[2]).quad(a,P(x1,zf,y0),P(x1,zf,y1),P(x0,zf,y1),cc,SG[id])}
 function board(id,x,y,z,r,w,h,back,k='#5c6066',cc=[1,1,1]){const c=cos(r)*w/2,s=-sin(r)*w/2,nx=sin(r)*.06,nz=cos(r)*.06,g=B(SG[id][4]||'sign',x,z);
   g.quad([x-c+nx,y,z-s+nz],[x+c+nx,y,z+s+nz],[x+c+nx,y+h,z+s+nz],[x-c+nx,y+h,z-s+nz],cc,SG[id]);
   if(back)g.quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],cc,SG[id]);else B('prop',x,z).quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],lin(k))}

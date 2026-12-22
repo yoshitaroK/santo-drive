@@ -33,7 +33,7 @@ function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g
     if(i===2){R('#e8842c',0,92,Q,8);R('#fff',0,100,Q,5)}
     if(i===6||i===10||i===1)for(let k=0;k<16;k++){g.fillStyle=k%2?'#efe9dc':s[1];g.beginPath();g.moveTo(k*32,112);g.lineTo(k*32+32,112);g.lineTo(k*32+32,158);g.arc(k*32+16,158,16,0,PI);g.fill()}
     g.restore()});
-  const o=c=>{const t=tex(c,false);t.anisotropy=min(maxAniso,8);return t};return mat('shop',[o(F),o(I)],zh?{SHK:'.34'}:undefined)}
+  const o=c=>{const t=tex(c,false);t.anisotropy=min(maxAniso,8);return t};return mat('shop',[o(F),o(I)],zh?{SHK:'.42'}:undefined)}
 
 /* 看板・標識・文字のまとめ画像（2048×2048） */
 const SG={};      // 名前 → uv
