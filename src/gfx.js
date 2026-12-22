@@ -327,7 +327,7 @@ const GRADE={ex:1,bk:.06,sat:1.2,lf:V3(),gn:V3(1,1,1),vg:.42,ray:0,sc:V3()};
 let envT_=0;const _sp=V3();
 function draw(){const r=renderer;r.info.reset();scene.updateMatrixWorld();r.setClearColor(0,1);
   const cx=menuOpen?camera.position.x+camF.x*70:me.x+camF.x*24,cz=menuOpen?camera.position.z+camF.z*70:me.z+camF.z*24;const ch=updateRegion(menuOpen?cx:me.x+camF.x*40,menuOpen?cz:me.z+camF.z*40);updateDyn(menuOpen?cx:me.x+camF.x*12,menuOpen?cz:me.z+camF.z*12);
-  const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(++envT_%GQ.envN===0)envStep(ex,1.7,ez);heroG.visible=hv}
+  const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(!regJob&&++envT_%GQ.envN===0)envStep(ex,1.7,ez);/* 影の地図を作っているあいだは、映り込みの更新を休む（1コマに重さを重ねない） */heroG.visible=hv}
   camera.updateMatrixWorld();if(reflRT&&camera.position.y<60)drawMirror();
   r.setRenderTarget(mainRT);r.render(scene,camera);
   if(GQ.ao){const u=pm.ao.uniforms;u.d.value=mainRT.depthTexture;u.pi.value.copy(camera.projectionMatrixInverse);u.px.value.set(1/aoRT.width,1/aoRT.height);u.k.value=camera.projectionMatrix.elements[0]*.5;blit(pm.ao,aoRT);const b=pm.aob.uniforms;b.t.value=aoRT.texture;b.s.value.set(1/aoRT.width,0);blit(pm.aob,aoRT2);b.t.value=aoRT2.texture;b.s.value.set(0,1/aoRT.height);blit(pm.aob,aoRT)}
