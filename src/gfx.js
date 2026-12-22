@@ -255,9 +255,10 @@ function fitShadow(cam,x,y,z,R,hy,far){const d=U.uSunD.value,up=abs(d.y)>.98?V3(
 /* 影・空の見え方・街灯の地図。走行中は裏で数コマに分けて作り、できたら差し替える（一瞬の重さを出さないため） */
 let shRTb,visRTb,lampRTb,regJob=null;
 function regBegin(x,z){const j={x:round(x/8)*8,z:round(z/8)*8,s:0};fitShadow(shCamS,j.x,0,j.z,REG*.46,46,2200);j.m=new T.Matrix4().multiplyMatrices(shCamS.projectionMatrix,shCamS.matrixWorldInverse);
-  j.near=stat.filter(o=>{const s=o.userData.bs;return s&&hypot(s.x-j.x,s.z-j.z)-s.r<REG*(U.uSunD.value.y<.3?1.3:.8)});j.low=j.near.filter(o=>!o.userData.tree);
+  j.near=stat.filter(o=>{const s=o.userData.bs;return s&&hypot(s.x-j.x,s.z-j.z)-s.r<REG*(U.uSunD.value.y<.3?1.3:.8)});j.near.sort((a,b)=>triN(b)-triN(a));j.low=j.near.filter(o=>!o.userData.tree);
   topCam.position.set(j.x,380,j.z);topCam.up.set(0,0,-1);topCam.lookAt(j.x,0,j.z);topCam.left=-REG/2;topCam.right=REG/2;topCam.top=REG/2;topCam.bottom=-REG/2;topCam.near=1;topCam.far=400;topCam.updateProjectionMatrix();topCam.updateMatrixWorld(true);return j}
-const part=(L,i,n)=>L.slice(floor(L.length*i/n),floor(L.length*(i+1)/n));
+/* 面の多い順に配って、どのコマも同じくらいの重さにする */
+const triN=o=>o.userData.tc||(o.userData.tc=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)),part=(L,i,n)=>n<2?L:L.filter((_,q)=>q%n===i);
 function regStep(j,n,m){const s=j.s++;
   if(s<n){swapDraw(part(j.near,s,n),shCamS,shRTb,stat,s>0);return false}
   if(s<n+m){swapDraw(part(j.low,s-n,m),topCam,topRT,stat,s>n);return false}
