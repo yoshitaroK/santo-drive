@@ -215,6 +215,8 @@ function stand(x,z){const p=B('prop',x,z),w=lin('#8a6d4c'),w2=lin('#a58a64');B('
 function busStop(x,z,r){const P=locP(x,z,r),p=B('prop',x,z),w=lin('#7a624a');four(P,x,z,1.7,.95,.1,2.35,3,[2,2,2,0],'noka',[.95,.9,.85]);const q=P(0,.97);p.box(q[0],.1,q[2],2.9,2.05,.05,r,lin('#1f1a15'));p.box(q[0],.45,q[2]+.03,2.6,.08,.05,r,lin('#a08562'));kiri(P,x,z,r,1.7,.95,2.35,lin('#6d4a3a'),1,.35,.3,.45,'#7a624a',0);B('solid',x,z).box(x,0,z,4,.12,2.6,r,lin('#a9a59b'));solid(x,z,3.4,1.9,r);
   const b=P(2.9,1.7);p.cyl(b[0],0,b[2],.05,.05,2.4,lin('#d9dcda'),6);p.cyl(b[0],0,b[2],.28,.26,.18,lin('#8f8b82'),10);board('busN',b[0],1.55,b[2],r+PI/2,.52,1.04,1);glow(q[0],2.1,q[2]+.4,2.6,'#fff0d0');pool(q[0],q[2]+1.4,3.2,'#ffe6b8',.6)}
 /* 平野の続き：遠くまで田んぼ、屋敷林、送電線 */
+/* とても遠い木のかたまり用の、面の少ない玉 */
+const BALLF=(g=>{g.attributes.normal.array.set(g.attributes.position.array);return g})(new T.IcosahedronGeometry(1,0));
 function farPlain(){const old=cur;cur='F';const gx=54,gz=98,W=2.2,ins=(x,z)=>inPoly(PLAIN,x,z)&&!(x>-191&&x<191&&z>589&&z<961);
   for(let i=-36;i<28;i++)for(let j=0;j<18;j++){const x0=-190+i*gx,x1=x0+gx,z0=570+j*gz,z1=z0+gz;let a=x0+W/2,b=x1-W/2,c=z0+W,d=z1-W;const mx=(x0+x1)/2,mz=(z0+z1)/2;
       // 島ととなり合う所は島の境で切る
@@ -225,7 +227,7 @@ function farPlain(){const old=cur;cur='F';const gx=54,gz=98,W=2.2,ins=(x,z)=>inP
   // 遠くの集落と屋敷林
   for(let i=0;i<46;i++){const a=rr(-.12,.62)*TAU*.62+PI*.36,R=170+pow(rnd(),1.3)*1150,x=clamp(cos(a)*R,-1500,1100),z=840+sin(a)*R;if(!ins(x,z)||!ins(x-40,z-30)||(x>-300&&x<300&&z<1070))continue;const g=B('land',x,z),n=floor(rr(3,8)),k=lin('#2f4a27');
     for(let j=0;j<n;j++){const X=x+rr(-42,42),Z=z+rr(-20,20),w=rr(10,15),d=rr(7,9),h=rr(3.4,5.8),r=pick([0,PI/2]),P=locP(X,Z,r),c=lin(pick(['#d9d4c6','#c9c2b2','#8a7a66','#b9b5aa']));g.box(X,-.3,Z,w,h+.3,d,r,c,{ao:.7});gable(g,P,w+1.4,d+1,h,2.5,lin(pick(KAWARA)),.5,c)}
-    for(let j=0;j<n*3;j++){const X=x+rr(-52,52),Z=z-rr(-6,26),s=rr(2.4,4.6);g.ball(X,s*.95,Z,s,k.map(v=>v*rr(.75,1.3)),0,rr(.95,1.7),1)}}
+    for(let j=0;j<n*3;j++){const X=x+rr(-52,52),Z=z-rr(-6,26),s=rr(2.4,4.6);const c=k.map(v=>v*rr(.75,1.3)),sy=rr(.95,1.7);hypot(X,Z-775)<430?g.ball(X,s*.95,Z,s,c,0,sy,0):g.geom(BALLF,new T.Matrix4().makeScale(s,s*sy,s).setPosition(X,s*.95,Z),c)}}
   // 送電線の鉄塔
   {const L=[];for(let i=0;i<8;i++)L.push([-760+i*235,1190+i*34-pow(i-3.5,2)*3]);L.forEach((p,i)=>{const[x,z]=p;if(!ins(x,z))return;const g=B('land',x,z),c=lin('#8d9698'),h=44;for(const[u,v]of[[1,1],[1,-1],[-1,-1],[-1,1]]){g.beam([x+u*3.6,-.4,z+v*3.6],[x+u*.9,30,z+v*.9],.34,c);g.beam([x+u*.9,30,z+v*.9],[x+u*.35,h,z+v*.35],.26,c);for(let q=0;q<5;q++){const a=q/5,b=(q+1)/5,A=lerp(3.6,.9,a),C=lerp(3.6,.9,b),y0=a*30,y1=b*30;g.beam([x+u*A,y0,z+v*A],[x+(v)*C,y1,z-u*C],.16,c)}}for(const[y,w]of[[31,8],[36,7],[41,6]])for(const s of[-1,1]){g.beam([x,y+1.4,z],[x,y,z+s*w],.2,c);g.beam([x,y,z],[x,y,z+s*w],.2,c)}
       if(i&&ins(...L[i-1]))for(const[y,w]of[[31,8],[36,7],[41,6]])for(const s of[-1,1]){const q=L[i-1];let pr=null;for(let k=0;k<=8;k++){const t=k/8,P=[lerp(q[0],x,t),y-1.6-9*4*t*(1-t)*.6,lerp(q[1],z,t)+s*w];if(pr)wires.X.push(...pr,...P);pr=P}}})}

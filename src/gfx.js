@@ -255,9 +255,10 @@ function fitShadow(cam,x,y,z,R,hy,far){const d=U.uSunD.value,up=abs(d.y)>.98?V3(
 /* 影・空の見え方・街灯の地図。走行中は裏で数コマに分けて作り、できたら差し替える（一瞬の重さを出さないため） */
 let shRTb,visRTb,lampRTb,regJob=null;
 function regBegin(x,z){const j={x:round(x/8)*8,z:round(z/8)*8,s:0};fitShadow(shCamS,j.x,0,j.z,REG*.46,46,2200);j.m=new T.Matrix4().multiplyMatrices(shCamS.projectionMatrix,shCamS.matrixWorldInverse);
-  j.near=stat.filter(o=>{const s=o.userData.bs;return s&&hypot(s.x-j.x,s.z-j.z)-s.r<REG*(U.uSunD.value.y<.3?1.3:.8)});j.low=j.near.filter(o=>!o.userData.tree);
+  j.near=stat.filter(o=>{const s=o.userData.bs;return s&&hypot(s.x-j.x,s.z-j.z)-s.r<REG*(U.uSunD.value.y<.3?1.3:.8)});j.near.sort((a,b)=>triN(b)-triN(a));j.low=j.near.filter(o=>!o.userData.tree);
   topCam.position.set(j.x,380,j.z);topCam.up.set(0,0,-1);topCam.lookAt(j.x,0,j.z);topCam.left=-REG/2;topCam.right=REG/2;topCam.top=REG/2;topCam.bottom=-REG/2;topCam.near=1;topCam.far=400;topCam.updateProjectionMatrix();topCam.updateMatrixWorld(true);return j}
-const part=(L,i,n)=>L.slice(floor(L.length*i/n),floor(L.length*(i+1)/n));
+/* 面の多い順に配って、どのコマも同じくらいの重さにする */
+const triN=o=>o.userData.tc||(o.userData.tc=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1)),part=(L,i,n)=>n<2?L:L.filter((_,q)=>q%n===i);
 function regStep(j,n,m){const s=j.s++;
   if(s<n){swapDraw(part(j.near,s,n),shCamS,shRTb,stat,s>0);return false}
   if(s<n+m){swapDraw(part(j.low,s-n,m),topCam,topRT,stat,s>n);return false}
@@ -275,7 +276,7 @@ let envA,envB_,envCam,envI=0,envFace=0,reflRT,mirCam=new T.PerspectiveCamera();
 mirCam.layers.set(1);
 function initEnv(){const mk=()=>new T.WebGLCubeRenderTarget(GQ.env,{type:T.HalfFloatType,format:T.RGBAFormat,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});envA=mk();envB_=mk();envCam=new T.CubeCamera(.5,1500,envA);for(const c of envCam.children)c.layers.set(1);U.uEnv.value=envB_.texture}
 const pedLim=n=>{for(const k of pedM)k.m.count=(n?k.n1:k.n2)|0};
-function envStep(x,y,z,all){const n=all?6:1,hid=(GQ.fast?dynCast.concat(heroG):[heroG]).filter(o=>o.visible);for(const o of hid)o.visible=false;for(let i=0;i<n;i++){const rt=envI?envB_:envA,f=envFace;if(f===0){envCam.position.set(x,y,z);envCam.updateMatrixWorld(true)}const g=rt.texture.generateMipmaps;rt.texture.generateMipmaps=f===5;U.uPass.value=1;renderer.setRenderTarget(rt,f);renderer.render(scene,envCam.children[f]);rt.texture.generateMipmaps=true;U.uPass.value=0;envFace=(f+1)%6;if(envFace===0){U.uEnv.value=rt.texture;envI^=1}}for(const o of hid)o.visible=true}
+function envStep(x,y,z,all){const n=all?6:1,hid=(GQ.fast?dynCast.concat(heroG,chunks.filter(c=>c.tree&&hypot(c.x-x,c.z-z)-c.r>100).map(c=>c.o)):[heroG]).filter(o=>o.visible);/* スマホでは、映り込みの中の遠い木をはぶく */for(const o of hid)o.visible=false;for(let i=0;i<n;i++){const rt=envI?envB_:envA,f=envFace;if(f===0){envCam.position.set(x,y,z);envCam.updateMatrixWorld(true)}const g=rt.texture.generateMipmaps;rt.texture.generateMipmaps=f===5;U.uPass.value=1;renderer.setRenderTarget(rt,f);renderer.render(scene,envCam.children[f]);rt.texture.generateMipmaps=true;U.uPass.value=0;envFace=(f+1)%6;if(envFace===0){U.uEnv.value=rt.texture;envI^=1}}for(const o of hid)o.visible=true}
 const _bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
 function drawMirror(){const c=camera,Y=U.uMirY.value;mirCam.matrixAutoUpdate=false;const m=new T.Matrix4().set(1,0,0,0,0,-1,0,2*Y,0,0,1,0,0,0,0,1);mirCam.matrixWorld.multiplyMatrices(m,c.matrixWorld);
   // 上下をひっくり返した分、画面の上下も入れ替えて面の表裏を保つ
@@ -327,7 +328,7 @@ const GRADE={ex:1,bk:.06,sat:1.2,lf:V3(),gn:V3(1,1,1),vg:.42,ray:0,sc:V3()};
 let envT_=0;const _sp=V3();
 function draw(){const r=renderer;r.info.reset();scene.updateMatrixWorld();r.setClearColor(0,1);
   const cx=menuOpen?camera.position.x+camF.x*70:me.x+camF.x*24,cz=menuOpen?camera.position.z+camF.z*70:me.z+camF.z*24;const ch=updateRegion(menuOpen?cx:me.x+camF.x*40,menuOpen?cz:me.z+camF.z*40);updateDyn(menuOpen?cx:me.x+camF.x*12,menuOpen?cz:me.z+camF.z*12);
-  const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(++envT_%GQ.envN===0)envStep(ex,1.7,ez);heroG.visible=hv}
+  const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(!regJob&&++envT_%GQ.envN===0)envStep(ex,1.7,ez);/* 影の地図を作っているあいだは、映り込みの更新を休む（1コマに重さを重ねない） */heroG.visible=hv}
   camera.updateMatrixWorld();if(reflRT&&camera.position.y<60)drawMirror();
   r.setRenderTarget(mainRT);r.render(scene,camera);
   if(GQ.ao){const u=pm.ao.uniforms;u.d.value=mainRT.depthTexture;u.pi.value.copy(camera.projectionMatrixInverse);u.px.value.set(1/aoRT.width,1/aoRT.height);u.k.value=camera.projectionMatrix.elements[0]*.5;blit(pm.ao,aoRT);const b=pm.aob.uniforms;b.t.value=aoRT.texture;b.s.value.set(1/aoRT.width,0);blit(pm.aob,aoRT2);b.t.value=aoRT2.texture;b.s.value.set(0,1/aoRT.height);blit(pm.aob,aoRT)}
