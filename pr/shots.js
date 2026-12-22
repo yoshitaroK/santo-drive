@@ -1,6 +1,6 @@
 /* 場面の一覧（ページ側）。時刻は場面の始まりからの秒。1拍=14コマ、1小節=56コマ（30コマ/秒、128.57拍/分）
    考え方：「同じ車、変わる街」。街が変わる所では、カメラと車の位置関係（R1・R2・R3）を保ったまま続ける
-   PH=1 の場面は、新しい街（新潟風・上海風）ができるまでの仮の映像 */
+*/
 var BAR=56/30,BEAT=14/30,SHOTS={};
 {
 const K=PV.keys;
@@ -38,21 +38,18 @@ SHOTS.S6={town:'D',time:0,dur:BAR,seed:6,warm:8,
 /* 8小節 ワシントンDC風：芝生の向こうのドームと、真横から */
 SHOTS.S7={town:'D',time:0,dur:BAR,seed:8,warm:8,
   drive(t){const P=this.P||=PV.path([[395.4,-198],[395.4,-170],[395.4,-140],[395.4,-104]]);PV.along(P,38+10.5*max(t,-2),10.5)},cam(t){return PV.rig(R3(t-BAR),t,.6)}};
-/* 9小節 新潟風：R3 のまま水田へ。夕方の光を受けた雪山と、水に映る車 */
-SHOTS.S8={PH:1,town:'N',time:1,dur:BAR,seed:14,warm:6,
-  drive(t){const P=this.P||=PV.path([[166.6,800],[166.6,850],[166.6,900],[166.6,932]]);PV.along(P,77+10.5*max(t,-5),10.5)},cam(t){return PV.rig(R3(t),t,.6)},
-  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<80);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<50)}};
-/* 10小節 新潟風：上がっていくカメラ。田んぼの格子、農家、雪山 */
-SHOTS.S8b={PH:1,town:'N',time:1,dur:BAR,seed:18,warm:6,reg:[-60,690],
-  drive(t){const P=this.P||=PV.path([[-91,628],[-91,660],[-91,700],[-91,768]]);PV.along(P,26+10.5*max(t,-2.4),10.5)},
-  cam(t){const w=PV.sway(t,.5),p=K([[-.5,[-121,1.6,652]],[0,[-122.5,3.2,651]],[BAR,[-134,14,648]],[BAR+.5,[-135,14.6,648]]],t),l=K([[-.5,[-80,3.2,664]],[0,[-80,3.3,666]],[BAR,[-76,3.4,679]],[BAR+.5,[-76,3.4,680]]],t);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]*2),fov:39}},
-  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<40)}};
+/* 9-10小節 新潟風（見せ場）：R3 のまま水田へ。カメラが水面すれすれまで沈み、雪山と車がさかさまに映る → 上がって、空を映す田んぼが広がる
+   水だけの田んぼ（x41-69, z783-852）ごしに、農道 x=72 を南へ走る車を撮る */
+SHOTS.S8={town:'N',time:1,dur:2*BAR,seed:14,warm:6,reg:[72,835],
+  drive(t){const P=this.P||=PV.path([[72.9,770],[72.9,800],[72.9,840],[72.9,900]]);PV.along(P,47.5+7*max(t,-3.5),7)},
+  cam(t){return PV.rig(K([[-.5,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[0,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[.8,[26.4,.34,-1.2, 0,1.2,-1.2, 27]],[1.75,[26.8,.32,-1.4, 0,1.3,-1.4, 27.6]],[2.75,[32,4.6,-5.5, -6,2.8,-1.6, 32]],[2*BAR,[40,10.5,-10, -12,4,-1.4, 37]]],t),t,.5)},
+  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<70)}};
 /* 11小節 上海風：川の上から、光る塔の街へ下りていく */
-SHOTS.S9={PH:1,town:'S',time:2,dur:BAR,seed:12,warm:7,reg:[640,370],
+SHOTS.S9={town:'S',time:2,dur:BAR,seed:12,warm:7,reg:[640,370],
   drive(t){const P=this.P||=PV.path([[470,361.98],[560,361.98],[640,361.98],[740,361.98]]);PV.along(P,118+13*max(t,-4),13)},
-  cam(t){const w=PV.sway(t,.5),p=K([[-.6,[548,40,430]],[0,[551,37,426]],[BAR,[569,20,404]],[BAR+.6,[571,18,402]]],t),l=K([[-.6,[734,50,340]],[0,[733,49,340]],[BAR,[725,38,345]],[BAR+.6,[725,37,345]]],t);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]*3),fov:50,near:1.2}},env(){return[600,20,400]}};
+  cam(t){const w=PV.sway(t,.5),p=K([[-.6,[559,27,297]],[0,[563,25,299]],[BAR,[591,9.5,307]],[BAR+.6,[595,7.5,308]]],t),l=K([[-.6,[735,45,352]],[0,[735,44,352]],[BAR,[735,38,352]],[BAR+.6,[735,37,352]]],t);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]*3),fov:53,near:.8}},env(){return[620,16,330]}};
 /* 12小節 上海風：斜張橋の上、車の後ろ。最後はゲームの画面と同じカメラになる */
-SHOTS.S10={PH:1,town:'S',time:2,dur:BAR,seed:17,warm:7,
+SHOTS.S10={town:'S',time:2,dur:BAR,seed:17,warm:7,
   drive(t){const P=this.P||=PV.path([[540,361.98],[600,361.98],[660,361.98],[740,361.98]]);PV.along(P,58+13*max(t,-3),13);me.cH=me.h},
   cam(t){const a=[1.75,.95,-7.1, .6,6.2,30, 47],D=6.3+13*.05,f=(30+D)/(3.4+D),b=[0,2.55,-D, 0,2.55+(1.15-2.55)*f,30, 56],e=PV.ease(clamp((t-.3)/(BAR-.35),0,1)),r=PV.rig(PV.mix(a,b,e),t,1-e);r.sh=.03*e;return r},
   cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<26)}};
@@ -62,8 +59,8 @@ const line2=p=>PV.path(p),G={
  T:{town:'T',time:2,seed:31,ev:.9,P:()=>PV.path([[-62,190],[-62,230],[-62,280],[-62,345]]),s:31,v:9,cast2(){PV.clearPeds(p=>abs(p.x+62)<1.6);PV.clear(c=>abs(c.x+62)<3)}},
  L:{town:'L',time:1,seed:32,P:()=>line(46,1),s:16,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45);PV.put(0,{type:'bus',e:46,dir:-1,s:34,v:8});PV.put(1,{type:'cab',e:46,dir:1,s:50,v:11.5,col:'#15171a'})}},
  D:{town:'D',time:0,seed:33,P:()=>PV.path([[300,-92.78],[340,-92.78],[380,-92.78],[420,-92.78],[460,-92.78]]),s:96,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<30)}},
- N:{PH:1,town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
- S:{PH:1,town:'S',time:2,seed:35,ev:.95,P:()=>line2([[640,361.98],[700,361.98],[760,361.98],[815,361.98]]),s:52,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<34)}}};
+ N:{town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
+ S:{town:'S',time:2,seed:35,ev:.95,P:()=>line2([[640,361.98],[700,361.98],[760,361.98],[815,361.98]]),s:52,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<34)}}};
 const play=(g,o)=>({warm:6,auto:1,hud:1,...g,P:null,drive(t){this.P||=g.P();PV.along(this.P,(o.s??g.s)+g.v*t,g.v)},cam(){return this.view===2?PV.driver():PV.chase(this.port)},...o});
 for(const k of'TLDN')SHOTS['H'+k]=play(G[k],{dur:BEAT});
 SHOTS.HS=play(G.S,{dur:2*BEAT});
