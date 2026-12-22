@@ -62,7 +62,7 @@ const line2=p=>PV.path(p),G={
  N:{town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
  S:{town:'S',time:2,seed:35,ev:.95,P:()=>line2([[640,361.98],[700,361.98],[760,361.98],[815,361.98]]),s:52,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<34)}}};
 const play=(g,o)=>({warm:6,auto:1,hud:1,...g,P:null,drive(t){this.P||=g.P();const v=o.v??g.v;PV.along(this.P,(o.s??g.s)+v*t,v)},cam(){return this.view===2?PV.driver():PV.chase(this.port)},...o});
-for(const k of'TLDN')SHOTS['H'+k]=play(G[k],{dur:BEAT,...(k==='N'&&{v:5.6})});   // 新潟風は「40」の速度標識の横を通るので、40 km/h くらいで走る
+for(const k of'TLDN')SHOTS['H'+k]=play(G[k],{dur:BEAT,...(k==='N'&&{v:4.9})});   // 新潟風は「40」の速度標識の横を通るので、40 km/h くらいで走る
 SHOTS.HS=play(G.S,{dur:2*BEAT});
 SHOTS.HC=play(G.S,{dur:2*BEAT,view:2,s:G.S.s+16});
 for(const k of'TLDNS')SHOTS['P'+k]=play(G[k],{dur:BAR,port:1,s:G[k].s+(k==='S'?0:4)});

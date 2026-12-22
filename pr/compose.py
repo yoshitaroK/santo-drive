@@ -46,7 +46,7 @@ class Text:
 ease = lambda t: 1-(1-np.clip(t, 0, 1))**3
 smooth = lambda t: (lambda u: u*u*(3-2*u))(np.clip(t, 0, 1))
 RX = 1920-108
-caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07), Text(q, 44, 500, RX, 992, 'r', .08)) for a, b, n, q in CAP]
+caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07, shadow=.68, soft=22), Text(q, 44, 500, RX, 992, 'r', .08, shadow=.74, soft=20)) for a, b, n, q in CAP]   # 横断歩道の白い線と重なっても読めるように、影を少し濃く
 game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像（この街は制作中）', 42, 700, 108, 108, 'l', .06)
 title = Text(TITLE, 158, 900, 960, 494, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 624, 'c', .10); url = Text(URL, 54, 700, 960, 724, 'c', .04)
 
