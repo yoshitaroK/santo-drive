@@ -48,7 +48,7 @@ smooth = lambda t: (lambda u: u*u*(3-2*u))(np.clip(t, 0, 1))
 RX = 1920-108
 caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07), Text(q, 44, 500, RX, 992, 'r', .08)) for a, b, n, q in CAP]
 game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像（この街は制作中）', 42, 700, 108, 108, 'l', .06)
-title = Text(TITLE, 158, 900, 960, 520, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 650, 'c', .10); url = Text(URL, 54, 700, 960, 752, 'c', .04)
+title = Text(TITLE, 158, 900, 960, 494, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 624, 'c', .10); url = Text(URL, 54, 700, 960, 724, 'c', .04)
 
 # ---------- スマホ ----------
 SW, SH = 318, 688; PX = [960+(i-2)*354 for i in range(5)]; PY = 138; BZ = 11
