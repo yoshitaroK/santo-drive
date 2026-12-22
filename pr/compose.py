@@ -100,7 +100,7 @@ if __name__ == '__main__':
     if st:
         for f in map(int, st.split(',')): cv2.imwrite(f'{OUT}/still_{kind}_{f:04d}.png', frame(f))
         sys.exit()
-    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; crf = dict(draft='19', final='17')[kind]; from concurrent.futures import ThreadPoolExecutor
+    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; crf = dict(draft='22', final='19')[kind]; from concurrent.futures import ThreadPoolExecutor
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(f0/FPS), '-i', OUT+'/music.wav', '-map', '0:v', '-map', '1:a', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-maxrate', '14M', '-bufsize', '20M', '-g', '60',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
     Y = []; D = []; pv = None; th = []
