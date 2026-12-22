@@ -128,7 +128,7 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   // ぼけの向きを決めるための行列：シャッターの始めと終わり。車は車の動きも加える
   const v0=viewProj(t,S),v1=viewProj(t+sh,S);
   place(t+sh/2,S);quality.far=S.far||3;cullT=0;cull(0);renderer.info.reset();
-  if(!o.noEnv){const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];envStep(...e,1)}
+  if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];envStep(...e,1)}
   for(let k=0;k<N;k++){const R=sqrt((((k*3)%N)+.5)/N),th=k*2.39996,fr=(k+.5)/N;
     const cc=place(t+fr*sh,S,[HAL(k+1,2)-.5,HAL(k+1,3)-.5,cos(th)*R,sin(th)*R]);
     updateDyn(PV.pose.x+camF.x*(S.dynF??6),PV.pose.z+camF.z*(S.dynF??6));
@@ -148,6 +148,9 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   f.t.value=hdr.texture;f.b.value=bp.texture;f.dp.value=mainRT.depthTexture;f.ae.value.set(1,0);f.ex.value=G.ex*clamp(Math.pow(G.ae[0]/max(L,.002),G.ae[1]),.36,1.7)*(S.ev||1);f.bk.value=S.bk??G.bk;f.sat.value=S.sat??G.sat;f.lf.value.copy(G.lf);f.gn.value.copy(G.gn);f.vg.value=S.vg??G.vg*.8;f.ti.value=(t*o.fps*1.37)%97;
   place(t+sh/2,S);const sp=U.uSunD.value.clone().multiplyScalar(900).add(camera.position).project(camera),vis=sp.z<1&&abs(sp.x)<1.6&&abs(sp.y)<1.6&&U.uSunD.value.dot(camera.getWorldDirection(V3()))>0;f.sun.value.set(sp.x*.5+.5,sp.y*.5+.5,PV.W/PV.H,vis?G.ray:0);f.sc.value.copy(G.sc);
   blit(pm.fin,ldr);shpM.uniforms.t.value=ldr.texture;shpM.uniforms.p.value.set(1/PV.W,1/PV.H);shpM.uniforms.k.value=o.sharp??.35;blit(shpM,out)};
+/* 操作ボタンなど（HTMLの部分）を時刻 t の姿にする。画素の撮影はブラウザの透明スクリーンショットで行う */
+PV.hud=(S,t)=>{if(!PV.hudOn){PV.hudOn=1;const s=document.createElement('style');s.textContent='html,body{background:transparent!important}#view,#menu,#load,#toast,#warn{display:none!important}*{transition:none!important}';document.head.appendChild(s)}
+  PV.at(t,()=>{input.steer=me.ist;uiT=mapT=wrongT=0;$('hud').hidden=false;townUI(S.town);$('ltime').textContent=TIMES[S.time].n;$('lview').textContent=VIEWS[S.view||0];$('gas').classList.toggle('on',me.igas>.5);const c=curTown;curTown=S.town;const z=zoneAt;hud(1/30);curTown=c;townUI(S.town)})};
 PV.pixels=()=>{const b=new Uint8Array(PV.W*PV.H*4);renderer.readRenderTargetPixels(out,0,0,PV.W,PV.H,b);return b};
 
 /* ---------- 場面を作る部品 ---------- */
@@ -165,7 +168,7 @@ PV.speed=K=>{const q=[];let s=0;const n=1200,T0=K[0][0],T1=K[K.length-1][0];for(
   return t=>{if(t<=T0)return{s:K[0][1]*(t-T0),v:K[0][1],a:0};if(t>=T1)return{s:s+K[K.length-1][1]*(t-T1),v:K[K.length-1][1],a:0};const u=(t-T0)/(T1-T0)*n,i=min(n-1,floor(u)),v=PV.keys(K,t);return{s:lerp(q[i],q[i+1],u-i),v,a:(PV.keys(K,t+.02)-PV.keys(K,t-.02))/.04}}};
 
 /* ---------- 場面の準備 ---------- */
-PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S;PV.freeze=false;if(!PV.ready){selectTown(S.town);start();PV.patch();PV.ready=1}
+PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S;PV.freeze=false;if(!PV.ready){selectTown(S.town);start();PV.patch();PV.ready=1;const w=PV.W,h=PV.H;PV.W=0;if(w)PV.size(w,h)}   // start() は描く大きさを画面に合わせて変えてしまうので、撮影の大きさに戻す
   menuOpen=false;PV.seed(S.seed||1);selTown=curTown=S.town;U.uGlow.value.setRGB(...TOWN[S.town].glow);if(timeIdx!==S.time||!PV.lit){setTime(S.time,true);PV.lit=1}
   view=S.view||0;heroG.body.visible=view!==2;cockpit.visible=view===2;for(const w of wheelsM)w.visible=view!==2;S._s=null;input.gas=0;input.steer=0;input.brake=0;input.keys={};heroG.visible=S.hero!==false;
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
