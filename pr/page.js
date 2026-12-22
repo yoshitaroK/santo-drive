@@ -125,12 +125,15 @@ const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(
     PV.near=cars.filter(c=>c.on).map(c=>({x:c.x,z:c.z,dx:c.dx,dz:c.dz,v:c.v,l:c.len/2+.35,w:c.wid/2+.35,q:hypot(c.x-camera.position.x,c.z-camera.position.z)})).sort((a,b)=>a.q-b.q).slice(0,NCAR);scene.updateMatrixWorld()});return c};
 const viewProj=(ts,S)=>{let m,h;PV.at(ts,()=>{const c=S.cam(ts);setCam(c);m=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);h=new T.Matrix4().makeRotationY(me.h).setPosition(me.x,0,me.z)});return{m,h}};
 /* S=場面、t=コマの始まりの時刻（秒）、o={n:枚数, fps, shut:シャッターの割合} */
+/* まわり360°の映り込み。光のにじみの大きさを、映り込み用の絵の大きさに合わせる（そのままだと、画面の大きさで計算されて巨大な赤いもやになる）
+   映り込みの中にも前の映り込みが入るので、場面の最初（PV.cold）は落ち着くまでくり返す：途中から撮り直しても同じ絵になる */
+const env6=(x,y,z)=>{const u=glowM.uniforms.h,h=u.value;u.value=GQ.env;envStep(x,y,z,1);u.value=h};
 PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   renderer.setRenderTarget(acc);renderer.setClearColor(0,0);renderer.clear();renderer.setClearColor(0,1);
   // ぼけの向きを決めるための行列：シャッターの始めと終わり。車は車の動きも加える
   const v0=viewProj(t,S),v1=viewProj(t+sh,S);
   place(t+sh/2,S);quality.far=S.far||3;cullT=0;cull(0);renderer.info.reset();
-  if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];envStep(...e,1)}
+  if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];for(let i=PV.cold?4:1;i--;)env6(...e);PV.cold=0}
   for(let k=0;k<N;k++){const R=sqrt((((k*3)%N)+.5)/N),th=k*2.39996,fr=(k+.5)/N;
     const cc=place(t+fr*sh,S,[HAL(k+1,2)-.5,HAL(k+1,3)-.5,cos(th)*R,sin(th)*R]);
     updateDyn(PV.pose.x+camF.x*(S.dynF??6),PV.pose.z+camF.z*(S.dynF??6));
@@ -176,6 +179,6 @@ PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
   // 影・空の見え方・街灯の地図は、場面の間ずっと同じものを使う
   const wm=S.warm??6,r=S.reg||(()=>{S.drive(S.dur/2);return[me.x,me.z]})();S.drive(-wm);const h=me.h;teleport(me.x,me.z,h);S.drive(-wm);if(S.cast)S.cast();
-  PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
+  PV.cold=1;PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
   updateRegion(r[0],r[1],true);return name};
 }
