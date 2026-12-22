@@ -20,7 +20,7 @@ function viaduct(){const old=cur;cur='X';const c=lin('#b3b6b7'),c2=lin('#8f9395'
 
 /* ---------- 高いビルの部品 ---------- */
 /* 四角いガラスのビル。st=夜の光り方 0縦の線 1横の帯 2流れる色 3窓あかり 4石の格子 5全部光る。tp=上の広がり */
-function glassT(x,z,r,w,d,h,o={}){const P=locP(x,z,r),g=B('led',x,z),W=w/2,D=d/2,c=o.cut??1.5,st=o.st||0,k=lin(o.tint||'#7f93a3'),hs=st+rnd()*.97+.01,e=o.e??1,y0=o.y0||0,tp=o.tp||1,bay=st===4?2.6:1.55,q=[[-W+c,D],[W-c,D],[W,D-c],[W,-D+c],[W-c,-D],[-W+c,-D],[-W,-D+c],[-W,D-c]];let u=0;
+function glassT(x,z,r,w,d,h,o={}){const P=locP(x,z,r),g=B('led',x,z),W=w/2,D=d/2,c=o.cut??1.5,st=o.st||0,k=lin(o.tint||'#7f93a3'),hs=st+(floor(rnd()*88)+1.5)/91,e=o.e??1,y0=o.y0||0,tp=o.tp||1,bay=st===4?2.6:1.55,q=[[-W+c,D],[W-c,D],[W,D-c],[W,-D+c],[W-c,-D],[-W+c,-D],[-W,-D+c],[-W,D-c]];let u=0;
   for(let i=0;i<8;i++){const a=q[i],b=q[(i+1)%8],L=max(1,round(hypot(b[0]-a[0],b[1]-a[1])/bay))*bay;g.quad(P(a[0],a[1],y0),P(b[0],b[1],y0),P(b[0]*tp,b[1]*tp,h),P(a[0]*tp,a[1]*tp,h),k,[u,y0,u+L,h],e,hs);u+=L}
   const s=B('land',x,z),b0=s.n,rc=lin('#4b5258');for(const v of q){const p=P(v[0]*tp,v[1]*tp,h);s.v(p[0],p[1],p[2],0,1,0,0,0,rc)}for(let i=1;i<7;i++)s.up(b0,b0+i,b0+i+1);
   // 角の光る柱
