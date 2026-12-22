@@ -24,7 +24,7 @@ function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g
     // 手前：看板・枠・扉（ガラスの所は透明）
     g.save();g.translate(x,y);g.beginPath();g.rect(0,0,Q,Q);g.clip();const f=s[3],n=jp?4:3,top=124,bot=ea&&!jp?410:jp?470:418,w=(Q-24)/n;
     const R=(c,a,b,ww,h)=>{g.fillStyle=c;g.fillRect(a,b,ww,h)},shade=(a,b,ww,h)=>{const z=g.createLinearGradient(0,b,0,b+h);z.addColorStop(0,'rgba(255,255,255,.16)');z.addColorStop(.12,'rgba(255,255,255,0)');z.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=z;g.fillRect(a,b,ww,h)};
-    R(f,0,0,Q,Q);shade(0,0,Q,Q);g.globalCompositeOperation='destination-out';for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n;g.fillRect(X,top,w-10,(door?492:bot)-top);}g.globalCompositeOperation='source-over';
+    R(f,0,0,Q,Q);shade(0,0,Q,Q);g.globalCompositeOperation='destination-out';if(zh)g.fillStyle='#000';for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n;g.fillRect(X,top,w-10,(door?492:bot)-top);}g.globalCompositeOperation='source-over';
     for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n,H=(door?492:bot)-top;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.strokeRect(X-1,top,w-8,H);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1.5;g.strokeRect(X-4,top-3,w-2,H+6);if(door){R('#b9a26a',X+w-32,300,5,64);R(f,X,418,w-10,10)}else if(!jp)R(f,X,top+58,w-10,6)}
     if(!jp){for(let k=0;k<n;k++){const X=12+k*w+5;if(k===i%n)continue;g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;g.strokeRect(X+10,bot+22,w-30,58);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(X+13,bot+25,w-36,52)}}
     R(s[1],0,12,Q,96);shade(0,12,Q,96);R('rgba(0,0,0,.4)',0,108,Q,8);R('rgba(255,255,255,.2)',0,10,Q,3);
@@ -33,7 +33,7 @@ function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g
     if(i===2){R('#e8842c',0,92,Q,8);R('#fff',0,100,Q,5)}
     if(i===6||i===10||i===1)for(let k=0;k<16;k++){g.fillStyle=k%2?'#efe9dc':s[1];g.beginPath();g.moveTo(k*32,112);g.lineTo(k*32+32,112);g.lineTo(k*32+32,158);g.arc(k*32+16,158,16,0,PI);g.fill()}
     g.restore()});
-  const o=c=>{const t=tex(c,false);t.anisotropy=min(maxAniso,8);return t};return mat('shop',[o(F),o(I)])}
+  const o=c=>{const t=tex(c,false);t.anisotropy=min(maxAniso,8);return t};return mat('shop',[o(F),o(I)],zh?{SHK:'.34'}:undefined)}
 
 /* 看板・標識・文字のまとめ画像（2048×2048） */
 const SG={};      // 名前 → uv

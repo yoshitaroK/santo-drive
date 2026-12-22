@@ -165,13 +165,17 @@ if(lit>.5){float dl=length((q-vec3(.5,.96,.5))*sz);vec3 L=lc*(4.2+3.6*s3)/(.8+dl
 float cw=s3<.62?.10+.22*h11(s*17.):0.,cu2=min(f.x,1.-f.x);float bl=(s3>.78)?step(1.-(.2+.6*h11(s*7.)),f.y):0.;if(cu2<cw||bl>.5){float fo=bl>.5?.75+.25*sin(f.y*170.):.72+.28*sin(f.x*110.+s*9.);vec3 k=mix(vec3(.72,.68,.60),vec3(.56,.60,.62),s2)*fo;gC=k*(shI(Ng)*.11*skyVis(vP,Ng)+uSunC*max(dot(Ng,uSunD),0.)*.02)+k*lc*lit*(.9+.6*uNight);}
 gF=GF;vec2 wv=(vec2(h21(id*1.7+floor(f*2.)),h21(id*2.3+floor(f*2.)+5.))-.5)*.022;N=normalize(Ng+Tn*wv.x+vec3(0.,wv.y,0.));}
 #ifdef FLOOD
-{float up=clamp(.62-N.y*.9,.12,1.5),y=vP.y,l=1.5*exp(-y*.16)+.85*exp(-abs(fract(y/12.8-.02)*12.8)*.30)*step(3.,y)+.30;em+=alb*mix(vec3(1.,.60,.27),vec3(1.,.74,.45),smoothstep(6.,26.,y))*l*up*(1.-gM)*uNight*uNight*1.25;}
+{float up=clamp(.62-N.y*.9,.12,1.5),y=vP.y,l=1.5*exp(-y*.16)+.85*exp(-abs(fract(y/12.8-.02)*12.8)*.30)*step(3.,y)+.30;em+=alb*mix(vec3(1.,.60,.27),vec3(1.,.74,.45),smoothstep(6.,26.,y))*l*up*(1.-gM)*uNight*uNight*1.75;}
 #endif
 `,
 shop:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.42;gM=1.-A.a;vec2 cu=vU*4.,id=floor(cu),f=fract(cu);vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));float W=max(vM,3.);
 vec3 rd=vec3(dot(-V,Tn),-V.y,max(dot(-V,-Ng),.05)),sz=vec3(W,4.,5.2),r0=vec3(f*sz.xy,0.),iv=1./(rd+vec3(1e-4)),t3=max(-r0*iv,(sz-r0)*iv);float t=min(min(t3.x,t3.y),t3.z);vec3 q=(r0+rd*t)/sz,c;
 float nz=clamp(floor(W/3.4),1.,4.);if(t==t3.z)c=g2l(texture2D(tB,(id+clamp(vec2(fract(q.x*nz),q.y),.01,.99))*.25).rgb);else if(t==t3.x)c=g2l(texture2D(tB,(id+clamp(vec2(q.z,q.y),.01,.99))*.25).rgb)*.8;else if(rd.y>0.){vec2 g=fract(vec2(q.x*W*.5,q.z*3.));c=vec3(.7)+vec3(3.4)*step(.36,g.x)*step(g.x,.64)*step(.2,g.y)*step(g.y,.8);}else c=vec3(.30,.27,.24)*(.7+.3*step(.5,fract(q.x*W))*1.);
-vec3 lc=mix(vec3(1.,.80,.56),vec3(1.,.96,.90),step(.5,h21(id+2.)));float k=mix(1.5,4.6,uNight);gC=c*lc*k*(1.-.35*q.z)*mix(.6,1.,smoothstep(0.,.5,f.y));gF=.055;
+vec3 lc=mix(vec3(1.,.80,.56),vec3(1.,.96,.90),step(.5,h21(id+2.)));float k=mix(1.5,4.6,uNight);
+#ifdef SHK
+k*=SHK;
+#endif
+gC=c*lc*k*(1.-.35*q.z)*mix(.6,1.,smoothstep(0.,.5,f.y));gF=.055;
 em=alb*mix(.0,1.5,uNight)*step(.74,f.y)*(1.-gM);alb*=.9;ao=mix(.55,1.,smoothstep(0.,.6,vP.y));`,
 sign:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.35;em=alb*mix(.0,2.6,smoothstep(.15,1.,uNight));alb*=.8;`,
 ground:`
