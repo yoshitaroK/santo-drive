@@ -168,7 +168,7 @@ PV.speed=K=>{const q=[];let s=0;const n=1200,T0=K[0][0],T1=K[K.length-1][0];for(
   return t=>{if(t<=T0)return{s:K[0][1]*(t-T0),v:K[0][1],a:0};if(t>=T1)return{s:s+K[K.length-1][1]*(t-T1),v:K[K.length-1][1],a:0};const u=(t-T0)/(T1-T0)*n,i=min(n-1,floor(u)),v=PV.keys(K,t);return{s:lerp(q[i],q[i+1],u-i),v,a:(PV.keys(K,t+.02)-PV.keys(K,t-.02))/.04}}};
 
 /* ---------- 場面の準備 ---------- */
-PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S;PV.freeze=false;if(!PV.ready){selectTown(S.town);start();PV.patch();PV.ready=1}
+PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S;PV.freeze=false;if(!PV.ready){selectTown(S.town);start();PV.patch();PV.ready=1;const w=PV.W,h=PV.H;PV.W=0;if(w)PV.size(w,h)}   // start() は描く大きさを画面に合わせて変えてしまうので、撮影の大きさに戻す
   menuOpen=false;PV.seed(S.seed||1);selTown=curTown=S.town;U.uGlow.value.setRGB(...TOWN[S.town].glow);if(timeIdx!==S.time||!PV.lit){setTime(S.time,true);PV.lit=1}
   view=S.view||0;heroG.body.visible=view!==2;cockpit.visible=view===2;for(const w of wheelsM)w.visible=view!==2;S._s=null;input.gas=0;input.steer=0;input.brake=0;input.keys={};heroG.visible=S.hero!==false;
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
