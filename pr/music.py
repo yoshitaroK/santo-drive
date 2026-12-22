@@ -50,7 +50,7 @@ def pad(notes, n, hold, bright, a=.16, r=1.1):
     for k in notes:
         for c, p in zip((-15,-9,-4,1,6,11,16), (-.9,.6,-.35,.05,.4,-.6,.9)):
             s = saw(hz(k+c/100), n, rng.random())*(1+.0*c); y[:, 0] += s*np.cos((p+1)*np.pi/4); y[:, 1] += s*np.sin((p+1)*np.pi/4)
-    y = filt(filt(y, bright), 170, 'high', 1); return y*env(n, a, 9, .92, hold, r)[:, None]*.022
+    y = filt(filt(y, bright), 140, 'high', 1); return y*env(n, a, 9, .92, hold, r)[:, None]*.022
 def epiano(k, n, hold, v):
     t = np.arange(n)/SR; f = hz(k); w = 2*np.pi*f*t; b = 1.6*v*np.exp(-t/.5)+.35
     y = np.sin(w+b*np.sin(w*1.001))*np.exp(-t/2.6)+.30*v*np.sin(w+.9*np.exp(-t/.09)*np.sin(14*w))*np.exp(-t/1.1)
@@ -59,7 +59,7 @@ def bass(k, n, hold, glide=None, r=.09):
     f = np.full(n, hz(k)); t = np.arange(n)/SR
     if glide is not None: f = hz(k)*2**((glide-k)/12*np.exp(-t/.022))
     y = .55*saw(f, n)+.35*saw(f*1.004, n, .3)+.8*np.sin(2*np.pi*np.cumsum(f)/SR)
-    y = np.tanh(filt(y, 620, 'low', 3)*1.5)*.72+.16*np.tanh(filt(saw(f*2, n), [300, 1500], 'band', 1)*1.6)
+    y = np.tanh(filt(y, 760, 'low', 3)*1.6)*.70+.26*np.tanh(filt(saw(f*2, n, .2), [140, 1100], 'band', 1)*1.7)
     return y*env(n, .008, .5, .86, hold, r)*.30
 def pluck(k, n, v, soft=0.):                                 # はじいた弦（箏・ギターの中間）
     f = hz(k); t = np.arange(n)/SR; y = np.zeros(n)
@@ -162,8 +162,14 @@ def limit(x, ceil):                                          # 先読みの、�
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
     pk = np.abs(resample_poly(x, 2, 1, axis=0)).max(1); pk = np.maximum(pk[::2], pk[1::2])[:len(x)]; w = SR//250; g = np.minimum(1, ceil/np.maximum(maximum_filter1d(pk, w*2+1), 1e-9))
     return x*uniform_filter1d(uniform_filter1d(g, w), w)[:, None]
+def eq(x, kind, f, db, q=.8):                                # 音色の調整（山なり pk・高い側 hs）
+    A = 10**(db/40); w = 2*np.pi*f/SR; c, a = np.cos(w), np.sin(w)/2/q
+    if kind == 'pk': b0 = [1+a*A, -2*c, 1-a*A]; a0 = [1+a/A, -2*c, 1-a/A]
+    else: k = 2*A**.5*a; b0 = [A*((A+1)+(A-1)*c+k), -2*A*((A-1)+(A+1)*c), A*((A+1)+(A-1)*c-k)]; a0 = [(A+1)-(A-1)*c+k, 2*((A-1)-(A+1)*c), (A+1)-(A-1)*c-k]
+    return sosfilt(np.array([b0+a0])/a0[0], x, axis=0)
 def master(x):
     from scipy.ndimage import uniform_filter1d
+    x = eq(eq(eq(x, 'pk', 185, 3.6, .7), 'hs', 4200, 3.2, .7), 'pk', 48, -1.8, 1.)
     p = np.sqrt(uniform_filter1d((kw(x)**2).sum(1), SR*3//10)+1e-9); r = np.median(p); x = x*np.clip((np.maximum(p, r*.7)/r)**-.22, .7, 1.25)[:, None]   # ゆっくりした全体の均し（拍には反応しない速さ）
     for _ in range(4): x = limit(x*10**((-14.0-lufs(x))/20), 10**(-1.35/20))
     f = np.ones(N); k = int(SR*.7); f[-k:] = np.cos(np.linspace(0, np.pi/2, k))**2; f[-1] = 0; x = x*f[:, None]; x[:48] *= np.linspace(0, 1, 48)[:, None]; return x

@@ -1,6 +1,7 @@
 /* PRビデオの撮影で共通に使う道具（Node側）
    - ゲームの index.html をそのまま小さなサーバーで配り、撮影用の page.js を後から差し込む（ゲーム本体は変えない）
    - ページから送られてきた画素（生のRGB）を受け取る */
+/* PAGE=別のindex.html を付けると、そのページで撮る（まだ main に入っていない街の下見用） */
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'..'),WORK=process.env.WORK;
 if(!WORK){console.error('先に export WORK=作業用フォルダ をしてください');process.exit(1)}
@@ -11,7 +12,7 @@ async function open({w=960,h=540,dpr=1,touch=false,page:src}={}){
   const sinks={};                                            // 名前 → 画素を受け取る関数
   const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');
     if(q.method==='POST'){const b=[];q.on('data',d=>b.push(d));q.on('end',async()=>{try{await sinks[u.pathname.slice(1)]?.(Buffer.concat(b),u.searchParams);r.end('ok')}catch(e){console.error(e);r.statusCode=500;r.end()}});return}
-    if(u.pathname==='/'){r.setHeader('content-type','text/html; charset=utf-8');return fs.createReadStream(src||ROOT+'/index.html').pipe(r)}
+    if(u.pathname==='/'){r.setHeader('content-type','text/html; charset=utf-8');return fs.createReadStream(src||process.env.PAGE||ROOT+'/index.html').pipe(r)}
     r.statusCode=404;r.end()});
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port;
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc']});

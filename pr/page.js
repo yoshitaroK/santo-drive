@@ -23,17 +23,17 @@ const LODB=.6;                                                  // 何枚も重�
 const seen=new Set();
 PV.patch=()=>{scene.traverse(x=>{const m=x.material;if(!m||!m.fragmentShader||seen.has(m))return;seen.add(m);if(!m.uniforms.uSH)return;
     let f=m.fragmentShader.replace('if(vP.y<-900.)discard;','');
-    if(f.includes('void main')&&!f.includes('LODB'))f=`uniform float uLodB;\n#undef texture2D\n#define texture2D(S,P) texture(S,P,uLodB)\n#define LODB\n`+f;
+    if(f.includes('void main')&&!f.includes('LODB'))f=`uniform float uLodB,uCls;\n#undef texture2D\n#define texture2D(S,P) texture(S,P,uLodB)\n#define LODB\n`+f;
     // 自分の車・ほかの車・人・それ以外 を不透明度の値で見分けられるようにする（ぼけの向きを決めるため）
-    if(m===M.car||m===M.sign)f=f.replace('gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),1.);','vec2 hd=vP.xz-uCar.xz;float hb=step(abs(dot(hd,uDir)),2.25)*step(abs(dot(hd,vec2(uDir.y,-uDir.x))),1.05)*step(vP.y,1.8);gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),hb>.5?0.:'+(m===M.car?'.5':'1.')+');');
-    if(m.defines&&m.defines.PED)f=f.replace('vP,D,V),1.);','vP,D,V),.5);');
-    m.fragmentShader=f;m.uniforms.uLodB=PV.uLodB;m.needsUpdate=true});
+    if(m===M.car||m===M.sign)f=f.replace('gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),1.);','vec2 hd=vP.xz-uCar.xz;float hb=step(abs(dot(hd,uDir)),2.25)*step(abs(dot(hd,vec2(uDir.y,-uDir.x))),1.05)*step(vP.y,1.8);gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),uCls<.5?1.:hb>.5?0.:'+(m===M.car?'.5':'1.')+');');
+    if(m.defines&&m.defines.PED)f=f.replace('vP,D,V),1.);','vP,D,V),uCls<.5?1.:.5);');
+    m.fragmentShader=f;m.uniforms.uLodB=PV.uLodB;m.uniforms.uCls=PV.uCls;m.needsUpdate=true});
   skyM.renderOrder=6;for(const s of seaMeshes)s.renderOrder=5;
   Object.assign(glowM,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});brakeM.material.opacity=0;
   // 奥行きだけ先に描く組：10=壁や地面、11=木
-  const solidM=new Set([M.solid,M.land,M.shop,M.sign,M.prop,M.road,M.curb,...Object.keys(M).filter(k=>/^(soil|pave)/.test(k)).map(k=>M[k]),...['ribbon','balcony','glass','punch','tile','brick','stock','stucco','stone','arch'].map(k=>M[k])]);
+  const solidM=new Set([M.solid,M.land,M.shop,M.sign,M.prop,M.road,M.curb,...Object.keys(M).filter(k=>/^(soil|pave)/.test(k)).map(k=>M[k]),...['ribbon','balcony','glass','punch','tile','brick','stock','stucco','stone','arch','noka','kura','lane','roof','bank','led','scr','stoneF','archF','stuccoF','roadN','roadS'].map(k=>M[k]).filter(Boolean)]);
   for(const c of chunks){if(c.tree)c.o.layers.enable(11);else if(solidM.has(c.o.material))c.o.layers.enable(10)}};
-PV.uLodB={value:-LODB};
+PV.uLodB={value:-LODB};PV.uCls={value:1};
 const VTX='mat4 m=modelMatrix;\n#ifdef USE_INSTANCING\nm=modelMatrix*instanceMatrix;\n#endif\n',PO={colorWrite:false,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:4};
 const preM=new T.ShaderMaterial({vertexShader:'void main(){'+VTX+'gl_Position=projectionMatrix*viewMatrix*(m*vec4(position,1.));}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',...PO});
 const preL=new T.ShaderMaterial({uniforms:{uTime:U.uTime,t:{value:M.leaf.uniforms.tA.value}},side:T.DoubleSide,vertexShader:'attribute float aTint;uniform float uTime;varying vec2 q;varying float k;void main(){q=uv;k=aTint;vec3 p=position;'+VTX+'vec4 w=m*vec4(p,1.);float sd=fract(m[3].x*.137+m[3].z*.311);if(p.y>1.5)w.xyz+=vec3(sin(uTime*1.3+sd*30.+p.x*2.),.3*sin(uTime*1.9+p.z*3.+sd*9.),cos(uTime*1.1+sd*20.+p.y*2.))*.022*(p.y-1.5);gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -42,7 +42,7 @@ const depthFirst=(cam,rt)=>{const L=cam.layers.mask,a=renderer.autoClear;rendere
   scene.overrideMaterial=preM;cam.layers.set(10);renderer.render(scene,cam);scene.overrideMaterial=preL;cam.layers.set(11);renderer.render(scene,cam);scene.overrideMaterial=null;cam.layers.mask=L;
   renderer.setRenderTarget(rt);renderer.render(scene,cam);renderer.autoClear=a};
 // 路面の鏡：ゲームの drawMirror の「描く」所だけ差し替える
-(0,eval)('drawMirror='+drawMirror.toString().replace('renderer.setRenderTarget(reflRT);renderer.render(scene,mirCam);','PV.depthFirst(mirCam,reflRT);'));PV.depthFirst=depthFirst;
+(0,eval)('drawMirror='+drawMirror.toString().replace('renderer.setRenderTarget(reflRT);renderer.render(scene,mirCam);','PV.uCls.value=0;PV.depthFirst(mirCam,reflRT);PV.uCls.value=1;'));PV.depthFirst=depthFirst;
 // 近くの車は細かい形で描く（切り替わりが目に入らないように遠くまで）
 (0,eval)('drawCars='+drawCars.toString().replace('d<30?','d<95?').replace('d<44?','d<95?'));
 
@@ -110,6 +110,7 @@ PV.at=(t,cb)=>{PV.simTo(t);const i=floor(t/DT+1e-6),h=k=>{const q=hist[((k%HN)+H
   unpack(h(i),h(i+1),clamp(t/DT-i,0,1));me.fx=sin(me.h);me.fz=cos(me.h);PV.vt=1000+t;U.uTime.value=100+t;
   try{cb()}finally{unpack(now,now,1);me.fx=fx;me.fz=fz}};
 /* 自分の車を道に沿って動かす（動きは式で決める。s=道のり、v=速さ） */
+PV.newT=typeof townLight==='function';
 PV.along=(P,s,v,ax=0)=>{const b=P.at(clamp(s-1.21,0,P.len),{}),f=P.at(clamp(s+1.21,0,P.len),{}),h=atan2(f.x-b.x,f.z-b.z),b2=P.at(clamp(s-3.2,0,P.len),{}),m=P.at(clamp(s,0,P.len),{}),f2=P.at(clamp(s+3.2,0,P.len),{});
   const k=angDiff(atan2(f2.x-m.x,f2.z-m.z),atan2(m.x-b2.x,m.z-b2.z))/3.2;Object.assign(me,{x:(b.x+f.x)/2,z:(b.z+f.z)/2,h,v,ax,st:clamp(-Math.atan(WB*k),-.6,.6)});me.fx=sin(h);me.fz=cos(h);me.vx=me.fx*v;me.vz=me.fz*v};
 /* なめらかな道筋を作る（点の並び → 0.5m ごと） */
@@ -118,7 +119,7 @@ PV.path=(pts,step=.5)=>{const c=new T.CatmullRomCurve3(pts.map(p=>V3(p[0],0,p[1]
 /* ---------- 1コマを描く ---------- */
 const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=floor(i/b)}return r};
 const VP=new T.Matrix4(),HM=new T.Matrix4();
-const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);
+const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);if(PV.newT)(townLight(),drawRice());
     sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;skyM.position.copy(camera.position);PV.pose={x:me.x,z:me.z,h:me.h,y:heroG.position.y};
     PV.near=cars.filter(c=>c.on).map(c=>({x:c.x,z:c.z,dx:c.dx,dz:c.dz,v:c.v,l:c.len/2+.35,w:c.wid/2+.35,q:hypot(c.x-camera.position.x,c.z-camera.position.z)})).sort((a,b)=>a.q-b.q).slice(0,NCAR);scene.updateMatrixWorld()});return c};
 const viewProj=(ts,S)=>{let m,h;PV.at(ts,()=>{const c=S.cam(ts);setCam(c);m=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);h=new T.Matrix4().makeRotationY(me.h).setPosition(me.x,0,me.z)});return{m,h}};
