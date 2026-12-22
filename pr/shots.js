@@ -13,7 +13,7 @@ const line=(e,dir,ln=0)=>lane(edges[e],dir,ln);
 /* 1-2小節 東京風：路地で走り出す */
 SHOTS.S1={town:'T',time:2,dur:2*BAR,seed:11,warm:9,ev:.74,
   drive(t){const P=this.P||=PV.path([[-62,190],[-62,230],[-62,280],[-62,328]]),q=(this.V||=PV.speed([[.6,0],[1.1,2.2],[2.2,7],[4.2,12.5]]))(t);PV.along(P,35+(t<.6?0:q.s),t<.6?0:q.v,t<.6?0:q.a);input.brake=t<.5?1:0},
-  cam(t){const w=PV.sway(t,.5),p=K([[0,[-60.55,.42,219.4]],[1.3,[-60.6,.46,220.0]],[2*BAR,[-60.5,1.75,223.2]]],t),l=K([[0,[-62.6,1.55,236]],[1.3,[-62.5,1.9,238]],[2*BAR,[-62.3,5.2,262]]],t);
+  cam(t){const w=PV.sway(t,.5),p=K([[0,[-60.55,.42,219.4]],[1.3,[-60.6,.46,220.0]],[2*BAR,[-60.5,1.05,223.4]]],t),l=K([[0,[-62.6,1.55,236]],[1.3,[-62.5,1.9,238]],[2*BAR,[-62.3,4.5,262]]],t);
     return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]),fov:K([[0,38],[2*BAR,41]],t),ap:.12,focus:max(4,hypot(me.x-p[0],me.z-p[2])-1.6)}},   // ピントは車を追い、街の明かりがぼけた丸から形になっていく
   cast2(){PV.clearPeds(p=>abs(p.x+62)<4&&p.z<234)}};
 /* 3小節 東京風：路地を望遠で正面から */
@@ -37,7 +37,7 @@ SHOTS.S6={town:'D',time:0,dur:BAR,seed:6,warm:8,
   drive(t){const P=this.P||=PV.path([[540,-97.2],[500,-97.2],[450,-97.2],[404,-97.2]]);PV.along(P,58+12*max(t,-3),12)},cam(t){return PV.rig(R2(t),t)}};
 /* 8小節 ワシントンDC風：芝生の向こうのドームと、真横から */
 SHOTS.S7={town:'D',time:0,dur:BAR,seed:8,warm:8,
-  drive(t){const P=this.P||=PV.path([[395.4,-198],[395.4,-170],[395.4,-140],[395.4,-104]]);PV.along(P,38+10.5*max(t,-2),10.5)},cam(t){return PV.rig(R3(t-BAR),t,.6)}};
+  drive(t){const P=this.P||=PV.path([[395.4,-198],[395.4,-170],[395.4,-140],[395.4,-104]]);PV.along(P,40+10.5*max(t,-2),10.5)},cam(t){return PV.rig(R3(t-BAR),t,.6)}};
 /* 9-10小節 新潟風（見せ場）：R3 のまま水田へ。カメラが水面すれすれまで沈み、雪山と車がさかさまに映る → 上がって、空を映す田んぼが広がる
    水だけの田んぼ（x41-69, z783-852）ごしに、農道 x=72 を南へ走る車を撮る */
 SHOTS.S8={town:'N',time:1,dur:2*BAR,seed:14,warm:6,reg:[72,835],
@@ -56,7 +56,7 @@ SHOTS.S10={town:'S',time:2,dur:BAR,seed:17,warm:7,
 
 /* 13-14小節 実際のゲーム画面（操作の計算もゲームのまま）。H=横画面、P=たて画面のスマホ */
 const line2=p=>PV.path(p),G={
- T:{town:'T',time:2,seed:31,ev:.9,P:()=>PV.path([[-62,190],[-62,230],[-62,280],[-62,345]]),s:31,v:9,cast2(){PV.clearPeds(p=>abs(p.x+62)<1.6);PV.clear(c=>abs(c.x+62)<3)}},
+ T:{town:'T',time:2,seed:31,ev:.9,P:()=>PV.path([[-62,190],[-62,230],[-62,280],[-62,345]]),s:33,v:3.5,cast2(){PV.clearPeds(p=>abs(p.x+62)<1.6);PV.clear(c=>abs(c.x+62)<3)}},
  L:{town:'L',time:1,seed:32,P:()=>line(46,1),s:16,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45);PV.put(0,{type:'bus',e:46,dir:-1,s:34,v:8});PV.put(1,{type:'cab',e:46,dir:1,s:50,v:11.5,col:'#15171a'})}},
  D:{town:'D',time:0,seed:33,P:()=>PV.path([[300,-92.78],[340,-92.78],[380,-92.78],[420,-92.78],[460,-92.78]]),s:96,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<30)}},
  N:{town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
