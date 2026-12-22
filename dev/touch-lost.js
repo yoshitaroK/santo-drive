@@ -66,7 +66,7 @@ for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){cons
     await reset();await down(1,G);await wait(350);await down(2,K);s1=await st();ok('k ブレーキを踏むと、残っていたアクセルは切れる',!s1.gas&&!s1.gasOn&&s1.brake===1,s1);await up(2);s1=await st();ok('k ブレーキを離しても アクセルに戻らない',!s1.gas&&!s1.brake,s1);
     await reset();await down(1,K);await wait(350);await down(2,G);s1=await st();ok('k 残っていたブレーキは、アクセルを踏むと切れる',s1.gas===1&&!s1.brake&&!s1.brkOn,s1);await up(2);ok('k 離すと両方とも切れている',!(await st()).gas&&!(await st()).brake,await st());
     await reset();await hold();await wait(400);const h0=await st();await down(2,P(1.4));s1=await st();ok('k 残っていた指があっても ハンドルをつかめる（とばない）',near(s1.steer,h0.steer),[h0,s1]);await turn(2,1.4,2.1);s1=await st();ok('k 新しい指で回せる',near(s1.steer,h0.steer+.7/W),[h0,s1]);await up(2);ok('k 離すと まん中に戻る',await center(),await st());
-    await reset();await down(1,G);await wait(350);await tap(2,M);await until('menuOpen',500);await p.tap('#go');await until('!menuOpen');await tap(2,E);ok('k メニューを開いて閉じたあとも アクセルは入らない',!(await st()).gas,await st())}
+    await reset();await down(1,G);await wait(350);await tap(2,M);await until('menuOpen',500);await tap(2,await mid('#go'));await until('!menuOpen');await tap(2,E);ok('k メニューを開いて閉じたあとも アクセルは入らない',!(await st()).gas,await st())}
 
   // 「指が離れた」のうち、touchend だけ届かないとき（pointerup は届く）
   if(run('l')){await reset();await hold();await down(2,G);await losing(['touchend','touchcancel'],()=>up(2));const s=await st();ok('l pointerup だけでも アクセルが切れる（ハンドルはそのまま）',!s.gas&&!s.gasOn&&s.drag,s);await losing(['touchend','touchcancel'],()=>up(1));ok('l pointerup だけでも ハンドルが戻る',await center(),await st())}
