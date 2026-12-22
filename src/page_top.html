@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #load b{font-weight:900;font-size:34px}#bar{width:min(260px,70vw);height:12px;border-radius:6px;box-shadow:inset 0 0 0 2px #fff;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:#fff}
 @media(max-height:720px){.town{min-height:82px;padding:7px 6px}.town svg{width:28px;height:28px}.panel{gap:9px}}
-@media(min-width:620px),(max-height:520px){.towns{grid-template-columns:repeat(5,minmax(0,1fr))}.town,.town:nth-child(n+4){grid-column:auto}}
+@media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(5,minmax(0,1fr))}.town,.town:nth-child(n+4){grid-column:auto}}
 @media(max-height:520px){#menu h1{font-size:34px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
  #tools{flex-direction:row;left:calc(12px + var(--sl))}#mapb{width:108px;height:108px}#warn{top:calc(16px + var(--st))}}
 @media(max-width:380px){#speed{width:88px;height:88px;bottom:calc(178px + var(--sb))}#speed b{font-size:32px;top:22px}#speed i{top:54px}}
@@ -94,6 +94,8 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 @media(max-height:290px){#lz,#rz{transform:scale(.8);transform-origin:0 100%}#rz{transform-origin:100% 100%}#mapb{width:92px;height:92px}}
 @media(max-width:350px){#menu h1{font-size:29px}#mapb{width:84px;height:84px}#tools{top:calc(104px + var(--st))}#place b{font-size:15px}}
 @media(max-height:370px){#menu{padding-top:calc(10px + var(--st));padding-bottom:calc(6px + var(--sb))}#menu h1{font-size:25px}.seg button{min-height:38px}.panel{gap:6px}.town{min-height:64px}.how{font-size:12px}}
+@media(max-height:520px) and (max-width:479px){.town{min-height:52px;padding:3px}}
+@media(max-height:290px){#menu h1{font-size:18px}.town{min-height:44px;padding:2px}.town b{font-size:15px;white-space:nowrap}.seg button{min-height:32px}#go{min-height:42px;font-size:17px}.how{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
