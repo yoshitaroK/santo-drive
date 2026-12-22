@@ -88,14 +88,23 @@ let BALL;
 const TOWN={
   T:{id:'T',name:'東京風の街',side:-1,x0:-150,x1:150,z0:180,z1:480,spawn:[-20,452,PI],sign:'#0b4ea2',glow:[1,.62,.42]},
   L:{id:'L',name:'ロンドン風の街',side:-1,x0:-530,x1:-190,z0:-330,z1:10,spawn:[-360,-2,PI],sign:'#00603a',glow:[1,.66,.34]},
-  D:{id:'D',name:'ワシントンDC風の街',side:1,x0:190,x1:610,z0:-360,z1:20,spawn:[400,6,PI],sign:'#6b3a1e',glow:[1,.8,.55]}
+  D:{id:'D',name:'ワシントンDC風の街',side:1,x0:190,x1:610,z0:-360,z1:20,spawn:[400,6,PI],sign:'#6b3a1e',glow:[1,.8,.55]},
+  N:{id:'N',name:'新潟風の田舎',side:-1,x0:-190,x1:190,z0:590,z1:960,spawn:[16,775,PI/2],sign:'#3f7327',glow:[1,.72,.42],cars:12,peds:12},
+  S:{id:'S',name:'上海風の街',side:1,x0:450,x1:905,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[.42,.40,.60],cars:46,peds:60}
 };
+/* 街を足しても元の3つの街の並びが変わらないように、段階ごとに乱数を決まった値から始める */
+const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,misc:51966};
+const reseed=k=>{seed=SEED[k]};
+const bankW=z=>592+4*sin((z-170)/58), bankE=z=>660+4*sin((z-140)/64);      // 上海風の川（南北に流れる）の西岸と東岸
 const bankN=x=>-97+5*sin((x+360)/62), bankS=x=>-47+5*sin((x+345)/70);
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 { // 島の形（ロンドンは川で2つに分かれる）
   TOWN.T.slabs=[rect(-150,180,150,480)];TOWN.D.slabs=[rect(190,-360,610,20)];
   const n=[],s=[];for(let x=-190;x>=-530;x-=10)n.push([x,bankN(x)]);for(let x=-530;x<=-190;x+=10)s.push([x,bankS(x)]);
   TOWN.L.slabs=[[[-530,-330],[-190,-330],...n],[...s,[-190,10],[-530,10]]];
+  TOWN.N.slabs=[rect(-190,590,190,960)];
+  const w=[],e=[];for(let z=180;z<=540;z+=10)w.push([bankW(z),z]);for(let z=540;z>=180;z-=10)e.push([bankE(z),z]);
+  TOWN.S.slabs=[[[450,540],[450,180],...w],[[905,180],[905,540],...e]];
 }
 const roads=[];
 const R=(t,pts,w,sw,o={})=>roads.push({t,w,sw,cls:2,...o,poly:new Poly(o.curve?smooth(pts):pts)});
@@ -129,8 +138,24 @@ R('D',[[500,-205],[300,-342]],14,4.5,{cls:3});R('D',[[500,-95],[300,-4]],14,4.5,
 R('TL',[[-150,330],[-232,322],[-325,232],[-360,110],[-360,10]],12,1.6,{curve:1,bridge:1,cls:3});
 R('LD',[[-190,-170],[-60,-182],[60,-205],[190,-205]],12,1.6,{curve:1,bridge:2,cls:3,nojam:1});
 R('DT',[[400,20],[398,112],[335,250],[232,322],[150,330]],12,1.6,{curve:1,bridge:3,cls:3,nojam:1});
+// 新潟風：県道（sn=消雪パイプの道）、2車線の町道、田んぼの間の農道
+R('N',[[-165,775],[-20,775]],8,2,{cls:3,sn:1});R('N',[[-20,775],[190,775]],8,0,{cls:3,sn:1});R('N',[[-20,590],[-20,775]],8,0,{cls:3,sn:1});
+R('N',[[-20,775],[-20,935]],5.8,0);R('N',[[-165,625],[165,625]],6.2,0);R('N',[[-165,935],[165,935]],6.2,0);R('N',[[-165,625],[-165,935]],6.2,0);R('N',[[165,625],[165,935]],6.2,0);
+for(const a of[[[-92,625],[-92,775]],[[72,625],[72,775]],[[-165,700],[-20,700]],[[-20,700],[165,700]],[[-92,775],[-92,935]],[[72,775],[72,935]],[[-165,855],[-20,855]],[[-20,855],[165,855]]])R('N',a,3.8,0,{cls:1});
+// 上海風：川の西に石造りの岸辺と古い路地、東に高層ビルの街
+R('S',[[562,180],[562,540]],17,5.5,{cls:3});R('S',[[465,360],[562,360]],15,4.5,{cls:3});R('S',[[562,360],[688,360]],15,3,{cls:3,rb:1});R('S',[[688,360],[815,360]],15,4.5,{cls:3});
+R('S',[[688,200],[688,520]],15,4.5,{cls:3});R('S',[[752,200],[752,520]],13.4,4,{cls:3});R('S',[[465,440],[562,440]],19,3.6,{cls:3,med:3});R('S',[[688,440],[815,440]],19,3.6,{cls:3,med:3});
+R('S',[[465,200],[465,520]],9,2.6);R('S',[[508,200],[508,520]],9,3.2);R('S',[[815,200],[815,520]],9,2.6);
+R('S',[[465,200],[562,200]],9,2.6);R('S',[[562,200],[688,200]],9,2.2,{rb:2});R('S',[[688,200],[815,200]],9,2.6);R('S',[[465,280],[562,280]],9,2.8);R('S',[[688,280],[815,280]],9,3);R('S',[[465,520],[562,520]],9,2.6);R('S',[[688,520],[815,520]],9,2.6);
+for(const z of[240,320,400,480])R('S',[[465,z],[508,z]],4.4,0,{cls:1});
+// 新しい街への橋（add=あとから足した橋。元の街の建物の並びには影響させない）
+R('TN',[[-20,460],[-20,590]],12,1.6,{bridge:4,cls:3,add:1});
+R('DS',[[590,-4],[590,22],[586,70],[570,135],[562,180]],12,1.6,{curve:1,bridge:5,cls:3,add:1});
+R('NS',[[190,775],[300,766],[428,704],[528,618],[562,540]],12,1.6,{curve:1,bridge:6,cls:3,nojam:1,add:1});
+for(const r of roads)r.sd=r.t.length>1?[TOWN[r.t[0]].side,TOWN[r.t[1]].side]:[TOWN[r.t].side,TOWN[r.t].side];
 const zoneAt=(x,z)=>{for(const k in TOWN){const t=TOWN[k];if(x>=t.x0&&x<=t.x1&&z>=t.z0&&z<=t.z1)return k}return''};
-const sideAt=(x,z)=>{const k=zoneAt(x,z);return k?TOWN[k].side:x>0&&z<190?1:-1};     // その場所の通行ルール（1=右側、-1=左側）
+/* その場所の通行ルール（1=右側、-1=左側）。橋の上では、真ん中で向こう側の街のルールに変わる */
+function sideAt(x,z){const k=zoneAt(x,z);if(k)return TOWN[k].side;let bd=1e9,r=-1;for(const q of roads){if(!q.bridge)continue;const P=q.poly;for(let i=1;i<P.p.length;i++){const a=P.p[i-1],d=segD(x,z,a,P.p[i]);if(d<bd){bd=d;r=q.sd[P.c[i-1]+hypot(x-a[0],z-a[1])<P.len/2?0:1]}}}return r}
 
 /* 交差点を自動で見つけ、道を区間(edge)に分ける */
 const nodes=[],edges=[];
@@ -159,18 +184,19 @@ const nodes=[],edges=[];
       const q0=e.poly.at(min(7,e.len/2)),q1=e.poly.at(max(e.len-7,e.len/2));
       a.arms.push({e,end:0,ang:atan2(q0.z-a.z,q0.x-a.x)});b.arms.push({e,end:1,ang:atan2(q1.z-b.z,q1.x-b.x)})}});
   for(const n of pts){n.arms.sort((a,b)=>a.ang-b.ang);nodes.push(n);
-    const A=n.arms,deg=A.length;n.ring=A.some(a=>a.e.ring);n.t=A[0].e.t.length>1&&A[1]?A[1].e.t:A[0].e.t;
-    n.sig=deg>=3&&!n.ring&&A.filter(a=>a.e.cls>=2).length>=3;
+    const A=n.arms,deg=A.length;n.ring=A.some(a=>a.e.ring);n.t=(A.find(a=>TOWN[a.e.t])||A[0]).e.t;
+    n.sig=deg>=3&&!n.ring&&A.filter(a=>a.e.cls>=2).length>=3&&(n.t!=='N'||A.filter(a=>a.e.cls===3).length>=2);   // 田舎は大きな交差点だけ信号
     for(const a of A){let t=deg===1?5:.2;for(const b of A){if(a===b)continue;const d=angDiff(a.ang,b.ang),s=abs(sin(d)),c=cos(d);if(s<.3){if(c>0)t=max(t,20);continue}
         t=max(t,(b.e.w/2+max(0,c)*a.e.w/2)/s+1.6)}
       a.tr=min(t,40,a.e.len*.42);a.e.tr[a.end]=a.tr;a.n=n;
-      const zebra=deg>=3&&!a.e.ring&&a.e.cls>=2&&!(a.e.bridge);
+      const zebra=deg>=3&&!a.e.ring&&a.e.cls>=2&&!(a.e.bridge)&&(n.t!=='N'||n.sig);
       a.e.cw[a.end]=zebra?1:0;a.e.stop[a.end]=a.tr+(zebra?5.2:.8);
       a.minor=deg>=3&&!n.sig&&(n.ring?!a.e.ring:A.some(b=>b.e.cls>a.e.cls||(b.e.w>a.e.w+.1)))}
     if(n.sig){const g=[];for(const a of A){const o=((a.ang%PI)+PI)%PI;let k=g.findIndex(v=>{let d=abs(v-o);d=min(d,PI-d);return d<.42});if(k<0){k=g.length;g.push(o)}a.grp=k}
       n.phases=max(2,g.length);n.ph=0;n.st='g';n.tm=rr(2,9)}
   }
 })();
+reseed('net');
 const G_T=9,Y_T=2.6,R_T=1.6;
 const sigOf=a=>!a.n.sig?'g':a.n.ph===a.grp?a.n.st:'r';
 const armOf=(e,end)=>(end?e.b:e.a).arms.find(a=>a.e===e&&a.end===end);
@@ -180,12 +206,13 @@ const RES=2;
 function inPoly(p,x,z){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function segD(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return hypot(x-a[0]-dx*t,z-a[1]-dz*t)}
 for(const k in TOWN){const t=TOWN[k];t.nx=(t.x1-t.x0)/RES;t.nz=(t.z1-t.z0)/RES;t.free=new Float32Array(t.nx*t.nz);t.gap=new Float32Array(t.nx*t.nz);
-  const E=edges.filter(e=>e.t.includes(k));t.edges=E.filter(e=>e.t===k);
+  const E=edges.filter(e=>e.t.includes(k)&&!(e.r.add&&(k==='T'||k==='D')));t.edges=E.filter(e=>e.t===k);
   t.free.fill(99);t.gap.fill(99);
   for(const e of E)for(let i=1;i<e.poly.p.length;i++){const a=e.poly.p[i-1],b=e.poly.p[i],m=40;
     const i0=max(0,floor((min(a[0],b[0])-m-t.x0)/RES)),i1=min(t.nx-1,floor((max(a[0],b[0])+m-t.x0)/RES)),j0=max(0,floor((min(a[1],b[1])-m-t.z0)/RES)),j1=min(t.nz-1,floor((max(a[1],b[1])+m-t.z0)/RES));
     for(let j=j0;j<=j1;j++)for(let q=i0;q<=i1;q++){const d=segD(t.x0+(q+.5)*RES,t.z0+(j+.5)*RES,a,b)-e.w/2,o=j*t.nx+q;if(d<t.gap[o])t.gap[o]=d;if(d-e.sw<t.free[o])t.free[o]=d-e.sw}}
   if(k==='L')for(let j=0;j<t.nz;j++)for(let q=0;q<t.nx;q++){const x=t.x0+(q+.5)*RES,z=t.z0+(j+.5)*RES,d=max(bankN(x)-z,z-bankS(x))-2;t.free[j*t.nx+q]=min(t.free[j*t.nx+q],d)}
+  if(k==='S')for(let j=0;j<t.nz;j++)for(let q=0;q<t.nx;q++){const x=t.x0+(q+.5)*RES,z=t.z0+(j+.5)*RES,d=max(bankW(z)-x,x-bankE(z))-1.5;t.free[j*t.nx+q]=min(t.free[j*t.nx+q],d)}
 }
 const cell=(t,x,z)=>{const i=floor((x-t.x0)/RES),j=floor((z-t.z0)/RES);return i<1||j<1||i>=t.nx-1||j>=t.nz-1?-1:j*t.nx+i};
 const freeAt=(t,x,z)=>{const c=cell(t,x,z);return c<0?-9:t.free[c]},gapAt=(t,x,z)=>{const c=cell(t,x,z);return c<0?-9:t.gap[c]};
@@ -195,7 +222,7 @@ const occupy=(t,x,z,r,w,d)=>footprint(t,x,z,r,w,d,(a,b)=>{const c=cell(t,a,b);if
 
 /* 当たり判定の壁（回転した長方形） */
 const HC=16,hash=new Map();
-function solid(x,z,w,d,r=0){const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
+function solid(x,z,w,d,r=0){if(MUTE)return;const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
   for(let i=floor((x-R)/HC);i<=floor((x+R)/HC);i++)for(let j=floor((z-R)/HC);j<=floor((z+R)/HC);j++){const k=i*4096+j;let l=hash.get(k);if(!l)hash.set(k,l=[]);l.push(o)}return o}
 const near=(x,z)=>hash.get(floor(x/HC)*4096+floor(z/HC))||[];
 

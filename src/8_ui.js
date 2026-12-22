@@ -15,22 +15,18 @@ let toastT=0;function toast(a,b,c){const t=$('toast');t.firstElementChild.textCo
 function setTime(i,now){timeIdx=i;if(now){timeT=1;applyTime(i)}else timeT=0;$('ltime').textContent=TIMES[i].n;for(const b of $('segt').children)b.setAttribute('aria-pressed',+b.dataset.k===i);store.set('t',i)}
 function setView(i){view=i;$('lview').textContent=VIEWS[i];heroG.body.visible=i!==2;cockpit.visible=i===2;for(const w of wheelsM)w.visible=i!==2;camP.set(me.x-me.fx*7,3.5,me.z-me.fz*7);camH=me.h;steerM.parent.visible=innerWidth>innerHeight;resize()}
 function selectTown(k){selTown=k;for(const b of document.querySelectorAll('.town'))b.setAttribute('aria-pressed',b.dataset.t===k);$('go').textContent=(playing&&curTown===k?'つづきを走る':TOWN[k].name+'を走る')}
-function openMenu(){$('menu').hidden=false;$('hud').hidden=true;input.gas=input.brake=0;input.keys={};selectTown(curTown||selTown);menuOpen=true;resize()}
+function openMenu(){$('menu').hidden=false;$('hud').hidden=true;letGo();selectTown(curTown||selTown);menuOpen=true;checkVer();resize()}
 let menuOpen=true;
 function start(){const fresh=!playing||curTown!==selTown;playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;if(fresh){goTown(selTown);curTown=selTown;townUI(selTown);toast(TOWN[selTown].name,TOWN[selTown].side<0?'左側通行です':'右側通行です',TOWN[selTown].sign)}setView(view);resize()}
 function townUI(k){const t=TOWN[k];$('pname').textContent=t.name;$('pside').textContent=t.side<0?'左側通行':'右側通行';$('place').style.background=t.sign;U.uGlow.value.setRGB(...t.glow)}
 function bindUI(){
   for(const b of document.querySelectorAll('.town'))b.onclick=()=>{selectTown(b.dataset.t)};for(const b of $('segt').children)b.onclick=()=>setTime(+b.dataset.k);for(const b of $('segq').children)b.onclick=()=>{perfOff=false;prevF=noGain=0;setQuality(b.dataset.q)};
   $('go').onclick=start;$('place').onclick=$('mapb').onclick=openMenu;$('bview').onclick=()=>setView((view+1)%4);$('btime').onclick=()=>setTime((timeIdx+1)%3);$('bfix').onclick=backToRoad;$('bsnd').onclick=toggleSound;
-  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'ハンドルを回して曲がります。止まってからブレーキを押すとバック';
-  const wh=$('wheel');let a0=0,base=0,pid=null;const ang=e=>{const r=wh.getBoundingClientRect();return atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
-  wh.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{wh.setPointerCapture(pid)}catch{}a0=ang(e);base=input.steer*WMAX;input.drag=true;input.kb=false});
-  wh.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=wh.getBoundingClientRect(),d=hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);const a=ang(e);if(d<14){a0=a;return}base=clamp(base+angDiff(a,a0),-WMAX,WMAX);a0=a;input.steer=base/WMAX});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;input.drag=false;input.kb=true};for(const t of['pointerup','pointercancel','lostpointercapture'])wh.addEventListener(t,up);
-  for(const[id,k]of[['gas','gas'],['brk','brake']]){const b=$(id),ids=new Set(),set=()=>{input[k]=ids.size?1:0;b.classList.toggle('on',ids.size>0)};b.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{b.setPointerCapture(e.pointerId)}catch{}set()});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,e=>{ids.delete(e.pointerId);set()})}
+  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'左の◀▶で曲がり、右の▲で進みます。▼はブレーキ、止まってから押すとバック。画面をなぞると、まわりを見られます';
+  bindHands();
   addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')backToRoad();if(k==='m'||k==='Escape')openMenu()});
-  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener('blur',()=>{input.keys={}});
-  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());$('view').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});
+  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
   addEventListener('resize',()=>{resize();steerM.parent.visible=innerWidth>innerHeight})}
 const WMAX=1.9;
 /* 音（初期状態は消音） */
@@ -42,11 +38,11 @@ let rpm=0;function engine(dt){if(!eng)return;const v=abs(me.v)*3.6,G=[0,22,42,66
 function thud(k){if(!eng||!eng.on)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(35,t+.2);g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(AC.destination);o.start();o.stop(t+.26)}
 
 /* ミニマップ */
-const MS=1.3,MX=-570,MZ=-400;let mapC;
-function makeMap(){mapC=canvas(1240*MS,940*MS);const g=mapC.getContext('2d');g.scale(MS,MS);g.translate(-MX,-MZ);const P=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));f?(g.closePath(),g.fill()):g.stroke()};
-  const land={T:'#d9d4ca',L:'#d3d9c2',D:'#dcdcc6'};for(const k in TOWN)for(const s of TOWN[k].slabs){g.fillStyle=land[k];P(s,1)}g.fillStyle='#a5c983';g.fillRect(222,-191,171,82);g.fillRect(407,-191,130,82);g.fillStyle='#7fb7d6';g.fillRect(266,-158,56,16);
+const MS=1.1,MX=-570,MZ=-400;let mapC;
+function makeMap(){mapC=canvas(1500*MS,1400*MS);const g=mapC.getContext('2d');g.scale(MS,MS);g.translate(-MX,-MZ);const P=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));f?(g.closePath(),g.fill()):g.stroke()};
+  const land={T:'#d9d4ca',L:'#d3d9c2',D:'#dcdcc6',N:'#c3d59a',S:'#dcd6d0'};mapExtra(g,P,0);for(const k in TOWN)for(const s of TOWN[k].slabs){g.fillStyle=land[k];P(s,1)}mapExtra(g,P,1);g.fillStyle='#a5c983';g.fillRect(222,-191,171,82);g.fillRect(407,-191,130,82);g.fillStyle='#7fb7d6';g.fillRect(266,-158,56,16);
   g.lineCap='round';g.lineJoin='round';for(const[c,x]of[['#8b8f96',2.5],['#fff',0]])for(const r of roads){g.strokeStyle=c;g.lineWidth=max(4,r.w*.8)+x;P(r.poly.p)}
-  g.fillStyle='#e8472c';for(const[x,z]of[[-62,395],[-337,-140],[556,-150],[345,-150]]){g.beginPath();g.arc(x,z,7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+  g.fillStyle='#e8472c';for(const[x,z]of[[-62,395],[-337,-140],[556,-150],[345,-150],...LANDMARK]){g.beginPath();g.arc(x,z,7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
 const mctx=$('mini').getContext('2d');
 function drawMap(){const g=mctx,S=256;g.setTransform(1,0,0,1,0,0);g.fillStyle='#79aecb';g.fillRect(0,0,S,S);g.translate(S/2,S*.6);const z=1.05+max(0,.55-abs(me.v)*.02);g.scale(z,z);g.rotate(me.h+PI);const s=1/MS;g.drawImage(mapC,(MX-me.x),(MZ-me.z),mapC.width*s,mapC.height*s);
   g.fillStyle='#2f6fd0';for(const c of cars)if(c.on&&abs(c.x-me.x)<140&&abs(c.z-me.z)<140){g.beginPath();g.arc(c.x-me.x,c.z-me.z,2.6,0,TAU);g.fill()}
