@@ -48,7 +48,7 @@ SHOTS.S9={PH:1,town:'T',time:2,dur:BAR,seed:12,warm:8,ev:.9,reg:[-62,270],
 /* 12小節 上海風（仮：夜の橋から街へ）。最後はゲームの画面と同じカメラになる */
 SHOTS.S10={PH:1,town:'T',time:2,dur:BAR,seed:17,warm:6,ev:.85,
   drive(t){const P=this.P||=line(119,1);PV.along(P,P.len-62+13*max(t,-4),13);me.cH=me.h},
-  cam(t){const c=PV.chase(),a=[-2.6,.75,-6.3, -4.5,5.2,30, 44],D=6.3+13*.05,b=[0,2.55,-D, 0,1.15,3.4, 56],e=PV.ease(clamp((t-.25)/(BAR-.3),0,1)),n=[0,.98,-D-1, 0,0,30,56];
+  cam(t){const c=PV.chase(),a=[-2.6,.75,-6.3, -1.6,4.2,30, 46],D=6.3+13*.05,b=[0,2.55,-D, 0,1.15,3.4, 56],e=PV.ease(clamp((t-.25)/(BAR-.3),0,1)),n=[0,.98,-D-1, 0,0,30,56];
     // 向きの計算が飛ばないように、見る所はどちらも 30m 先でそろえる
     const f=(30+D)/(3.4+D);b[4]=2.55+(1.15-2.55)*f;b[5]=30;const r=PV.rig(PV.mix(a,b,e),t,1-e);r.sh=.03*e;return r},
   cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}};

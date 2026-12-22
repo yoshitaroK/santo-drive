@@ -23,7 +23,8 @@ async function open({w=960,h=540,dpr=1,touch=false,page:src}={}){
     if(u.includes('fonts.googleapis.com'))return r.fulfill({body:FACE,contentType:'text/css'});
     const f=u.match(/^http:\/\/font\.local\/(\w+)-(\d+)\.woff2/);if(f)return r.fulfill({path:`${FONT}/zen-kaku-gothic-new-${f[1]}-${f[2]}-normal.woff2`,contentType:'font/woff2',headers:{'access-control-allow-origin':'*'}});
     return r.abort()});
-  await p.addInitScript(()=>{try{localStorage.setItem('santo.q','high')}catch{}});
+  // 操作ボタンはスマホの形で出すが、模様の細かさはパソコンと同じにする（交通の台数もそろう）
+  await p.addInitScript(()=>{try{localStorage.setItem('santo.q','high')}catch{}const m=window.matchMedia.bind(window);window.matchMedia=q=>q==='(pointer:coarse)'?{matches:false,addEventListener(){},addListener(){}}:m(q)});
   const t0=Date.now();await p.goto(base+'/');await p.waitForFunction('window.__ready',null,{timeout:240000});
   await p.evaluate(()=>{window.requestAnimationFrame=()=>0});
   await p.addScriptTag({path:__dirname+'/page.js'});await p.addScriptTag({path:__dirname+'/shots.js'});
