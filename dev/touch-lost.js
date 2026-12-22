@@ -6,7 +6,8 @@ let n=0,ng=0,er=[];const ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×
 const UP=['touchend','touchcancel','pointerup','pointercancel','lostpointercapture'],DOWN=['touchstart','pointerdown'];
 async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
   // __lose に入れた種類の知らせを、ゲームに届く前に消す。ブラウザ自身は、指が離れたことを知っている
-  await p.addInitScript(T=>{window.__lose=[];window.__lost=0;window.__ids=new Set();for(const t of T)addEventListener(t,e=>{if(t==='pointerdown')__ids.add(e.pointerId);if(__lose.includes(t)){e.stopImmediatePropagation();__lost++}},true)},[...UP,...DOWN]);
+  await p.addInitScript(T=>{window.__lose=[];window.__lost=0;window.__ids=new Set();for(const t of T)addEventListener(t,e=>{if(t==='pointerdown')__ids.add(e.pointerId);if(__lose.includes(t)){e.stopImmediatePropagation();__lost++}},true);
+    window.__blind=true;const has=Element.prototype.hasPointerCapture;Element.prototype.hasPointerCapture=function(i){return window.__blind||has.call(this,i)}},[...UP,...DOWN]); // __blind: ブラウザに聞いても「まだある」としか答えない
   await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')||u.startsWith('http://127.0.0.1')?r.continue():r.abort()});
   await p.goto(PAGE);await p.waitForFunction('window.__ready',null,{timeout:150000});await p.evaluate('draw=()=>{};0'); // 描画を止めて操作だけ確認
   // 指の動きは次のコマでまとめて届くので、2コマ待ってから読む
@@ -18,7 +19,7 @@ async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,...ctx}
 // ハンドルの輪の上の点（a: 上が0、右まわりが＋）
 const ring=q=>a=>({x:q.x+Math.sin(a)*q.w*.4,y:q.y-Math.cos(a)*q.w*.4});
 
-if([...'abcdefhij'].some(run)){const{c,p,st,until,center,wait,losing,mid}=await open({viewport:{width:360,height:640},hasTouch:true,isMobile:true}),cd=await c.newCDPSession(p);
+if([...'abcdefhijklm'].some(run)){const{c,p,st,until,center,wait,losing,mid}=await open({viewport:{width:360,height:640},hasTouch:true,isMobile:true}),cd=await c.newCDPSession(p);
 const F=new Map(),T=(type,touchPoints)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints}),down=(id,q)=>{F.set(id,{x:q.x,y:q.y,id});return T('touchStart',[...F.values()])},move=(...m)=>{for(const[id,q]of m)F.set(id,{x:q.x,y:q.y,id});return T('touchMove',[...F.values()])},up=id=>{const q=F.get(id);F.delete(id);return T('touchEnd',[q])};
 const lost=async id=>{await losing(UP,()=>up(id));await wait(200)}, // 人の速さに合わせて、次に触れるまで少しあける
   tap=async(id,q)=>{await down(id,q);await up(id)};
@@ -27,7 +28,7 @@ for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){cons
   const reset=async()=>{for(const id of[...F.keys()])await up(id);await p.evaluate(()=>{for(const i of __ids)for(const s of['wheel','gas','brk'])document.getElementById(s).dispatchEvent(new PointerEvent('pointercancel',{pointerId:i}));__ids.clear();(0,eval)('if(menuOpen)start();input.gas=input.brake=0;input.steer=0;input.keys={};goTown(curTown)')});await wait(60)};
   if(!(await st()).menu)await p.evaluate('openMenu()');
   if(run('i')&&h<400){await p.setViewportSize({width:w,height:230});await wait(100);const y=await p.evaluate('$("menu").scrollTop');await down(1,{x:w/2,y:200});for(let i=1;i<=8;i++){await move([1,{x:w/2,y:200-i*15}]);await wait(20)}await up(1);await wait(200);ok('i メニューは指で動かせる（スクロール）',await p.evaluate('$("menu").scrollTop')>y+20,y);await p.setViewportSize({width:w,height:h});await wait(100)}
-  await p.tap('#go');await until('!menuOpen');
+  await p.tap('#go');await until('!menuOpen');await p.evaluate('window.setCtl||0;setCtl(2)');
   const P=ring(await mid('#wheel')),G=await mid('#gas'),K=await mid('#brk'),V=await mid('#bview'),M=await mid('#mapb'),N=await mid('#place'),E={x:w/2,y:h*.42};
   const turn=async(id,a,z)=>{for(let i=1;i<=4;i++)await move([id,P(a+(z-a)*i/4)])},hold=async()=>{await down(1,P(0));await turn(1,0,-.9)};
   // 普通に動くか：つかんで回して離す、アクセルを踏んで離す
@@ -56,12 +57,32 @@ for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){cons
   if(run('f'))for(const[x,y,m]of[[1,2,'先の指'],[2,1,'あとの指']]){await reset();const A={1:-1.2,2:1.2};await down(1,P(A[1]));await down(2,P(A[2]));for(let i=1;i<=4;i++)await move([1,P(A[1]+i*.12)],[2,P(A[2]+i*.12)]);const s=await st();await up(x);await wait(250);const s1=await st();ok(`f 両手で持って ${m}を離しても そのまま`,near(s.steer,.48/W)&&s1.drag&&near(s1.steer,s.steer),[s,s1]);
     await turn(y,A[y]+.48,A[y]+.9);const s2=await st();ok('f 残った指で回せる',near(s2.steer,.9/W),s2);await up(y);ok('f 両方離すと まん中に戻る',await center(),await st())}
 
+  // 離した指が、ブラウザの「いまある指」の一覧に残り続けるとき（ここでは、置いたまま動かさない指で代わりにする）
+  if(run('k')){const G2={x:G.x-6,y:G.y+9};
+    await reset();await down(1,G);await wait(350);const s=await st();await tap(2,G2);let s1=await st();ok('k アクセルを踏み直して離すと、残っていた分も切れる',s.gas===1&&!s1.gas&&!s1.gasOn,[s,s1]);
+    await down(3,P(0));await turn(3,0,.7);s1=await st();ok('k そのあとハンドルを持っても アクセルは入らない',!s1.gas&&near(s1.steer,.7/W),s1);await up(3);await tap(3,E);ok('k 空いている所に触れても 入らない',!(await st()).gas&&await center(),await st());
+    await move([1,{x:G.x+3,y:G.y+2}]);s1=await st();ok('k 本当に指があって動いたら、またアクセルが入る',s1.gas===1&&s1.gasOn,s1);await up(1);ok('k その指を離すと切れる',!(await st()).gas,await st());
+    await reset();await down(1,G);await wait(350);await down(2,K);s1=await st();ok('k ブレーキを踏むと、残っていたアクセルは切れる',!s1.gas&&!s1.gasOn&&s1.brake===1,s1);await up(2);s1=await st();ok('k ブレーキを離しても アクセルに戻らない',!s1.gas&&!s1.brake,s1);
+    await reset();await down(1,K);await wait(350);await down(2,G);s1=await st();ok('k 残っていたブレーキは、アクセルを踏むと切れる',s1.gas===1&&!s1.brake&&!s1.brkOn,s1);await up(2);ok('k 離すと両方とも切れている',!(await st()).gas&&!(await st()).brake,await st());
+    await reset();await hold();await wait(400);const h0=await st();await down(2,P(1.4));s1=await st();ok('k 残っていた指があっても ハンドルをつかめる（とばない）',near(s1.steer,h0.steer),[h0,s1]);await turn(2,1.4,2.1);s1=await st();ok('k 新しい指で回せる',near(s1.steer,h0.steer+.7/W),[h0,s1]);await up(2);ok('k 離すと まん中に戻る',await center(),await st());
+    await reset();await down(1,G);await wait(350);await tap(2,M);await until('menuOpen',500);await p.tap('#go');await until('!menuOpen');await tap(2,E);ok('k メニューを開いて閉じたあとも アクセルは入らない',!(await st()).gas,await st())}
+
+  // 「指が離れた」のうち、touchend だけ届かないとき（pointerup は届く）
+  if(run('l')){await reset();await hold();await down(2,G);await losing(['touchend','touchcancel'],()=>up(2));const s=await st();ok('l pointerup だけでも アクセルが切れる（ハンドルはそのまま）',!s.gas&&!s.gasOn&&s.drag,s);await losing(['touchend','touchcancel'],()=>up(1));ok('l pointerup だけでも ハンドルが戻る',await center(),await st())}
+
+  // 知らせが全部届かなくても、ブラウザに聞けば「もう無い」とわかるとき。何も触らなくても離れる
+  if(run('m')){await reset();await p.evaluate('__blind=false;0');for(let i=0;i<3;i++){await down(1,G);await wait(380);await up(1);await wait(40)} // はじめに、答えが信用できるかをゲームが確かめる
+    await down(1,G);await wait(1500);let s=await st();ok('m 踏んでいる間は 切れない',s.gas===1&&s.gasOn,s);await lost(1);await wait(250);s=await st();ok('m 知らせが無くても、何も触らずに アクセルが切れる',!s.gas&&!s.gasOn,s);
+    await hold();await wait(900);const h=await st();ok('m 持っている間は まん中に戻らない',h.drag&&near(h.steer,-.9/W),h);await lost(1);ok('m 知らせが無くても、何も触らずに ハンドルが戻る',await center(),await st());
+    // うそを答えるブラウザでは信用しない（踏んでいるのに切れたら困る）
+    await p.evaluate('trust=0;{let c=0;addEventListener("pointerdown",()=>{c=0},true);Element.prototype.hasPointerCapture=()=>c++<1}0');for(let i=0;i<4;i++){await down(1,G);await wait(380);s=await st();await up(1);await wait(40);if(!s.gas)break}ok('m 答えが当てにならないブラウザでも、踏んでいれば走る',s.gas===1,s);await p.evaluate('__blind=true;Element.prototype.hasPointerCapture=()=>true;0')}
+
   // iPhoneでは、1本を離すのと同時に別の指が触れると「触れた」の方が届かないことがある
   if(run('h')){await reset();await down(1,P(0));await losing(DOWN,()=>down(2,G));await turn(1,0,.5);const s=await st();await up(2);const s1=await st();ok('h 「触れた」が届かなくても アクセルが効き、離すと戻る',s.gas===1&&!s1.gas&&near(s1.steer,.5/W),[s,s1]);await up(1)}
   await reset()}
 await c.close()}
 
-if(run('g')){console.log('パソコンのマウスとキー');const{c,p,st,until,center,wait,losing,mid}=await open({viewport:{width:1100,height:620}}),mv=q=>p.mouse.move(q.x,q.y);await p.click('#go');await until('!menuOpen');
+if(run('g')){console.log('パソコンのマウスとキー');const{c,p,st,until,center,wait,losing,mid}=await open({viewport:{width:1100,height:620}}),mv=q=>p.mouse.move(q.x,q.y);await p.click('#go');await until('!menuOpen');await p.evaluate('setCtl(2)');
   const P=ring(await mid('#wheel')),G=await mid('#gas'),turn=async(a,z)=>{for(let i=1;i<=4;i++)await mv(P(a+(z-a)*i/4))},lostUp=()=>losing(UP,()=>p.mouse.up());
   await mv(P(0));await p.mouse.down();await turn(0,.6);let s=await st();ok('g マウスで回せる',near(s.steer,.6/W),s);await p.mouse.move(-40,300);await p.mouse.up();ok('g 窓の外で離すと まん中に戻る',await center(),await st());
   await mv(P(0));await p.mouse.down();await turn(0,.6);await p.mouse.move(-40,300);await lostUp();await mv(P(-1.2));await wait(250);await turn(-1.2,-.6);s=await st();ok('g 窓の外で離した知らせが無くても、押していないマウスには付いてこない',!s.drag&&await center(),s);
