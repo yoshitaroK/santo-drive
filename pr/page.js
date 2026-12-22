@@ -25,11 +25,11 @@ PV.patch=()=>{scene.traverse(x=>{const m=x.material;if(!m||!m.fragmentShader||se
     let f=m.fragmentShader.replace('if(vP.y<-900.)discard;','');
     if(f.includes('void main')&&!f.includes('LODB'))f=`uniform float uLodB,uCls;\n#undef texture2D\n#define texture2D(S,P) texture(S,P,uLodB)\n#define LODB\n`+f;
     // 自分の車・ほかの車・人・それ以外 を不透明度の値で見分けられるようにする（ぼけの向きを決めるため）
-    if(m===M.car||m===M.sign)f=f.replace('gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),1.);','vec2 hd=vP.xz-uCar.xz;float hb=step(abs(dot(hd,uDir)),2.25)*step(abs(dot(hd,vec2(uDir.y,-uDir.x))),1.05)*step(vP.y,1.8);gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),uCls<.5?1.:hb>.5?0.:'+(m===M.car?'.5':'1.')+');');
+    if(m===M.car||m===M.sign||m===M.prop)f=f.replace('gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),1.);','vec2 hd=vP.xz-uCar.xz;float hb=step(abs(dot(hd,uDir)),2.25)*step(abs(dot(hd,vec2(uDir.y,-uDir.x))),1.05)*step(vP.y,1.8);gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),uCls<.5?1.:hb>.5?0.:'+(m===M.car?'.5':'1.')+');');
     if(m.defines&&m.defines.PED)f=f.replace('vP,D,V),1.);','vP,D,V),uCls<.5?1.:.5);');
     m.fragmentShader=f;m.uniforms.uLodB=PV.uLodB;m.uniforms.uCls=PV.uCls;m.needsUpdate=true});
   skyM.renderOrder=6;for(const s of seaMeshes)s.renderOrder=5;
-  Object.assign(glowM,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});brakeM.material.opacity=0;
+  Object.assign(glowM,{blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor});brakeM.material.opacity=0;cockpit.traverse(o=>{if(o.material&&o.material.isMeshBasicMaterial)o.material.opacity=0});
   // 奥行きだけ先に描く組：10=壁や地面、11=木
   const solidM=new Set([M.solid,M.land,M.shop,M.sign,M.prop,M.road,M.curb,...Object.keys(M).filter(k=>/^(soil|pave)/.test(k)).map(k=>M[k]),...['ribbon','balcony','glass','punch','tile','brick','stock','stucco','stone','arch','noka','kura','lane','roof','bank','led','scr','stoneF','archF','stuccoF','roadN','roadS'].map(k=>M[k]).filter(Boolean)]);
   for(const c of chunks){if(c.tree)c.o.layers.enable(11);else if(solidM.has(c.o.material))c.o.layers.enable(10)}};
@@ -168,6 +168,8 @@ PV.sway=(t,k=1)=>{const f=(a,b,c)=>sin(t*a+b)*.5+sin(t*a*1.87+c)*.3+sin(t*a*3.13
 PV.rig=(k,t,sw=1)=>{const w=PV.sway(t,sw),p=PV.loc(k[0],k[1],k[2]),l=PV.loc(k[3],k[4],k[5]);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]),fov:k[6]}};
 /* ほかの車を決まった場所に置く（場面の配役） */
 PV.put=(i,o)=>{const c=cars[i],L=lane(edges[o.e],o.dir,o.ln||0),s=clamp(o.s,0,L.len-.5),p=L.at(s,{});Object.assign(c,{on:true,path:L,s,v:o.v??8,stuck:0,ghost:0,wait:0,hit:0,type:o.type,col:carCol(o.col||pick(PAL[o.type])),len:SIZE[o.type][0],wid:SIZE[o.type][1],x:p.x,z:p.z,dx:p.dx,dz:p.dz,pers:o.pers??1});chooseNext(c);return c};
+/* 行く手の信号を青にする（赤信号を通り抜ける絵にしない） */
+PV.green=()=>{const A=atan2(me.fz,me.fx)+PI;for(const n of nodes)if(n.sig){let b=null,m=.7;for(const a of n.arms){const d=abs(angDiff(a.ang,A));if(d<m){m=d;b=a}}if(b){n.ph=b.grp;n.st='g';n.tm=99;n.dirty=true}}};
 PV.clear=fn=>{for(const c of cars)if(c.on&&fn(c))c.on=false};PV.clearPeds=fn=>{for(const p of peds)if(p.on&&fn(p))p.on=false};
 /* 速さの並び [[時刻,速さ],...] を足し合わせて、道のりを出す */
 PV.speed=K=>{const q=[];let s=0;const n=1200,T0=K[0][0],T1=K[K.length-1][0];for(let i=0;i<=n;i++){const t=lerp(T0,T1,i/n);if(i)s+=(PV.keys(K,t)+PV.keys(K,t-(T1-T0)/n))/2*(T1-T0)/n;q.push(s)}
@@ -180,6 +182,6 @@ PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
   // 影・空の見え方・街灯の地図は、場面の間ずっと同じものを使う
   const wm=S.warm??6,r=S.reg||(()=>{S.drive(S.dur/2);return[me.x,me.z]})();S.drive(-wm);const h=me.h;teleport(me.x,me.z,h);S.drive(-wm);if(S.cast)S.cast();
-  PV.cold=1;PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
+  PV.cold=1;PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(!S.sig)PV.green();if(S.cast2)S.cast2();
   updateRegion(r[0],r[1],true);return name};
 }

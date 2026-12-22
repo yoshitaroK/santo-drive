@@ -48,7 +48,7 @@ smooth = lambda t: (lambda u: u*u*(3-2*u))(np.clip(t, 0, 1))
 RX = 1920-108
 caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07), Text(q, 44, 500, RX, 992, 'r', .08)) for a, b, n, q in CAP]
 game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像（この街は制作中）', 42, 700, 108, 108, 'l', .06)
-title = Text(TITLE, 158, 900, 960, 520, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 650, 'c', .10); url = Text(URL, 54, 700, 960, 752, 'c', .04)
+title = Text(TITLE, 158, 900, 960, 494, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 624, 'c', .10); url = Text(URL, 54, 700, 960, 724, 'c', .04)
 
 # ---------- スマホ ----------
 SW, SH = 318, 688; PX = [960+(i-2)*354 for i in range(5)]; PY = 138; BZ = 11
@@ -100,7 +100,7 @@ if __name__ == '__main__':
     if st:
         for f in map(int, st.split(',')): cv2.imwrite(f'{OUT}/still_{kind}_{f:04d}.png', frame(f))
         sys.exit()
-    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; crf = dict(draft='19', final='17')[kind]; from concurrent.futures import ThreadPoolExecutor
+    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; crf = dict(draft='22', final='19')[kind]; from concurrent.futures import ThreadPoolExecutor
     ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(f0/FPS), '-i', OUT+'/music.wav', '-map', '0:v', '-map', '1:a', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-maxrate', '14M', '-bufsize', '20M', '-g', '60',
         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
     Y = []; D = []; pv = None; th = []
