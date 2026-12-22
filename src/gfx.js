@@ -34,7 +34,7 @@ void main(){float e=1./${S}.;vec2 g=vec2(H(v+vec2(e,0.))-H(v-vec2(e,0.)),H(v+vec
 
 const COMMON=`
 precision highp sampler2D;precision highp samplerCube;precision highp sampler2DShadow;
-uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS;
+uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS,uMtn;
 uniform vec3 uCar,uGlow,uSunD,uSunC,uSH[9],uBnc,uFogC,uFogS;uniform vec2 uDir;uniform vec4 uReg,uShT;
 uniform samplerCube uEnv;uniform sampler2DShadow uShS,uShD;uniform mat4 uShSM,uShDM,uReflM;
 uniform sampler2D uVis,uLamp,uRefl,uNoise,uDet;uniform float uArch;
@@ -59,6 +59,7 @@ vec3 headL(vec3 p,vec3 n){if(uHead<.02)return vec3(0.);vec2 d=p.xz-uCar.xz;float
 float h=smoothstep(1.4,5.5,a)/(1.+a*a*.0042)*(1.-smoothstep(.14,.46,ab/(a+3.)))*(1.-smoothstep(.9,3.4+a*.02,p.y));float sp=.72+.5*exp(-pow((ab-a*.055-.55)*1.1,2.)*.6);
 vec3 L=normalize(vec3(-uDir.x,.05,-uDir.y));float nl=n.y>.7?.55:max(dot(n,L),0.)*1.25;return vec3(1.,.93,.82)*h*sp*nl*uHead*9.;}
 vec3 fogIt(vec3 c,vec3 p,float D,vec3 V){float y=cameraPosition.y,dy=p.y-y;float k=.012;float hf=exp(-max(y,0.)*k)*(abs(dy)>.01?(1.-exp(-dy*k))/(dy*k):1.);
+if(uMtn>0.)D*=1.+uMtn*smoothstep(430.,640.,p.x)*step(p.x,930.)*smoothstep(150.,200.,p.z)*mix(1.4,.7,uNight);   // 新潟風の平野から見た上海風のビルは、かすませる
 float f=1.-exp(-D*uFogD*clamp(hf,0.,1.4));float s=max(dot(-V,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(c,fc,f);}
 vec2 envB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}
 float dgx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d+1e-5);}
