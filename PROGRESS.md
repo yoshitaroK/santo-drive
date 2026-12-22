@@ -18,6 +18,7 @@
 - [x] v2.1: 走行中の一瞬の重さをなくした。実在の名前と重なる看板を変えた
 - [x] 公開用のリポジトリ（ここ）に移した
 - [x] GitHub Pages で公開した。公開ページの中身が `index.html` と同じで、ブラウザで開いて動くことも確認した
+- [x] ハンドルが動かなくなる不具合（iPhone）を直した。「指が離れた」という知らせが届かなくても、次にどこかへ触れれば元に戻る。本物の iPhone での確認はまだ
 - [ ] 本物のスマホでの速さの確認
 
 ## 公開のしくみ
@@ -84,4 +85,5 @@
 - 壁抜け: `node dev/shot.js p "$(cat dev/test-walls.json)"`
 - 橋と渋滞: `node dev/shot.js p "$(cat dev/test-bridges-traffic.json)"`
 - 指の操作: `node dev/touch.js`
+- 「指が離れた」という知らせが届かなかったとき: `node dev/touch-lost.js`（ハンドルとペダルが動かなくならないか）
 - 画面の撮影: `node dev/shot.js d '[{"js":"start()","n":3,"f":"a"}]'`（d=パソコン、p=スマホ縦、h=紹介写真用の高精細）。画像は WORK に出る。まとめて見るのは `dev/mont.py`
