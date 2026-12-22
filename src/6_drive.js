@@ -1,6 +1,6 @@
 /* ---------- 6. 運転 ---------- */
 const me={x:0,z:0,h:0,fx:0,fz:1,vx:0,vz:0,v:0,st:0,roll:0,pitch:0,y:0,spin:0,ax:0};
-const input={steer:0,gas:0,brake:0,keys:{}};
+const input={steer:0,gas:0,brake:0,turn:0,sx:null,keys:{}}; // turn: ◀▶　sx: スティックの左右
 let heroG,wheelsM=[],cockpit,steerM,brakeM,gaugeM,needleV,needleR,rpmS=0;
 function makeHero(){heroG=new T.Group();const p=CARS.hero,g=carGeo(p,false),c=[.44,.018,.012];for(let i=0;i<g.n;i++)if(g.M[i]>=1&&g.M[i]<1.5&&g.C[i*3]>.99&&g.C[i*3+1]>.99)for(let j=0;j<3;j++)g.C[i*3+j]*=c[j];
   const reg=m=>{m.layers.enable(1);m.layers.enable(2);dynCast.push(m);return m},body=reg(new T.Mesh(g.build(),M.car));heroG.add(body);heroG.body=body;
@@ -28,10 +28,10 @@ function goTown(k){const[x,z,h]=TOWN[k].spawn;let best=null,bd=1e9;for(const e o
   const[e,s]=best,q=e.poly.at(s),dir=cos(h)*q.dz+sin(h)*q.dx>=0?1:-1,L=lane(e,dir,e.w>=13?1:0);let t=0,m=1e9;for(let i=0;i<L.len;i+=1){const p=L.at(i),d=hypot(p.x-q.x,p.z-q.z);if(d<m){m=d;t=i}}const p=L.at(t);teleport(p.x,p.z,atan2(p.dx,p.dz))}
 function backToRoad(){let best=null,bd=1e9;for(const e of edges){if(e.ring)continue;for(let s=e.tr[0]+2;s<e.len-e.tr[1]-2;s+=2){const q=e.poly.at(s,q1),d=hypot(q.x-me.x,q.z-me.z);if(d<bd){bd=d;best=[q.x,q.z,q.dx,q.dz,e]}}}if(!best)return;let[x,z,dx,dz,e]=best;if(dx*me.fx+dz*me.fz<0){dx=-dx;dz=-dz}const o=e.cls===1?0:e.w/4*sideAt(x,z);x-=dz*o;z+=dx*o;Object.assign(me,{x,z,h:atan2(dx,dz),vx:0,vz:0,v:0,fx:dx,fz:dz})}
 const WB=2.42;let bump=0;
-function stepMe(dt){const k=input.keys,kl=(k.ArrowLeft||k.a?1:0),kr=(k.ArrowRight||k.d?1:0);
+function stepMe(dt){const k=input.keys,kl=(k.ArrowLeft||k.a||input.turn<0?1:0),kr=(k.ArrowRight||k.d||input.turn>0?1:0);
   const gas=max(input.gas,k.ArrowUp||k.w?1:0),brk=max(input.brake,k.ArrowDown||k.s||k[' ']?1:0);
   // ハンドル：キーは徐々に切れて、離すと戻る
-  if(kl||kr){const t=kr-kl;input.steer+=clamp(t-input.steer,-dt*(input.steer*t<0?5:2.6),dt*(input.steer*t<0?5:2.6));input.kb=true}else if(input.kb&&!input.drag){input.steer-=clamp(input.steer,-dt*4.2,dt*4.2);if(abs(input.steer)<.005){input.steer=0;input.kb=false}}
+  if(kl||kr){const t=kr-kl;input.steer+=clamp(t-input.steer,-dt*(input.steer*t<0?5:2.6),dt*(input.steer*t<0?5:2.6));input.kb=true}else if(input.sx!=null){input.steer+=clamp(input.sx-input.steer,-dt*5,dt*5);input.kb=true}else if(input.kb&&!input.drag){input.steer-=clamp(input.steer,-dt*4.2,dt*4.2);if(abs(input.steer)<.005){input.steer=0;input.kb=false}}
   const v=me.v,av=abs(v),maxA=min(.6,Math.atan(WB*8.6/(v*v+.01))*1.12),tgt=Math.sign(input.steer)*Math.pow(abs(input.steer),1.25)*maxA;me.st+=(tgt-me.st)*min(1,dt*11);
   let a=0;if(gas){a+=v<-.2?9*gas:5*gas*max(0,1-Math.pow(max(0,v)/33,1.7))*(v<2?.75:1)}if(brk&&!gas){if(v>.25)a-=9.5*brk;else a-=3.2*brk*max(0,1+v/6)}if(brk&&gas)a-=6;
   a-=v*.02+Math.sign(v)*(v*v*.0006+(gas||brk?0:.55));
