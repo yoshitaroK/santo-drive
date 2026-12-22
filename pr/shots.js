@@ -29,7 +29,7 @@ SHOTS.S4={town:'L',time:1,dur:BAR,seed:4,warm:8,
   cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.put(0,{type:'bus',e:46,dir:-1,s:30,v:8.5});PV.put(1,{type:'cab',e:46,dir:-1,s:48,v:8.5,col:'#15171a'});PV.put(2,{type:'cab',e:46,dir:1,s:52,v:10,col:'#15171a'})}};
 /* 6小節 ロンドン風：塔のある橋を、前から */
 SHOTS.S5={town:'L',time:1,dur:BAR,seed:9,warm:8,
-  drive(t){const P=this.P||=PV.path([[-246.6,-104],[-247.3,-84],[-247.6,-72],[-249.6,-50],[-253,-26],[-255,-12]]);PV.along(P,40+11.5*max(t,-2),11.5)},cam(t){return PV.rig(R2(t-BAR),t)},
+  drive(t){const P=this.P||=PV.path([[-246.6,-104],[-247.3,-84],[-247.6,-72],[-249.6,-50],[-253,-26],[-255,-12]]);PV.along(P,35.4+11.5*max(t,-2),11.5)},cam(t){return PV.rig(R2(t-BAR),t)},
   cast2(){PV.clearPeds(p=>p.z>-62&&p.z<-14&&p.x>-262&&p.x<-240)}};
 /* 7小節 ワシントンDC風：白いドームを背に、前から */
 SHOTS.S6={town:'D',time:0,dur:BAR,seed:6,warm:8,
@@ -49,7 +49,7 @@ SHOTS.S8b={PH:1,town:'N',time:1,dur:BAR,seed:18,warm:6,reg:[-60,690],
 /* 11小節 上海風：川の上から、光る塔の街へ下りていく */
 SHOTS.S9={PH:1,town:'S',time:2,dur:BAR,seed:12,warm:7,reg:[640,370],
   drive(t){const P=this.P||=PV.path([[470,361.98],[560,361.98],[640,361.98],[740,361.98]]);PV.along(P,118+13*max(t,-4),13)},
-  cam(t){const w=PV.sway(t,.5),p=K([[-.6,[548,40,430]],[0,[551,37,426]],[BAR,[569,20,404]],[BAR+.6,[571,18,402]]],t),l=K([[-.6,[734,50,340]],[0,[733,49,340]],[BAR,[725,38,345]],[BAR+.6,[725,37,345]]],t);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]*3),fov:50}},env(){return[600,20,400]}};
+  cam(t){const w=PV.sway(t,.5),p=K([[-.6,[548,40,430]],[0,[551,37,426]],[BAR,[569,20,404]],[BAR+.6,[571,18,402]]],t),l=K([[-.6,[734,50,340]],[0,[733,49,340]],[BAR,[725,38,345]],[BAR+.6,[725,37,345]]],t);return{p:p.map((v,i)=>v+w.p[i]),l:l.map((v,i)=>v+w.l[i]*3),fov:50,near:1.2}},env(){return[600,20,400]}};
 /* 12小節 上海風：斜張橋の上、車の後ろ。最後はゲームの画面と同じカメラになる */
 SHOTS.S10={PH:1,town:'S',time:2,dur:BAR,seed:17,warm:7,
   drive(t){const P=this.P||=PV.path([[540,361.98],[600,361.98],[660,361.98],[740,361.98]]);PV.along(P,58+13*max(t,-3),13);me.cH=me.h},

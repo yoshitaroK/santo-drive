@@ -79,7 +79,7 @@ const meter=()=>{const a=pm.ad.uniforms,i=min(B.length-1,max(0,round(Math.log2(P
 
 /* ---------- カメラ ---------- */
 const setCam=(c,jx=0,jy=0,lx=0,ly=0)=>{const P=c.p,L=c.l;camera.up.set(0,1,0);camera.position.set(...P);camera.lookAt(...L);if(c.roll)camera.rotateZ(c.roll);
-  const n=c.near||.12,fov=c.fov||40,asp=PV.W/PV.H,top=n*Math.tan(fov*PI/360),rt=top*asp;
+  const n=c.near||.35,fov=c.fov||40,asp=PV.W/PV.H,top=n*Math.tan(fov*PI/360),rt=top*asp;
   // レンズの上で位置をずらす（ピントの合う距離 focus では像がずれないように、台形にひずませる）
   let sx=0,sy=0;if(c.focus&&c.ap){camera.updateMatrixWorld();const e=camera.matrixWorld.elements,ax=lx*c.ap/2,ay=ly*c.ap/2;camera.position.x+=e[0]*ax+e[4]*ay;camera.position.y+=e[1]*ax+e[5]*ay;camera.position.z+=e[2]*ax+e[6]*ay;sx=-ax*n/c.focus;sy=-ay*n/c.focus}
   sx+=jx*2*rt/PV.W;sy+=jy*2*top/PV.H-2*top*(c.sh||0);                          // 画素より細かいずらし（輪郭をなめらかに）
@@ -119,7 +119,8 @@ PV.path=(pts,step=.5)=>{const c=new T.CatmullRomCurve3(pts.map(p=>V3(p[0],0,p[1]
 /* ---------- 1コマを描く ---------- */
 const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=floor(i/b)}return r};
 const VP=new T.Matrix4(),HM=new T.Matrix4();
-const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);if(PV.newT)(townLight(),drawRice());
+const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);if(PV.newT){townLight();drawRice()}
+    sky.sea.position.y=PV.newT&&camera.position.x>400&&camera.position.z>150?-3.4:-2.7;   // 川の面（-2.62）と海の面が近すぎて、計算の誤差で前後が入れかわりちらつくのを防ぐ
     sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;skyM.position.copy(camera.position);PV.pose={x:me.x,z:me.z,h:me.h,y:heroG.position.y};
     PV.near=cars.filter(c=>c.on).map(c=>({x:c.x,z:c.z,dx:c.dx,dz:c.dz,v:c.v,l:c.len/2+.35,w:c.wid/2+.35,q:hypot(c.x-camera.position.x,c.z-camera.position.z)})).sort((a,b)=>a.q-b.q).slice(0,NCAR);scene.updateMatrixWorld()});return c};
 const viewProj=(ts,S)=>{let m,h;PV.at(ts,()=>{const c=S.cam(ts);setCam(c);m=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);h=new T.Matrix4().makeRotationY(me.h).setPosition(me.x,0,me.z)});return{m,h}};
