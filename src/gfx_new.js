@@ -55,18 +55,21 @@ float mx=st>3.5&&st<4.5?.30:.085,my=st>3.5&&st<4.5?.30:.17;float li=(floor(g.x+f
 float dt=texture2D(uDet,vU*.31).r,lo=texture2D(uNoise,vU*.013+hs).r;ro=.34;me=.35;alb*=(.72+.4*dt);vec2 ii=id+floor(hs*91.);float s=h21(ii),s2=h11(s*91.7+3.),s3=h11(s*37.1+7.);
 gM=1.-fr;gF=.13+.10*lo;vec3 gt=mix(vec3(.035,.050,.062),vC*.10,.55)*(.55+.9*lo);gC=gt*shI(Ng)*.34*skyVis(vP,Ng)+gt*uSunC*max(dot(Ng,uSunD),0.)*.05;
 {vec2 wv=(vec2(h21(ii*1.7),h21(ii*2.3+5.))-.5)*.030;N=normalize(Ng+(Tn*wv.x+vec3(0.,wv.y,0.))*(1.-fr)*(1.-smoothstep(60.,260.,D)));}
-float far=smoothstep(.35,1.6,max(fw.x,fw.y)),bz=step(1.-uLit*(.30+.7*h11(floor(id.y*.5)*3.1+hs*50.)),s)*step(.001,uLit);vec3 lc=mix(mix(vec3(.80,.90,1.),vec3(1.,.95,.86),s3),vec3(1.,.70,.40),step(.70,s2));float rl=.55+.45*smoothstep(0.,1.,f.y);gC+=lc*mix(bz*(.55+1.5*s2)*rl,uLit*.42,far)*(.30+1.05*uNight)*(st>3.5&&st<4.5?.8:.62);
-if(uNight>.03){vec3 e=vec3(0.);float n=uNight*uNight,y=vP.y,q=fract(t*.012+hs*3.);vec3 p1=.5+.5*cos(6.2832*(q+vec3(0.,.33,.67))),p2=.5+.5*cos(6.2832*(q+.28+vec3(0.,.33,.67)));p1=mix(p1,p1*p1*1.35,.8);p2=mix(p2,p2*p2*1.35,.8);
+float far=smoothstep(.35,1.6,max(fw.x,fw.y)),rfl=h11(id.y*3.1+hs*50.),zn=h21(vec2(floor(id.x/(2.+floor(rfl*4.))),id.y)+hs*17.),lp=uLit*(.10+1.15*rfl*rfl),bz=step(1.-lp,mix(zn,s,step(.72,s2)))*step(.001,uLit);vec3 lc=mix(mix(vec3(.80,.90,1.),vec3(1.,.95,.86),s3),vec3(1.,.70,.40),step(.70,s2));float rl=.55+.45*smoothstep(0.,1.,f.y);gC+=lc*mix(bz*(.45+1.1*s3)*rl,lp*.62,far)*(.30+1.05*uNight)*(st>3.5&&st<4.5?.8:.62);
+if(uNight>.03){vec3 e=vec3(0.);float n=uNight*uNight,y=vP.y,q=fract(t*.012+hs*3.);
+#define TW(q,i) max(0.,1.-abs(mod((q)*6.-i+3.,6.)-3.))
+#define LP(q) (vec3(.04,.20,1.)*TW(q,0.)+vec3(.03,.62,1.)*TW(q,1.)+vec3(.62,.72,.80)*TW(q,2.)+vec3(1.,.50,.13)*TW(q,3.)+vec3(1.,.12,.42)*TW(q,4.)+vec3(.40,.09,1.)*TW(q,5.))
+vec3 p1=LP(q),p2=LP(q+.19);
 if(st<.5){float w=3.*1.55,x=vU.x/w,a=max(fwidth(x),.001),c=.10,l=(floor(x+a*.5+c*.5)*c+min(fract(x+a*.5+c*.5),c)-floor(x-a*.5+c*.5)*c-min(fract(x-a*.5+c*.5),c))/a;float r=.35+.65*pow(.5+.5*sin(y*.055-t*.55+floor(x+.5)*.35),2.);e=mix(p1,p2,clamp(y/150.,0.,1.))*l*r*9.;}
 else if(st<1.5){float x=vU.y/(fl*3.),a=max(fwidth(x),.001),c=.07,l=(floor(x+a*.5)*c+min(fract(x+a*.5),c)-floor(x-a*.5)*c-min(fract(x-a*.5),c))/a;float r=.18+1.5*exp(-pow(fract(y*.0075-t*.045+hs)-.5,2.)*46.);e=mix(p2,vec3(.9,.95,1.),.25)*l*r*12.;}
-else if(st<2.5){vec2 z=vU*vec2(.020,.013);float a=texture2D(uNoise,z+t*vec2(.006,-.010)).r,b=texture2D(uNoise,z*1.9-t*vec2(.008,.006)+.4).r;float m=smoothstep(.38,.66,a*.6+b*.45);float d=mix(.35+.9*step(.30,fract(vU.x/.78))*step(.35,fract(vU.y/1.3)),.75,smoothstep(.15,.7,fwidth(vU.x/.78)+fwidth(vU.y/1.3)));e=mix(p1*.32,p2*1.6+.10,m)*d*2.4*(1.-.35*fr);}
+else if(st<2.5){float a=texture2D(uNoise,vU*vec2(.0085,.0060)+t*vec2(.004,-.007)).r-.5,w1=sin(vU.x*.10+y*.055-t*.42+a*7.),w2=sin(y*.082-vU.x*.05+t*.30+a*5.+hs*20.);float v=smoothstep(-.7,.9,w1);e=mix(p1*.75,p2*1.25,v)*(.16+1.15*pow(.5+.5*w2,2.2))+vec3(.75,.85,1.)*.9*pow(max(0.,w1*w2),9.);float vl=(floor(g.x+fw.x*.5+.13)*.26+min(fract(g.x+fw.x*.5+.13),.26)-floor(g.x-fw.x*.5+.13)*.26-min(fract(g.x-fw.x*.5+.13),.26))/fw.x;e*=(.34+3.3*vl)*(1.-.45*lj)*1.45;}
 else if(st<3.5){e=vec3(1.,.80,.52)*lj*.35*step(.8,h11(id.y*7.7+hs*31.));}
 else if(st<4.5){float a=fract(vU.y/19.5);e=vC*vec3(1.,.66,.32)*fr*(.35+2.3*exp(-a*3.2))*1.1;}
 else{float a=.5+.5*sin(y*.09-t*.5);e=mix(p1,p2,a)*fr*2.2;}
 em=e*n*Hh;}`,
 /* 大画面：広告を順番に映す。uv=0..1、色=(列,段,枚数) */
 scr:`float T0=uTime/6.5+vM*5.,k=floor(T0),q=fract(T0);float wi=smoothstep(.90,1.,q);float s=mod(k+step(vU.x,wi)*step(.0001,wi)+floor(vM*8.),8.);vec2 o=vec2(mod(s,4.),floor(s/4.));vec3 c=g2l(texture2D(tA,vec2((o.x+clamp(vU.x,.004,.996))*.25,.5-(o.y+1.-clamp(vU.y,.008,.992))*.125)).rgb);
-vec2 px=vU*vec2(220.,112.);float fd=1.-smoothstep(.2,.8,max(fwidth(px.x),fwidth(px.y)));vec2 a=abs(fract(px)-.5);c*=mix(1.,1.25*smoothstep(.5,.30,max(a.x,a.y)),fd);c*=.9+.1*sin(vU.y*40.-uTime*3.);alb=c*.25+.01;ro=.3;em=c*mix(1.5,4.6,uNight);`
+vec2 px=vU*vec2(220.,112.);float fd=1.-smoothstep(.2,.8,max(fwidth(px.x),fwidth(px.y)));vec2 a=abs(fract(px)-.5);c*=mix(1.,1.25*smoothstep(.5,.30,max(a.x,a.y)),fd);c*=.9+.1*sin(vU.y*40.-uTime*3.);c*=1.-.62*smoothstep(.30,.95,dot(c,vec3(.3,.6,.1)));alb=c*.25+.01;ro=.3;em=c*mix(1.5,4.6,uNight);`
 });
 for(const k of['roof','rice','hedge','vinyl','led','scr'])SURF[k]='{'+SURF[k]+'}';   // 変数の名前がぶつからないように囲む
 /* 空の材料ができたあとに、水の材料を作る */
