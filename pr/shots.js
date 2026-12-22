@@ -43,7 +43,7 @@ SHOTS.S7={town:'D',time:0,dur:BAR,seed:8,warm:8,
 SHOTS.S8={town:'N',time:1,dur:2*BAR,seed:14,warm:6,reg:[72,835],
   drive(t){const P=this.P||=PV.path([[72.9,770],[72.9,800],[72.9,840],[72.9,900]]);PV.along(P,47.5+7*max(t,-3.5),7)},
   cam(t){return PV.rig(K([[-.5,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[0,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[.8,[26.4,.34,-1.2, 0,1.2,-1.2, 27]],[1.75,[26.8,.32,-1.4, 0,1.3,-1.4, 27.6]],[2.75,[32,4.6,-5.5, -6,2.8,-1.6, 32]],[2*BAR,[40,10.5,-10, -12,4,-1.4, 37]]],t),t,.5)},
-  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<70)}};
+  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<400)}};
 /* 11小節 上海風：川の上から、光る塔の街へ下りていく */
 SHOTS.S9={town:'S',time:2,dur:BAR,seed:12,warm:7,reg:[640,370],
   drive(t){const P=this.P||=PV.path([[470,361.98],[560,361.98],[640,361.98],[740,361.98]]);PV.along(P,118+13*max(t,-4),13)},
@@ -61,8 +61,8 @@ const line2=p=>PV.path(p),G={
  D:{town:'D',time:0,seed:33,P:()=>PV.path([[300,-92.78],[340,-92.78],[380,-92.78],[420,-92.78],[460,-92.78]]),s:96,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<30)}},
  N:{town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
  S:{town:'S',time:2,seed:35,ev:.95,P:()=>line2([[640,361.98],[700,361.98],[760,361.98],[815,361.98]]),s:52,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<34)}}};
-const play=(g,o)=>({warm:6,auto:1,hud:1,...g,P:null,drive(t){this.P||=g.P();PV.along(this.P,(o.s??g.s)+g.v*t,g.v)},cam(){return this.view===2?PV.driver():PV.chase(this.port)},...o});
-for(const k of'TLDN')SHOTS['H'+k]=play(G[k],{dur:BEAT});
+const play=(g,o)=>({warm:6,auto:1,hud:1,...g,P:null,drive(t){this.P||=g.P();const v=o.v??g.v;PV.along(this.P,(o.s??g.s)+v*t,v)},cam(){return this.view===2?PV.driver():PV.chase(this.port)},...o});
+for(const k of'TLDN')SHOTS['H'+k]=play(G[k],{dur:BEAT,...(k==='N'&&{v:5.6})});   // 新潟風は「40」の速度標識の横を通るので、40 km/h くらいで走る
 SHOTS.HS=play(G.S,{dur:2*BEAT});
 SHOTS.HC=play(G.S,{dur:2*BEAT,view:2,s:G.S.s+16});
 for(const k of'TLDNS')SHOTS['P'+k]=play(G[k],{dur:BAR,port:1,s:G[k].s+(k==='S'?0:4)});

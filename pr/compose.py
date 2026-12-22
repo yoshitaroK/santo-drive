@@ -37,7 +37,7 @@ class Text:
         for c, a, o in zip(t, adv, off):
             f = font(c, wt, px*SS); w = f.getlength(c); d.text((cx+(a*SS-w)/2+o*SS, (pad+px*1.02)*SS), c, 255, font=f, anchor='ls'); cx += (a+track*px)*SS
         s.a = cv2.resize(np.asarray(im, np.float32)/255, (s.w, s.h), interpolation=cv2.INTER_AREA); s.sh = np.clip(cv2.GaussianBlur(s.a, (0, 0), soft*Q)*1.5+cv2.GaussianBlur(s.a, (0, 0), 3*Q)*.5, 0, 1)*shadow
-        s.col = np.array(color[::-1], np.float32); s.x0 = pad; s.tw = tot; s.gx = (np.arange(s.w)-pad)/max(1, tot)
+        s.col = np.array(color[::-1], np.float32); s.x0 = pad; s.tw = tot; s.by = y; s.gx = (np.arange(s.w)-pad)/max(1, tot)
     def draw(s, im, inn, out=1., dy=0., dx=0.):                # inn 0→1：左から右へやわらかく現れる / out 1→0：消える
         if inn <= 0 or out <= 0: return
         e = 1.35*inn; m = np.clip((e-s.gx)/.35, 0, 1); m = (m*m*(3-2*m)*out)[None, :].astype(np.float32); a, h = s.a, s.sh
@@ -50,6 +50,11 @@ caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07), Text(q, 44, 500, RX, 992, 'r
 game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像（この街は制作中）', 42, 700, 108, 108, 'l', .06)
 title = Text(TITLE, 158, 900, 960, 494, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 624, 'c', .10); url = Text(URL, 54, 700, 960, 724, 'c', .04)
 
+# ---------- 「実際のゲーム画面」の下じき（うしろの看板や信号と重なっても読めるように、すりガラスのように、ぼかして暗くする） ----------
+def plate(im, tx, k, padx=40, top=60, bot=26):
+    if k <= 0: return
+    x0 = int(tx.ox+tx.x0-padx*Q); x1 = int(tx.ox+tx.x0+tx.tw+padx*Q); y0 = int((tx.by-top)*Q); y1 = int((tx.by+bot)*Q); g = int(24*Q); a0 = max(0, y0-g); r = im[a0:y1+g, x0-g:x1+g]
+    b = cv2.GaussianBlur(r, (0, 0), 9*Q)[y0-a0:y0-a0+y1-y0, g:g+x1-x0]*.40+np.array((26, 20, 16), np.float32)*.30; m = rrect(x1-x0, y1-y0, (top+bot)/2*Q)[..., None]*k; t = im[y0:y1, x0:x1]; t += (b-t)*m
 # ---------- スマホ ----------
 SW, SH = 318, 688; PX = [960+(i-2)*354 for i in range(5)]; PY = 138; BZ = 11
 def rrect(w, h, r, ss=4): im = Image.new('L', (w*ss, h*ss)); ImageDraw.Draw(im).rounded_rectangle((0, 0, w*ss-1, h*ss-1), r*ss, 255); return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32)/255
@@ -78,7 +83,7 @@ def paste(im, src, m, x, y, k):                              # 左上(x,y)に、
 def frame(f):
     i = max(k for k, (a, _) in enumerate(CUT) if a <= f); a, s = CUT[i]; im = base(s, f-a)
     if s[0] == 'H':
-        over(im, rd(s, f-a, 'h')); u = f-672; t = gameT if s in TEMP else game; t.draw(im, ease((u-3)/14), 1-smooth((f-776)/8), 0)
+        over(im, rd(s, f-a, 'h')); u = f-672; t = gameT if s in TEMP else game; o = 1-smooth((f-776)/8); plate(im, t, smooth((u-1)/9)*o); t.draw(im, ease((u-3)/14), o, 0)
     if PH0 <= f < PH1+6:                                     # スマホ5台。背景は最後の場面をぼかして暗くしたもの
         o = smooth((f-(PH1-10))/16); b = cv2.GaussianBlur(cv2.resize(im, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), 7.5*Q); b = cv2.resize(b, (W, H), interpolation=cv2.INTER_CUBIC)*.42; im = b*(1-o)+im*o
         for k, ((ps, _), x) in enumerate(zip(PHONE, PX)):
