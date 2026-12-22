@@ -90,7 +90,7 @@ const TOWN={
   L:{id:'L',name:'ロンドン風の街',side:-1,x0:-530,x1:-190,z0:-330,z1:10,spawn:[-360,-2,PI],sign:'#00603a',glow:[1,.66,.34]},
   D:{id:'D',name:'ワシントンDC風の街',side:1,x0:190,x1:610,z0:-360,z1:20,spawn:[400,6,PI],sign:'#6b3a1e',glow:[1,.8,.55]},
   N:{id:'N',name:'新潟風の田舎',side:-1,x0:-190,x1:190,z0:590,z1:960,spawn:[16,775,PI/2],sign:'#3f7327',glow:[1,.72,.42],cars:12,peds:12},
-  S:{id:'S',name:'上海風の街',side:1,x0:450,x1:830,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[1,.52,.66],cars:46,peds:60}
+  S:{id:'S',name:'上海風の街',side:1,x0:450,x1:905,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[1,.52,.66],cars:46,peds:60}
 };
 /* 街を足しても元の3つの街の並びが変わらないように、段階ごとに乱数を決まった値から始める */
 const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,misc:51966};
@@ -104,7 +104,7 @@ const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
   TOWN.L.slabs=[[[-530,-330],[-190,-330],...n],[...s,[-190,10],[-530,10]]];
   TOWN.N.slabs=[rect(-190,590,190,960)];
   const w=[],e=[];for(let z=180;z<=540;z+=10)w.push([bankW(z),z]);for(let z=540;z>=180;z-=10)e.push([bankE(z),z]);
-  TOWN.S.slabs=[[[450,540],[450,180],...w],[[830,180],[830,540],...e]];
+  TOWN.S.slabs=[[[450,540],[450,180],...w],[[905,180],[905,540],...e]];
 }
 const roads=[];
 const R=(t,pts,w,sw,o={})=>roads.push({t,w,sw,cls:2,...o,poly:new Poly(o.curve?smooth(pts):pts)});
