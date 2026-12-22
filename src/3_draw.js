@@ -9,9 +9,9 @@ const SHOPS=[['麺屋こまどり','#b8281e','#fff3d0','#2a1712'],['喫茶 月�
  ['CAPSTONE DELI','#7a3422','#fff4e0','#8b8272'],['Potomoor Coffee','#2f4b44','#fff','#8b8272'],['LARKSPUR GALLERY','#33363c','#f0eadb','#8b8272'],['Fifth & Elm Grill','#4a2430','#f3dfb8','#8b8272']];
 
 /* お店は「手前の枠と看板」と「店内」の2枚に分け、奥行きのある店内として描く */
-function shopTex(){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g=F.getContext('2d'),e=I.getContext('2d');
-  const eat=[0,1,4,7,9,10,12,13,15];
-  SHOPS.forEach((s,i)=>{const x=i%4*Q,y=(i>>2)*Q,jp=i<8,ea=eat.includes(i);
+function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g=F.getContext('2d'),e=I.getContext('2d');
+  const eat=zh?[0,1,4,7,8,9,10,12]:[0,1,4,7,9,10,12,13,15];
+  LS.forEach((s,i)=>{const x=i%4*Q,y=(i>>2)*Q,jp=zh||i<8,ea=eat.includes(i);
     // 店内（奥の壁）
     e.save();e.translate(x,y);e.beginPath();e.rect(0,0,Q,Q);e.clip();const wall=pick(ea?['#c9a878','#d8bd92','#b98d66','#c9bda0']:['#d9d2c2','#c9c6bd','#b8a78a','#e6e2d8']);const q=e.createLinearGradient(0,0,0,Q);q.addColorStop(0,wall);q.addColorStop(1,'#8a6a4c');e.fillStyle=q;e.fillRect(0,0,Q,Q);
     if(ea){for(let k=0;k<4;k++){e.fillStyle=pick(['#e8d9b8','#7c2c22','#2f4a52','#d8b25a']);const X=26+k*122+rr(-8,8),w=rr(50,90),h=rr(40,80);e.fillStyle='#2a1a12';e.fillRect(X-4,116,w+8,h+8);e.fillStyle=pick(['#c9b48a','#6d8a86','#a8503a','#e6dcc4','#384a5c']);e.fillRect(X,120,w,h)}
@@ -28,8 +28,8 @@ function shopTex(){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g=F.getContext
     for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n,H=(door?492:bot)-top;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.strokeRect(X-1,top,w-8,H);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1.5;g.strokeRect(X-4,top-3,w-2,H+6);if(door){R('#b9a26a',X+w-32,300,5,64);R(f,X,418,w-10,10)}else if(!jp)R(f,X,top+58,w-10,6)}
     if(!jp){for(let k=0;k<n;k++){const X=12+k*w+5;if(k===i%n)continue;g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;g.strokeRect(X+10,bot+22,w-30,58);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(X+13,bot+25,w-36,52)}}
     R(s[1],0,12,Q,96);shade(0,12,Q,96);R('rgba(0,0,0,.4)',0,108,Q,8);R('rgba(255,255,255,.2)',0,10,Q,3);
-    g.fillStyle=s[2];g.textAlign='center';g.textBaseline='middle';let z=jp?62:58;const ft=()=>g.font=`${jp?900:700} ${z}px ${jp?JP:'Georgia,"Times New Roman",serif'}`;ft();while(g.measureText(s[0]).width>Q-60){z-=2;ft()}g.fillText(s[0],Q/2,62);
-    if(i===0||i===4)for(let k=0;k<6;k++){R(i?'#27406b':'#8f2119',44+k*72,122,69,66);shade(44+k*72,122,69,66);g.fillStyle='#f3ead8';g.font='900 38px '+JP;g.fillText((i?'おさけやきとり':'らあめん営業中')[k],78+k*72,156)}
+    g.fillStyle=s[2];g.textAlign='center';g.textBaseline='middle';let z=jp?62:58;const ft=()=>g.font=`${jp?900:700} ${z}px ${zh?SC:jp?JP:'Georgia,"Times New Roman",serif'}`;ft();while(g.measureText(s[0]).width>Q-60){z-=2;ft()}g.fillText(s[0],Q/2,62);
+    if(i===0||i===4)for(let k=0;k<6;k++){R(i?'#27406b':'#8f2119',44+k*72,122,69,66);shade(44+k*72,122,69,66);g.fillStyle='#f3ead8';g.font='900 38px '+(zh?SC:JP);g.fillText((zh?i?'老汤手包馄饨':'现擀现煮汤面':i?'おさけやきとり':'らあめん営業中')[k],78+k*72,156)}
     if(i===2){R('#e8842c',0,92,Q,8);R('#fff',0,100,Q,5)}
     if(i===6||i===10||i===1)for(let k=0;k<16;k++){g.fillStyle=k%2?'#efe9dc':s[1];g.beginPath();g.moveTo(k*32,112);g.lineTo(k*32+32,112);g.lineTo(k*32+32,158);g.arc(k*32+16,158,16,0,PI);g.fill()}
     g.restore()});
@@ -76,6 +76,7 @@ function roadTex(){const c=canvas(1024,512),g=c.getContext('2d');g.textAlign='ce
   put('tomare',0,0,256,256,'止まれ',80);put('n40',256,0,192,256,'40',110,1);put('n30',448,0,192,256,'30',110,1);put('look',640,0,384,128,'LOOK RIGHT',60,1);put('slow',640,128,384,128,'SLOW',80,1);
   put('STOP',0,256,320,256,'STOP',100,1);
   const arrow=(id,x,t)=>{RD[id]=[x/1024,0,(x+128)/1024,.5];g.save();g.translate(x+64,256);g.lineWidth=16;g.strokeStyle='#fff';g.beginPath();if(t===0){g.moveTo(0,250);g.lineTo(0,70);g.stroke();g.beginPath();g.moveTo(-34,90);g.lineTo(0,6);g.lineTo(34,90);g.fill()}else{g.moveTo(-14*t,250);g.lineTo(-14*t,120);g.quadraticCurveTo(-14*t,86,10*t,84);g.stroke();g.beginPath();g.moveTo(8*t,40);g.lineTo(60*t,84);g.lineTo(8*t,130);g.fill()}g.restore()};
+  put('ting',744,256,256,256,'停',150);
   arrow('up',330,0);arrow('rt',470,1);arrow('lt',610,-1);
   const t=tex(c,false);t.anisotropy=maxAniso;return t}
 const softTex=()=>{const c=canvas(64,64),g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.3,'rgba(255,255,255,.5)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};

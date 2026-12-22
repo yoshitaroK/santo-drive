@@ -13,30 +13,33 @@ function noiseTex(){const S=256,d=new Uint8Array(S*S*4),lay=[];for(const n of[8,
   const t=new T.DataTexture(d,S,S,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const SKYF=`uniform sampler2D sA;uniform float sAz,sNight;uniform vec3 sMul,sDisk;
 vec3 skyC(vec3 d,float lod){float el=asin(clamp(d.y,0.,1.))/1.5708;vec2 u=vec2((atan(d.x,-d.z)-sAz)/6.28318+.5,clamp(el,.004,.996));vec3 t=pow(textureLod(sA,u,lod).rgb,vec3(2.2));vec3 c=4.*t/(1.-min(t,vec3(.985)))*sMul;if(sNight>.5)c=mix(vec3(dot(c,vec3(.33))),c,.55);
-float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*step(.16,d.y));}`;
+float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*step(.16,d.y));}`+MTNF;
 const skyT={};
 function makeSky(im){for(const q of TIMES){const t=new T.Texture(im['sky_'+q.k]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;skyT[q.k]=t}
-  const u={...U,sA:{value:null},sAz:{value:0},sNight:{value:0},sMul:{value:V3(1,1,1)},sDisk:{value:V3()}};sky.u=u;
+  const mt_=n=>{const t=new T.Texture(im[n]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return{value:t}};
+  const u={...U,mA:mt_('mtA'),mB:mt_('mtB'),sA:{value:null},sAz:{value:0},sNight:{value:0},sMul:{value:V3(1,1,1)},sDisk:{value:V3()}};sky.u=u;
   skyM=new T.Mesh(new T.SphereGeometry(2000,32,18),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}',
-    fragmentShader:COMMON+SKYF+`varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=skyC(n,0.);float s=dot(n,uSunD);
+    fragmentShader:COMMON+SKYF+`varying vec3 d;void main(){if(uMir>.5){gl_FragColor=vec4(0.);return;}vec3 n=normalize(d);vec3 c=skyC(n,0.);float s=dot(n,uSunD);
 if(sNight>.5){float up=smoothstep(.05,.35,n.y);vec2 q=n.xz/(n.y+.35)*120.;vec2 i=floor(q),f=fract(q)-.5;float h=h21(i+3.1);c+=step(.976,h)*smoothstep(.13,0.,length(f))*(h-.97)*22.*up*vec3(.8,.9,1.);c+=sDisk*smoothstep(.99990,.99994,s)+vec3(.05,.06,.09)*pow(max(s,0.),260.);c+=vec3(.030,.021,.017)*exp(-max(n.y,0.)*6.);}
-else c+=sDisk*smoothstep(.99990,.99996,s)+sDisk*.02*pow(max(s,0.),900.);gl_FragColor=vec4(min(c,vec3(90.)),1.);}`}));skyM.renderOrder=-10;skyM.frustumCulled=false;skyM.layers.enable(1);scene.add(skyM);
+else c+=sDisk*smoothstep(.99990,.99996,s)+sDisk*.02*pow(max(s,0.),900.);c=mtn(n,c,0.);gl_FragColor=vec4(min(c,vec3(90.)),1.);}`}));skyM.renderOrder=-10;skyM.frustumCulled=false;skyM.layers.enable(1);scene.add(skyM);
   seaM=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:COMMON+SKYF+`varying vec3 w;void main(){vec3 v=w-cameraPosition;float D=length(v);v/=D;vec2 p=w.xz;float t=uTime;vec2 g=vec2(0.);float am=1.,fr=.012;for(int i=0;i<4;i++){float e=.5/256./fr*fr;vec2 q=p*fr+t*vec2(.013,.009)*(i==1||i==3?-1.:1.)*(1.+float(i)*.4);float a=texture2D(uNoise,q).r;g+=am*vec2(texture2D(uNoise,q+vec2(.006,0.)).r-a,texture2D(uNoise,q+vec2(0.,.006)).r-a);p=mat2(.8,.6,-.6,.8)*p;fr*=2.7;am*=.62;}
-float fa=1./(1.+D*.004);vec3 n=normalize(vec3(g.x*1.9*fa,1.,g.y*1.9*fa));vec3 r=reflect(v,n);r.y=abs(r.y)+.01;float F=.02+.98*pow(1.-max(dot(-v,n),0.),5.);vec3 s=skyC(normalize(r),2.5);
+float fa=1./(1.+D*.004);vec3 n=normalize(vec3(g.x*1.9*fa,1.,g.y*1.9*fa));vec3 r=reflect(v,n);r.y=abs(r.y)+.01;float F=.02+.98*pow(1.-max(dot(-v,n),0.),5.);vec3 s=mtn(normalize(r),skyC(normalize(r),2.5),3.);
 vec3 deep=(vec3(.018,.045,.052)*(shI(vec3(0.,1.,0.))+uSunC*max(uSunD.y,0.)))*.31831*(1.+g.x*3.);vec3 c=mix(deep,s,F);vec3 h=normalize(uSunD-v);float nh=max(dot(n,h),0.);c+=uSunC*min(dgx(nh,.03+.05*(1.-fa)),60.)*.06*F*max(uSunD.y,.1)*3.;
 c+=lampL(vec3(w.x,.3,w.z),vec3(0.,1.,0.))*F*.9;gl_FragColor=vec4(fogIt(min(c,vec3(60.)),w,D,-v),1.);}`});
-  const add=(x,z,w,h,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),seaM);m.position.set(x,y,z);m.layers.enable(1);scene.add(m);seaMeshes.push(m);return m};sky.sea=add(0,0,5200,5200,-2.7);
+  const add=(x,z,w,h,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),seaM);m.position.set(x,y,z);m.layers.enable(1);scene.add(m);seaMeshes.push(m);return m};sky.sea=add(0,0,5200,5200,-2.7);makeWater(im);
   for(const p of pools)add((p[0]+p[2])/2,(p[1]+p[3])/2,p[2]-p[0],p[3]-p[1],.3)}
 function applyTime(i){const q=TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el*PI/180;U.uSunD.value.set(sin(A)*cos(el),sin(el),-cos(A)*cos(el));U.uSunC.value.set(...q.sun);
   u.sA.value=skyT[q.k];u.sAz.value=A;u.sNight.value=q.night;u.sMul.value.set(...q.mul);u.sDisk.value.set(...q.disk);J.sh.forEach((c,k)=>U.uSH.value[k].set(c[0]*q.mul[0],c[1]*q.mul[1],c[2]*q.mul[2]));
-  U.uBnc.value.set(...q.bnc);U.uFogC.value.set(...q.fog);U.uFogS.value.set(...q.fogS);U.uFogD.value=q.fd;U.uNight.value=q.night;U.uHead.value=q.head;U.uWet.value=q.wet;U.uLit.value=q.lit;
+  U.uBnc.value.set(...q.bnc);U.uFogC.value.set(...q.fog);U.uFogS.value.set(...q.fogS);U.uFogD.value=q.fd;U.uNight.value=q.night;U.uHead.value=q.head;U.uWet.value=q.wet;U.uLit.value=q.lit;U.uTod.value=i;
   const g=q.g;GRADE.ex=g.ex;GRADE.ae=g.ae;GRADE.bk=g.bk;GRADE.sat=g.sat;GRADE.lf.set(...g.lf);GRADE.gn.set(...g.gn);GRADE.vg=g.vg;GRADE.ray=g.ray;GRADE.sc.set(...g.sc);
   if(glowM)glowM.uniforms.o.value=q.night*q.night*.55+q.night*.12;envT_=0}
 
-/* 遠くの海岸に見えるかすんだ街並み */
-function farCity(){cur='F';for(let i=0;i<300;i++){const a=i/300*TAU+rr(-.01,.01),R=rr(1050,1500),cx=20,cz=60,x=cx+cos(a)*R,z=cz+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2;bld({x,z,r,w,d:rr(20,40),h:round(h/3.2)*3.2,fac:pick(['ribbon','glass','punch','stone','tile']),tint:pick(['#fff','#dfe6ea','#e9dfd0']),nosolid:1,y:-1})}
-  const g=B('soilT',0,0),n=90;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<1200?40*sin(a*7)+25*sin(a*17):0);return[20+cos(a)*q,60+sin(a)*q]},A=p(i,1010),C=p(i+1,1010),D=p(i+1,1700),E=p(i,1700),v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
+/* 遠くの海岸に見えるかすんだ街並み（5つの街を囲む輪）。新潟風の街の南と西は、海ではなく田んぼの平野にする */
+const FAR={x:150,z:290,r:1290};
+const PLAIN=[[190,960],[190,590],[-190,590],[-430,606],[-760,664],[-1180,640],[-1500,690],[-1900,900],[-1900,2300],[1500,2300],[1120,1690],[800,1340],[470,1100]];
+function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01),R=FAR.r+rr(30,470),x=FAR.x+cos(a)*R,z=FAR.z+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2,fac=pick(['ribbon','glass','punch','stone']),tint=pick(['#fff','#dfe6ea','#e9dfd0']),d=rr(20,40);if(inPoly(PLAIN,x,z-60)||inPoly(PLAIN,x-90,z)||(z>470&&x>-200))continue;/* 山のながめをじゃましない */bld({x,z,r,w,d,h:round(h/3.2)*3.2,fac,tint,nosolid:1,y:-1})}
+  const g=B('soilT',0,0),n=100;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<FAR.r+100?40*sin(a*7)+25*sin(a*17):0);return[FAR.x+cos(a)*q,FAR.z+sin(a)*q]},A=p(i,FAR.r-10),C=p(i+1,FAR.r-10),D=p(i+1,FAR.r+680),E=p(i,FAR.r+680);if(inPoly(PLAIN,A[0],A[1])&&inPoly(PLAIN,C[0],C[1]))continue;const v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
 
 /* ---------- 木：幹・枝と、葉の絵を貼った面 ---------- */
 function leafTex(){const S=512,c=canvas(S,S),g=c.getContext('2d');g.clearRect(0,0,S,S);const rad=S*.47;
@@ -59,20 +62,20 @@ function treeGeo(v){const g=new Geo(),bk=lin(['#8a7a68','#7d7264','#6f6354'][v])
 /* ---------- 仕上げ：ためた形をメッシュにする ---------- */
 const chunks=[];let lensM,lensDirty=true,stars;
 function finish(){
-  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;const o=new T.Mesh(g.build(),M[m]);o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|road|mark|rtext)/.test(m),far=t==='F';
-    o.renderOrder=m.startsWith('soil')?3:m.startsWith('pave')?2:m==='curb'?2:m==='road'?2:m==='mark'?4:m==='rtext'?5:0;if(m!=='rtext'&&m!=='mark'&&!(m==='prop'&&GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'?170:m==='land'||m.startsWith('soil')?1e9:m==='rtext'?160:m==='mark'?300:560};chunks.push(c);
+  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(g.build(),M[m]);o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
+    o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'?2:m.startsWith('road')?2:m==='mark'?4:m==='rtext'?5:0;if(m!=='rtext'&&m!=='mark'&&m!=='paddy'&&(m!=='prop'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='mark'?300:560};chunks.push(c);
     if(!flat&&!far){o.layers.enable(3);if(m!=='prop'&&m!=='sign')o.layers.enable(4);o.userData.bs=c;stat.push(o)}}
   bins.clear();
   // 木（インスタンス描画）
-  const TG=[0,1,2].map(treeGeo);
-  for(const t in TOWN){const cells={};for(const a of trees){if(a[0]!==t)continue;const v=floor(abs(a[1]*7.3+a[2]*3.1))%3,c=floor((a[1]+3000)/110)+'_'+floor((a[2]+3000)/110)+'_'+v;(cells[c]=cells[c]||[]).push(a)}
+  const TG=[0,1,2].map(treeGeo),sd=seed;reseed('misc');for(let k=3;k<7;k++)TG.push(treeGeo2(k));seed=sd;
+  for(const t in TOWN){const cells={};for(const a of trees){if(a[0]!==t)continue;const v=a[6]||floor(abs(a[1]*7.3+a[2]*3.1))%3,c=floor((a[1]+3000)/110)+'_'+floor((a[2]+3000)/110)+'_'+v;(cells[c]=cells[c]||[]).push(a)}
     for(const c in cells){const A=cells[c],m=new T.InstancedMesh(TG[+c.slice(-1)],M.leaf,A.length);let x0=0,z0=0;A.forEach((a,i)=>{mt.makeRotationY(a[4]).scale(V3(a[3],a[3]*rr(.95,1.15),a[3])).setPosition(a[1],0,a[2]);m.setMatrixAt(i,mt);const k=tint(a[5],rr(.8,1.15));if(k[0]>k[1]*1.25){k[0]=k[0]*.6+1.15;k[1]=k[1]*.6+.80;k[2]=k[2]*.6+.92}m.setColorAt(i,new T.Color(...k));x0+=a[1];z0+=a[2]});m.frustumCulled=false;m.matrixAutoUpdate=false;m.layers.enable(1);m.layers.enable(3);scene.add(m);
-      x0/=A.length;z0/=A.length;const q={o:m,x:x0,z:z0,r:max(...A.map(a=>hypot(a[1]-x0,a[2]-z0)))+6,k:300,tree:1};chunks.push(q);m.userData.bs=q;m.userData.tree=1;m.userData.dm=depthLeaf;stat.push(m)}}
+      x0/=A.length;z0/=A.length;const q={o:m,x:x0,z:z0,r:max(...A.map(a=>hypot(a[1]-x0,a[2]-z0)))+6,k:+c.slice(-1)>2?430:300,tree:1};chunks.push(q);m.userData.bs=q;m.userData.tree=1;m.userData.dm=depthLeaf;stat.push(m)}}
   // 電線
   for(const t in wires)if(wires[t].length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(wires[t],3));const o=new T.LineSegments(g,new T.LineBasicMaterial({color:0x050506,transparent:true,opacity:.85}));o.matrixAutoUpdate=false;scene.add(o);g.computeBoundingSphere();const s=g.boundingSphere;chunks.push({o,x:s.center.x,z:s.center.z,r:s.radius,k:60})}
   // 光のにじみ
   {const g=new T.BufferGeometry(),P=[],C=[],S=[];for(const a of glows){P.push(a[0],a[1],a[2]);C.push(a[4],a[5],a[6]);S.push(a[3])}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('s',new T.Float32BufferAttribute(S,1));
-    glowM=new T.ShaderMaterial({uniforms:{o:{value:0},h:{value:800},t:{value:softTex()}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:'attribute float s;attribute vec3 color;uniform float h;varying vec3 c;varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=-p.z;c=color;f=exp(-d*.0036)*smoothstep(1.,5.,d);p.xyz*=1.-min(.6/d,.2);gl_Position=projectionMatrix*p;gl_PointSize=min(s*.8*h*projectionMatrix[1][1]*.5/d,h*.3);if(d<.5)gl_PointSize=0.;}',fragmentShader:'uniform sampler2D t;uniform float o;varying vec3 c;varying float f;void main(){float a=texture2D(t,gl_PointCoord).a;gl_FragColor=vec4(c*(a*a*.7+pow(a,8.)*1.6)*o*f,1.);}'});
+    glowM=new T.ShaderMaterial({uniforms:{o:{value:0},h:{value:800},t:{value:softTex()}},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,vertexShader:'attribute float s;attribute vec3 color;uniform float h;varying vec3 c;varying float f;void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=-p.z;c=color;f=exp(-d*.0036)*smoothstep(1.,5.,d);p.xyz*=1.-min(.6/d,.2);gl_Position=projectionMatrix*p;gl_PointSize=min(s*.8*h*projectionMatrix[1][1]*.5/d,h*.3);if(d<.5)gl_PointSize=0.;}',fragmentShader:'uniform sampler2D t;uniform float o;varying vec3 c;varying float f;void main(){float a=texture2D(t,gl_PointCoord).a;gl_FragColor=vec4(c*(a*a*.7+pow(a,8.)*1.6)*o*f,1.);}'});
     stars=new T.Points(g,glowM);stars.frustumCulled=false;stars.renderOrder=20;stars.layers.enable(1);scene.add(stars)}
   // 信号の灯
   lensM=new T.InstancedMesh(new T.CircleGeometry(.17,16),new T.MeshBasicMaterial({color:0xffffff}),heads.length);lensM.instanceColor=new T.InstancedBufferAttribute(new Float32Array(heads.length*3),3);lensM.frustumCulled=false;lensM.layers.enable(1);heads.forEach((h,i)=>{mt.makeRotationY(h.face).setPosition(h.x,h.y,h.z);lensM.setMatrixAt(i,mt);h.i=i});scene.add(lensM)}

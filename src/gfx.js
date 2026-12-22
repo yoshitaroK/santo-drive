@@ -6,7 +6,8 @@ const U={uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0}
   uSunD:{value:V3(0,1,0)},uSunC:{value:V3(1,1,1)},uSH:{value:Array.from({length:9},()=>V3())},uBnc:{value:V3()},
   uEnv:{value:null},uEnvK:{value:1},uShS:{value:null},uShSM:{value:new T.Matrix4()},uShD:{value:null},uShDM:{value:new T.Matrix4()},uShT:{value:V4()},
   uVis:{value:null},uLamp:{value:null},uReg:{value:V4(0,0,1/400,0)},uRefl:{value:null},uReflM:{value:new T.Matrix4()},uReflK:{value:0},
-  uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375}};
+  uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375},
+  uMirY:{value:.06},uMir:{value:0},uMirS:{value:0},uMtn:{value:0},uTod:{value:0}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2
 let renderer,maxAniso=1,GQ={shadow:4096,dyn:1024,msaa:4,ao:1,refl:.5,bloom:1,fxaa:1,env:128,tex:1024};
 const ASSET=window.ASSET||{};
 const loadImg=n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('image '+n));i.src=ASSET[n]});
@@ -33,7 +34,7 @@ void main(){float e=1./${S}.;vec2 g=vec2(H(v+vec2(e,0.))-H(v-vec2(e,0.)),H(v+vec
 
 const COMMON=`
 precision highp sampler2D;precision highp samplerCube;precision highp sampler2DShadow;
-uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit;
+uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS;
 uniform vec3 uCar,uGlow,uSunD,uSunC,uSH[9],uBnc,uFogC,uFogS;uniform vec2 uDir;uniform vec4 uReg,uShT;
 uniform samplerCube uEnv;uniform sampler2DShadow uShS,uShD;uniform mat4 uShSM,uShDM,uReflM;
 uniform sampler2D uVis,uLamp,uRefl,uNoise,uDet;uniform float uArch;
@@ -63,6 +64,10 @@ vec2 envB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425
 float dgx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d+1e-5);}
 `;
 const VERT=`
+uniform sampler2D tC;
+#ifdef RICE
+uniform float uTime;
+#endif
 attribute float aEm,aTint;varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;
 #ifdef LEAF
 uniform float uTime;varying float vSd;
@@ -78,6 +83,10 @@ float ff=fract(iPh/6.28318)*uVat.z,f0=floor(ff),f1=mod(f0+1.,uVat.z);if(iPh<-.5)
 mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
 m=modelMatrix*instanceMatrix;
+#endif
+#ifdef RICE
+{vec3 b=(m*vec4(uv.x,0.,uv.y,1.)).xyz;vec4 q=textureLod(tC,(b.xz-RICE_O)/RICE_S,0.);float k=q.r<.1?0.:q.r<.6?1.:2.3,dd=length(b.xz-cameraPosition.xz);k*=1.-smoothstep(RICE_R*.62,RICE_R,dd);float hh=fract(sin(dot(floor(b.xz*9.),vec2(12.98,78.23)))*43758.5);
+p=k<.02?vec3(0.,-9000.,0.):vec3(uv.x,0.,uv.y)+(position-vec3(uv.x,0.,uv.y))*vec3(k>1.2?1.35:1.,k,k>1.2?1.35:1.)*(.72+.5*hh);p.xz+=position.y*vec2(sin(uTime*1.7+b.x*.6+b.z*.35),cos(uTime*1.3+b.z*.5))*.10*k;}
 #endif
 vec4 w=m*vec4(p,1.);
 #ifdef LEAF
@@ -121,7 +130,7 @@ if(cc>0.){float f=.04+.96*pow(1.-nv,5.);vec3 rc=textureLod(uEnv,R,.15).rgb;Lo=Lo
 if(gM>0.){vec3 Rg=normalize(R);float f=gF+(1.-gF)*pow(1.-nv,5.);vec3 rr=textureLod(uEnv,Rg,.3).rgb;float sg=sh>0.&&ndl>0.?min(dgx(nh,.02),160.)*.03*sh:0.;Lo=mix(Lo,gC*(1.-f)+rr*f*mix(.45,1.,so)+uSunC*sg,gM);}
 Lo+=em;
 #ifdef WETTABLE
-if(wet>0.&&uPass<.5){float f=.02+.98*pow(1.-max(dot(Ng,V),0.),5.);vec3 rc;if(uReflK>.5){vec4 q=uReflM*vec4(vP,1.);vec2 u=q.xy/q.w+N.xz*vec2(.05,.10);float sp=ro*.10+.004,l=ro*6.;rc=textureLod(uRefl,u,l*.6).rgb*.34;rc+=textureLod(uRefl,u+vec2(0.,sp),l).rgb*.22+textureLod(uRefl,u-vec2(0.,sp),l).rgb*.22+textureLod(uRefl,u+vec2(0.,sp*2.4),l+.6).rgb*.11+textureLod(uRefl,u-vec2(0.,sp*2.4),l+.6).rgb*.11;}
+if(wet>0.&&uPass<.5){float f=.02+.98*pow(1.-max(dot(Ng,V),0.),5.);vec3 rc;if(uReflK>.5){vec3 pp=vP;if(uMirS>.5)pp.y=2.*uMirY-vP.y;vec4 q=uReflM*vec4(pp,1.),r4;vec2 u=q.xy/q.w+N.xz*vec2(.05,.10);float sp=ro*.10+.004,l=ro*6.;r4=textureLod(uRefl,u,l*.6)*.34;r4+=textureLod(uRefl,u+vec2(0.,sp),l)*.22+textureLod(uRefl,u-vec2(0.,sp),l)*.22+textureLod(uRefl,u+vec2(0.,sp*2.4),l+.6)*.11+textureLod(uRefl,u-vec2(0.,sp*2.4),l+.6)*.11;rc=r4.rgb;if(uMirS>.5)rc+=max(1.-r4.a,0.)*textureLod(uEnv,normalize(vec3(R.x,abs(R.y)+.02,R.z)),ro*5.).rgb;}
 else rc=textureLod(uEnv,normalize(vec3(R.x,abs(R.y)+.02,R.z)),ro*5.).rgb;Lo=Lo*(1.-f*wet)+rc*f*wet;}
 #endif
 if(!(Lo.x>=0.&&Lo.y>=0.&&Lo.z>=0.))Lo=vec3(0.);
@@ -154,7 +163,11 @@ float ao2=smoothstep(0.,.22,min(min(q.x,1.-q.x)+.05,min(q.y,1.-q.y)+.05))*.5+.5;
 vec3 day=shI(Ng)*.10*skyVis(vP,Ng)*exp(-zc*2.1);gC=c*ao2*day*.8;
 if(lit>.5){float dl=length((q-vec3(.5,.96,.5))*sz);vec3 L=lc*(4.2+3.6*s3)/(.8+dl*dl*.55);gC+=c*ao2*L*(.55+.45*uNight);if(rd.y>0.&&t==t3.y&&length((q.xz-.5)*vec2(1.,1.6))<.16)gC+=lc*5.;}
 float cw=s3<.62?.10+.22*h11(s*17.):0.,cu2=min(f.x,1.-f.x);float bl=(s3>.78)?step(1.-(.2+.6*h11(s*7.)),f.y):0.;if(cu2<cw||bl>.5){float fo=bl>.5?.75+.25*sin(f.y*170.):.72+.28*sin(f.x*110.+s*9.);vec3 k=mix(vec3(.72,.68,.60),vec3(.56,.60,.62),s2)*fo;gC=k*(shI(Ng)*.11*skyVis(vP,Ng)+uSunC*max(dot(Ng,uSunD),0.)*.02)+k*lc*lit*(.9+.6*uNight);}
-gF=GF;vec2 wv=(vec2(h21(id*1.7+floor(f*2.)),h21(id*2.3+floor(f*2.)+5.))-.5)*.022;N=normalize(Ng+Tn*wv.x+vec3(0.,wv.y,0.));}`,
+gF=GF;vec2 wv=(vec2(h21(id*1.7+floor(f*2.)),h21(id*2.3+floor(f*2.)+5.))-.5)*.022;N=normalize(Ng+Tn*wv.x+vec3(0.,wv.y,0.));}
+#ifdef FLOOD
+{float up=clamp(.62-N.y*.9,.12,1.5),y=vP.y,l=1.5*exp(-y*.16)+.85*exp(-abs(fract(y/12.8-.02)*12.8)*.30)*step(3.,y)+.30;em+=alb*mix(vec3(1.,.60,.27),vec3(1.,.74,.45),smoothstep(6.,26.,y))*l*up*(1.-gM)*uNight*uNight*1.25;}
+#endif
+`,
 shop:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.42;gM=1.-A.a;vec2 cu=vU*4.,id=floor(cu),f=fract(cu);vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));float W=max(vM,3.);
 vec3 rd=vec3(dot(-V,Tn),-V.y,max(dot(-V,-Ng),.05)),sz=vec3(W,4.,5.2),r0=vec3(f*sz.xy,0.),iv=1./(rd+vec3(1e-4)),t3=max(-r0*iv,(sz-r0)*iv);float t=min(min(t3.x,t3.y),t3.z);vec3 q=(r0+rd*t)/sz,c;
 float nz=clamp(floor(W/3.4),1.,4.);if(t==t3.z)c=g2l(texture2D(tB,(id+clamp(vec2(fract(q.x*nz),q.y),.01,.99))*.25).rgb);else if(t==t3.x)c=g2l(texture2D(tB,(id+clamp(vec2(q.z,q.y),.01,.99))*.25).rgb)*.8;else if(rd.y>0.){vec2 g=fract(vec2(q.x*W*.5,q.z*3.));c=vec3(.7)+vec3(3.4)*step(.36,g.x)*step(g.x,.64)*step(.2,g.y)*step(g.y,.8);}else c=vec3(.30,.27,.24)*(.7+.3*step(.5,fract(q.x*W))*1.);
@@ -173,6 +186,10 @@ mx=0.;
 alb=mix(c1,c2,mx)*vC;vec4 b=texture2D(tB,u);vec2 nn=(b.rg*2.-1.)*NK*exp(-D*.018);alb*=(.74+.52*n1)*(.86+.28*n3);ro=ROU-.12*n2;
 #ifdef ROAD
 if(vM>0.){float o=vU.x,hw=vM;float lw=hw>6.2?hw*.5:hw>2.6?hw:hw*2.;float lc=abs(mod(abs(o),lw)-lw*.5);float tr=exp(-pow((lc-.78)*2.6,2.));float ed=smoothstep(hw-1.1,hw,abs(o));alb*=1.-.20*tr*(.5+n1)-.10*exp(-lc*lc*3.);alb=mix(alb,vec3(.085,.075,.062),ed*.55*(.35+n1));ro-=tr*.10;}
+#ifdef STAIN
+if(vM>0.){float o=vU.x,s=vU.y,a=abs(o),q1=texture2D(uNoise,vec2(s*.021,o*.09)).r,q2=texture2D(uNoise,vec2(s*.16+.3,o*.035)).r,q3=texture2D(uDet,vec2(s*.21,o*.5)).r;float st=(1.-smoothstep(.25,2.1+q1*2.2,a))*(.30+.95*q2)*(.6+.55*q1);st=max(st,.55*smoothstep(.52,.70,q2)*(1.-smoothstep(2.2,3.9,a)));
+alb=mix(alb,(alb*1.1+.045)*vec3(1.52,.70,.40),clamp(st*1.05*(.7+.5*q3),0.,.9));float pp=1.-smoothstep(.155,.18,a);if(pp>0.){alb=mix(alb,vec3(.23,.155,.105)*(.75+.5*q3),pp*.85);vec2 z=vec2(o,(fract(s/1.4)-.5)*1.4);float rz=length(z);alb=mix(alb,vec3(.055,.045,.04),1.-smoothstep(.045,.065,rz));if(rz<.05){ro=.35;}}}
+#endif
 float pa=texture2D(uNoise,floor(w*.11)*.37+.1).r;vec2 pf=fract(w*.11);if(pa>.60&&min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y))>.12)alb*=.74;
 #endif
 #ifdef MARKING
@@ -180,6 +197,9 @@ float pa=texture2D(uNoise,floor(w*.11)*.37+.1).r;vec2 pf=fract(w*.11);if(pa>.60&
 #endif
 float pud=smoothstep(.50,.66,n2*.62+n1*.42+(vM>0.?smoothstep(vM-1.6,vM-.1,abs(vU.x))*.14:0.))*uWet*PUD;float damp=clamp(uWet*DMP*(.55+n1*.6),0.,1.);
 alb*=mix(1.,.56,max(pud,damp*.8));ro=mix(ro,.36,damp);ro=mix(ro,.035,pud);nn*=1.-pud*.96;wet=max(pud,damp*.62);spK=1.-wet;N=normalize(vec3(nn.x,1.,nn.y));
+#ifdef SLOPE
+N=normalize(N+(Ng-vec3(0.,1.,0.))*1.1);
+#endif
 #ifdef GRASS
 alb*=mix(vec3(1.02,.90,.66),vec3(.66,.74,.64),smoothstep(.3,.7,n3*.6+n1*.4))*(.78+.5*texture2D(uDet,w*.35).r);
 #endif`,
@@ -253,13 +273,13 @@ function initEnv(){const mk=()=>new T.WebGLCubeRenderTarget(GQ.env,{type:T.HalfF
 const pedLim=n=>{for(const k of pedM)k.m.count=(n?k.n1:k.n2)|0};
 function envStep(x,y,z,all){const n=all?6:1,hid=(GQ.fast?dynCast.concat(heroG):[heroG]).filter(o=>o.visible);for(const o of hid)o.visible=false;for(let i=0;i<n;i++){const rt=envI?envB_:envA,f=envFace;if(f===0){envCam.position.set(x,y,z);envCam.updateMatrixWorld(true)}const g=rt.texture.generateMipmaps;rt.texture.generateMipmaps=f===5;U.uPass.value=1;renderer.setRenderTarget(rt,f);renderer.render(scene,envCam.children[f]);rt.texture.generateMipmaps=true;U.uPass.value=0;envFace=(f+1)%6;if(envFace===0){U.uEnv.value=rt.texture;envI^=1}}for(const o of hid)o.visible=true}
 const _bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
-function drawMirror(){const c=camera,Y=.06;mirCam.matrixAutoUpdate=false;const m=new T.Matrix4().set(1,0,0,0,0,-1,0,2*Y,0,0,1,0,0,0,0,1);mirCam.matrixWorld.multiplyMatrices(m,c.matrixWorld);
+function drawMirror(){const c=camera,Y=U.uMirY.value;mirCam.matrixAutoUpdate=false;const m=new T.Matrix4().set(1,0,0,0,0,-1,0,2*Y,0,0,1,0,0,0,0,1);mirCam.matrixWorld.multiplyMatrices(m,c.matrixWorld);
   // 上下をひっくり返した分、画面の上下も入れ替えて面の表裏を保つ
   mirCam.matrixWorld.multiply(new T.Matrix4().makeScale(1,-1,1));mirCam.matrixWorldInverse.copy(mirCam.matrixWorld).invert();mirCam.projectionMatrix.copy(c.projectionMatrix);const pe=mirCam.projectionMatrix.elements;pe[9]*=-1;
   U.uReflM.value.copy(_bias).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
   // 路面より下を切り取る
   const n=V3(0,1,0).transformDirection(mirCam.matrixWorldInverse),p=V3(0,Y,0).applyMatrix4(mirCam.matrixWorldInverse),q=V4(n.x,n.y,n.z,-p.dot(n)),s=V4((Math.sign(q.x)+pe[8])/pe[0],(Math.sign(q.y)+pe[9])/pe[5],-1,(1+pe[10])/pe[14]);q.multiplyScalar(2/q.dot(s));pe[2]=q.x;pe[6]=q.y;pe[10]=q.z+1;pe[14]=q.w;
-  mirCam.projectionMatrixInverse.copy(mirCam.projectionMatrix).invert();mirCam.updateMatrixWorld=()=>{};U.uPass.value=1;U.uRefl.value=null;pedLim(1);renderer.setRenderTarget(reflRT);renderer.render(scene,mirCam);pedLim(0);U.uPass.value=0;U.uRefl.value=reflRT.texture}
+  mirCam.projectionMatrixInverse.copy(mirCam.projectionMatrix).invert();mirCam.updateMatrixWorld=()=>{};U.uPass.value=1;U.uMir.value=U.uMirS.value;U.uRefl.value=null;pedLim(1);renderer.setRenderTarget(reflRT);renderer.render(scene,mirCam);pedLim(0);U.uPass.value=0;U.uMir.value=0;U.uRefl.value=reflRT.texture}
 
 /* ---------- 仕上げ：陰り(AO)・光のにじみ・写真の色 ---------- */
 let adA,adB,adN=0,mainRT,aoRT,aoRT2,ldrRT,bl=[],pm={},pw=0,ph=0;
