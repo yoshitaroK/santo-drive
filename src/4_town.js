@@ -1,34 +1,34 @@
 /* ---------- 4. 街づくり ---------- */
-const M={},bins=new Map(),trees=[],glows=[],lamps=[],wires={T:[],L:[],D:[],X:[]};
-let cur='X';
-const B=(m,x,z)=>{const k=cur+'|'+m+'|'+floor((x+3000)/160)+'|'+floor((z+3000)/160);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
-const glow=(x,y,z,s,c)=>{const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
-const pls=[],pool=(x,z,s,c,a=1)=>{const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
+const M={},bins=new Map(),trees=[],glows=[],lamps=[],wires={T:[],L:[],D:[],N:[],S:[],X:[]};
+let cur='X',MUTE=0,trash=null;            // MUTE=1 のあいだは、形を作っても捨てる（あとから橋を通した所の建物）
+const B=(m,x,z)=>{if(MUTE)return trash=new Geo();const S=cur==='F'?640:160,k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
+const glow=(x,y,z,s,c)=>{if(MUTE)return;const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
+const pls=[],pool=(x,z,s,c,a=1)=>{if(MUTE)return;const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
 const WHITE=lin('#e9e9e4'),YEL=lin('#e2a61c');
-const roadDist=(x,z)=>{let m=1e9;for(const e of edges){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(x,z,p[i-1],p[i])-e.w/2;if(d<m)m=d}}return m};
+const roadDist=(x,z)=>{let m=60;for(const e of edges){const b=e.bx||(e.bx=[min(...e.poly.p.map(q=>q[0])),min(...e.poly.p.map(q=>q[1])),max(...e.poly.p.map(q=>q[0])),max(...e.poly.p.map(q=>q[1]))]),h=m+e.w/2;if(x<b[0]-h||x>b[2]+h||z<b[1]-h||z>b[3]+h)continue;const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(x,z,p[i-1],p[i])-e.w/2;if(d<m)m=d}}return m};
 /* 道の横の点：s=道のり、k=右(+1)左(-1)、o=車道のふちからの距離 */
 const side=(e,s,k,o)=>{const q=e.poly.at(s),f=k*(e.w/2+o),x=q.x-q.dz*f,z=q.z+q.dx*f;return{x,z,bad:roadDist(x,z)<.15,nx:q.dz*k,nz:-q.dx*k,dx:q.dx,dz:q.dz}};
 function decal(id,x,z,dx,dz,w,l,c=WHITE){const u=RD[id],X=-dz*w/2,Z=dx*w/2,Y=dx*l/2,W=dz*l/2;B('rtext',x,z).quad([x-X-Y,.095,z-Z-W],[x+X-Y,.095,z+Z-W],[x+X+Y,.095,z+Z+W],[x-X+Y,.095,z-Z+W],c,u)}
 
 function groundAndRoads(){
-  const curb={T:'#c6c5c0',L:'#b3afa6',D:'#d2cfc6'},asp={T:'#f2f3f8',L:'#eceaea',D:'#fffdf8'};
-  for(const k in TOWN){cur=k;const t=TOWN[k];
+  const curb={T:'#c6c5c0',L:'#b3afa6',D:'#d2cfc6',N:'#c9c7c0',S:'#bdbab2'},asp={T:'#f2f3f8',L:'#eceaea',D:'#fffdf8',N:'#fbf6f0',S:'#f0f1f6'};
+  for(const k in TOWN){if(k==='N')continue;cur=k;const t=TOWN[k];           // 新潟風の地面は niigata() で作る
     for(const sl of t.slabs){const cc=sl.map(p=>new T.Vector2(p[0],p[1])),g=B('soil'+k,(t.x0+t.x1)/2,(t.z0+t.z1)/2),b=g.n,c=k==='T'?[.8,.78,.75]:[1,1,1];
       for(const p of sl)g.v(p[0],0,p[1],0,1,0,p[0]/9,p[1]/9,c);for(const f of T.ShapeUtils.triangulateShape(cc,[]))g.up(b+f[0],b+f[1],b+f[2]);
-      const s=B('solid',(t.x0+t.x1)/2,(t.z0+t.z1)/2),w=lin(k==='T'?'#8e9296':k==='L'?'#8c8271':'#b7ae9b'),w2=tint(k==='L'?'#4c463d':'#4b5357',1),n=sl.length;let ar=0;for(let i=0;i<n;i++){const a=sl[i],q=sl[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
+      const s=B('solid',(t.x0+t.x1)/2,(t.z0+t.z1)/2),w=lin(k==='T'?'#8e9296':k==='L'?'#8c8271':k==='S'?'#a09a8e':'#b7ae9b'),w2=tint(k==='L'?'#4c463d':'#4b5357',1),n=sl.length;let ar=0;for(let i=0;i<n;i++){const a=sl[i],q=sl[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
       for(let i=0;i<n;i++){let a=sl[i],q=sl[(i+1)%n];if(ar>0)[a,q]=[q,a];const L=hypot(q[0]-a[0],q[1]-a[1]),m=max(1,round(L/3));
         s.quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
         for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3)continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}}}}
   // 一段高い歩道・縁石・車道
   const PY=.17,offP=(e,s0,s1,o)=>{const q=new Poly(e.poly.sub(s0,s1)),r=[];for(let i=0;i<q.p.length;i++){const A=q.at(max(0,q.c[i]-.02)),C=q.at(min(q.len,q.c[i]+.02));let dx=A.dx+C.dx,dz=A.dz+C.dz;const l=hypot(dx,dz)||1;r.push([q.p[i][0]-dz/l*o,q.p[i][1]+dx/l*o])}return r};
-  for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=e.t==='X'?'T':TOWN[e.t]?e.t:e.t==='TL'?'T':'D';cur=k;e.st=st;
+  for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=TOWN[e.t]?e.t:{TL:'T',TN:'T',NS:'S'}[e.t]||'D';cur=k;e.st=st;
     const s0=e.a.arms.length===1?0:e.tr[0],s1=e.b.arms.length===1?e.len:e.len-e.tr[1],h=e.w/2;
     if(e.sw&&s1-s0>.5){const g=B('pave'+st,q.x,q.z),c=B('curb',q.x,q.z),kc=lin(curb[st]);
       g.ribbon(e.poly,s0,s1,h+.16,h+e.sw,PY,[1,1,1]);g.ribbon(e.poly,s0,s1,-h-e.sw,-h-.16,PY,[1,1,1]);c.curb(offP(e,s0,s1,h),.03,PY+.004,.17,kc);c.curb(offP(e,s0,s1,-h).reverse(),.03,PY+.004,.17,kc);
       // 歩道の外側の立ち上がり
       for(const o of[1,-1]){const p=offP(e,s0,s1,o*(h+e.sw));if(o<0)p.reverse();for(let i=1;i<p.length;i++){const a=p[i],b=p[i-1];c.quad([a[0],-.05,a[1]],[b[0],-.05,b[1]],[b[0],PY,b[1]],[a[0],PY,a[1]],kc)}}}
-    B('road',q.x,q.z).ribbon(e.poly,0,e.len,-h,h,.06,lin(asp[st]),h)}
-  for(const n of nodes){const t=n.arms[0].e.t,k=TOWN[t]?t:'X',st=k==='X'?'T':k;cur=k;n.town=k;
+    B(e.r.sn?'roadN':'road',q.x,q.z).ribbon(e.poly,0,e.len,-h,h,.06,e.t==='N'&&e.cls===1?[1.35,1.3,1.2]:lin(asp[st]),h)}
+  for(const n of nodes){const t=n.t,k=TOWN[t]?t:'X',st=k==='X'?'T':k;cur=k;n.town=k;
     const ends=hw=>n.arms.map(a=>{const q=a.end?a.e.poly.at(a.e.len-a.tr-hw):a.e.poly.at(a.tr+hw),d=a.end?-1:1,h=a.e.w/2,nx=-q.dz*d,nz=q.dx*d;return{q,L:x=>[q.x-nx*(h+x),q.z-nz*(h+x)],R:x=>[q.x+nx*(h+x),q.z+nz*(h+x)],sw:a.e.sw}});
     const E=ends(0),sw=max(...n.arms.map(a=>a.e.sw));
     if(n.arms.length===1){const p=[];for(let i=0;i<12;i++)p.push([n.x+cos(i/12*TAU)*(n.arms[0].e.w/2),n.z+sin(i/12*TAU)*(n.arms[0].e.w/2)]);B('road',n.x,n.z).flat(p,.06,lin(asp[st]));continue}
@@ -44,28 +44,30 @@ function groundAndRoads(){
     const s0=e.tr[0]+(e.cw[0]?5:.3),s1=e.len-e.tr[1]-(e.cw[1]?5:.3);if(s1-s0<2)continue;
     const line=(o,w,c,d=0,gp=0)=>{if(!d)return g.ribbon(P,s0,s1,o-w/2,o+w/2,y,c);for(let s=s0+1;s<s1-1;s+=d+gp)g.ribbon(P,s,min(s+d,s1),o-w/2,o+w/2,y,c)};
     const two=e.w>=13,m=e.med/2;
+    if(e.cls===1&&e.t==='N')continue;
     if(e.cls===1){line(-e.w/2+.35,.13,WHITE);line(e.w/2-.35,.13,WHITE)}
     else if(!e.oneway){
-      if(e.t==='D'){line(-.17,.13,YEL);line(.17,.13,YEL)}
+      if(e.t==='D'||(e.t==='S'&&two&&!e.med)||e.t==='DS'){line(-.17,.13,YEL);line(.17,.13,YEL)}
+      else if(e.t==='S'&&!e.med)line(0,.14,YEL,4,4);
       else if(e.med){line(-m-.3,.14,WHITE);line(m+.3,.14,WHITE)}
-      else if(e.bridge===2||e.bridge===3||(two&&e.t==='T'))line(0,.18,e.bridge?YEL:WHITE);
+      else if(e.bridge===2||e.bridge===3||e.bridge===6||(two&&e.t==='T'))line(0,.18,e.bridge?YEL:WHITE);
       else line(0,.14,WHITE,e.t==='L'?3:5,e.t==='L'?3.5:5);
       if(two){const lw=(e.w/2-m-.5)/2;line(m+.2+lw,.13,WHITE,4,5);line(-m-.2-lw,.13,WHITE,4,5)}
       if(e.t==='L'){for(const o of[.35,.6]){line(-e.w/2+o,.1,YEL);line(e.w/2-o,.1,YEL)}}
       else{line(-e.w/2+.45,.14,WHITE);line(e.w/2-.45,.14,WHITE)}}
-    for(const end of[0,1]){const a=armOf(e,end),S=v=>end?e.len-v:v,sd=(TOWN[e.t]?TOWN[e.t].side:-1)*(end?1:-1);
+    for(const end of[0,1]){const a=armOf(e,end),S=v=>end?e.len-v:v,sd=e.r.sd[end]*(end?1:-1);
       if(e.cw[end]){const w=e.t==='D'?.6:.46;for(let o=-e.w/2+.5;o<e.w/2-.4;o+=w*2)g.ribbon(P,min(S(e.tr[end]+.7),S(e.tr[end]+3.9)),max(S(e.tr[end]+.7),S(e.tr[end]+3.9)),o,o+w,y,WHITE)}
       if((a.n.sig||a.minor)&&!e.oneway){const v=e.tr[end]+(e.cw[end]?4.6:.4);g.ribbon(P,min(S(v),S(v+.42)),max(S(v),S(v+.42)),min(sd*(m+.1),sd*(e.w/2-.3)),max(sd*(m+.1),sd*(e.w/2-.3)),y,WHITE)}
       const at=(v,o)=>{const p=P.at(S(v)),d=end?1:-1;return[p.x-p.dz*o,p.z+p.dx*o,p.dx*d,p.dz*d]};
       const v0=e.tr[end]+(e.cw[end]?5:1),lane=(e.w/2+m)/2*sd;
       if(e.len>40&&!e.oneway&&!e.bridge){
-        if(a.minor&&!a.n.ring){const p=at(v0+(e.t==='T'?2.6:3),e.cls===1?0:lane);decal(e.t==='T'?'tomare':e.t==='L'?'slow':'STOP',...p,e.cls===1?2.2:2.5,e.t==='L'?2:3.6)}
+        if(a.minor&&!a.n.ring){const p=at(v0+(e.t==='T'||e.t==='N'?2.6:3),e.cls===1?0:lane);decal(e.t==='T'||e.t==='N'?'tomare':e.t==='L'?'slow':e.t==='S'?'ting':'STOP',...p,e.cls===1?2.2:e.t==='S'?2:2.5,e.t==='L'?2:e.t==='S'?2.6:3.6)}
         else if(two&&a.n.sig){const lw=(e.w/2-m-.5)/2,o1=m+.2+lw/2,o2=o1+lw,tn=TOWN[e.t].side;decal(tn<0?'rt':'lt',...at(v0+6,o1*sd),1.3,4);decal('up',...at(v0+6,o2*sd),1.3,4)}
         if(e.t==='L'&&e.cw[end]&&e.cls===3)decal('look',...at(e.tr[end]+6.6,lane),2.6,1);
         if(e.t==='T'&&e.cls>=2&&e.len>60){const p=at(e.len/2-4,two?(m+.2+(e.w/2-m-.5)/4)*sd:lane);decal(e.cls===3?'n40':'n30',...p,1.7,3.6)}}}
     if(e.med){const s=B('solid',q.x,q.z);const pts=new Poly(P.sub(s0+1,s1-1)),h=pts.at(pts.len/2);s.box(h.x,.06,h.z,e.med,.22,pts.len,atan2(h.dx,h.dz),lin('#b9b7b0'))}}
   // マンホール
-  for(const e of edges)if(TOWN[e.t]&&e.len>30&&e.t!=='D')for(let i=0;i<2;i++){const s=rr(e.tr[0]+8,e.len-e.tr[1]-8),p=e.poly.at(s),o=rr(-.3,.3)*e.w;cur=e.t;const c=[];for(let k=0;k<10;k++)c.push([p.x-p.dz*o+cos(k*TAU/10)*.38,p.z+p.dx*o+sin(k*TAU/10)*.38]);B('mark',p.x,p.z).flat(c,.075,lin('#5a5a5c'))}
+  for(const e of edges)if(TOWN[e.t]&&e.len>30&&e.t!=='D'&&e.t!=='N')for(let i=0;i<2;i++){const s=rr(e.tr[0]+8,e.len-e.tr[1]-8),p=e.poly.at(s),o=rr(-.3,.3)*e.w;cur=e.t;const c=[];for(let k=0;k<10;k++)c.push([p.x-p.dz*o+cos(k*TAU/10)*.38,p.z+p.dx*o+sin(k*TAU/10)*.38]);B('mark',p.x,p.z).flat(c,.075,lin('#5a5a5c'))}
 }
 
 const FK={ribbon:.8,balcony:.82,stucco:.85,stone:.86,arch:.86,punch:.95};
@@ -74,10 +76,10 @@ function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a
   const g0=o.shop!==undefined?4:0,y1=y0+h,nf=max(1,round((h-g0)/fl));
   const face=(a,b,len,front)=>{const u=floor(rnd()*4)/4,v=floor(rnd()*4)/4,n=max(1,round(len/bay))/4,b0=front&&g0?y0+g0:y0;g.quad(P(...a,b0),P(...b,b0),P(...b,y1),P(...a,y1),front&&g0?k:kb,[u,v,u+n,v+(front?nf:round((h)/fl))/4],0,rnd()*.98+.01)};
   face([-W,D],[W,D],w,1);face([W,D],[W,-D],d,o.shop2);face([W,-D],[-W,-D],w);face([-W,-D],[-W,D],d);
-  if(g0){const i=o.shop,u=i%4/4,v=1-((i>>2)+1)/4,S=B('shop',x,z);S.quad(P(-W,D+.02,y0),P(W,D+.02,y0),P(W,D+.02,y0+4),P(-W,D+.02,y0+4),[1,1,1],[u+.0008,v+.0008,u+.2492,v+.2492],0,w);
+  if(g0){const i=o.shop,u=i%4/4,v=1-((i>>2)+1)/4,S=B(cur==='S'?'shop2':'shop',x,z);S.quad(P(-W,D+.02,y0),P(W,D+.02,y0),P(W,D+.02,y0+4),P(-W,D+.02,y0+4),[1,1,1],[u+.0008,v+.0008,u+.2492,v+.2492],0,w);
     const f=P(0,D+2.4,0);pool(f[0],f[2],w*.42,'#ffb871',.5,-c,s,.5)}
   if(!o.noroof){const S=B('solid',x,z),rc=o.roofc||[.22,.22,.225];S.quad(P(-W,D,y1),P(W,D,y1),P(W,-D,y1),P(-W,-D,y1),rc)}
-  if(!o.nosolid){solid(x,z,w,d,r)}return P}
+  if(!o.nosolid&&!MUTE){solid(x,z,w,d,r)}return P}
 const gable=(g,P,w,d,y,h,k,ov=.4,kw)=>{const W=w/2,D=d/2+ov;g.quad(P(-W,D,y-.15),P(W,D,y-.15),P(W,0,y+h),P(-W,0,y+h),k);g.quad(P(W,-D,y-.15),P(-W,-D,y-.15),P(-W,0,y+h),P(W,0,y+h),k);g.tri(P(W,d/2,y),P(W,-d/2,y),P(W,0,y+h),kw||k);g.tri(P(-W,-d/2,y),P(-W,d/2,y),P(-W,0,y+h),kw||k)};
 
 /* 道の両側に建物を並べる */
@@ -85,14 +87,15 @@ function row(t,e,k,st){const L=[];let s=e.tr[0]*.4,end=e.len-e.tr[1]*.4;
   while(s<end-4){const o=st(e);o.w=min(o.w,end-s);if(o.w<4.5)break;let ok=false;
     for(const m of[1,.75,.55]){const d=o.d*m,q=e.poly.at(s+o.w/2),f=k*(e.w/2+e.sw+o.set+d/2),x=q.x-q.dz*f,z=q.z+q.dx*f,r=atan2(q.dz*k,-q.dx*k);if(fits(t,x,z,r,o.w,d)){Object.assign(o,{x,z,r,d,e});ok=true;break}}
     if(!ok){s+=2;continue}L.push(o);s+=o.w+(o.gapx||0)}
-  for(const o of L){occupy(t,o.x,o.z,o.r,o.w,o.d);o.fn(o)}}
+  for(const o of L){occupy(t,o.x,o.z,o.r,o.w,o.d);MUTE=t.id==='D'&&!footprint(t,o.x,o.z,o.r,o.w,o.d,(a,b)=>addR.every(r=>r.poly.p.every((p,i,P)=>!i||segD(a,b,P[i-1],p)>9.5)))?1:0;o.fn(o);MUTE=0}}
+const addR=roads.filter(r=>r.add);
 
 function treeAt(t,x,z,s,col){if(roadDist(x,z)<.4)return;trees.push([cur,x,z,s,rnd()*TAU,col]);solid(x,z,.5,.5)}
-function sign(id,P,x0,x1,y0,y1,zf){ // 壁の看板（正面向き）
-  const a=P(x0,zf,y0);B('sign',a[0],a[2]).quad(a,P(x1,zf,y0),P(x1,zf,y1),P(x0,zf,y1),[1,1,1],SG[id])}
-function board(id,x,y,z,r,w,h,back,k='#5c6066'){const c=cos(r)*w/2,s=-sin(r)*w/2,nx=sin(r)*.06,nz=cos(r)*.06,g=B('sign',x,z);
-  g.quad([x-c+nx,y,z-s+nz],[x+c+nx,y,z+s+nz],[x+c+nx,y+h,z+s+nz],[x-c+nx,y+h,z-s+nz],[1,1,1],SG[id]);
-  if(back)g.quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],[1,1,1],SG[id]);else B('prop',x,z).quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],lin(k))}
+function sign(id,P,x0,x1,y0,y1,zf,cc=[1,1,1]){ // 壁の看板（正面向き）。cc=夜の明るさ
+  const a=P(x0,zf,y0);B(SG[id][4]||'sign',a[0],a[2]).quad(a,P(x1,zf,y0),P(x1,zf,y1),P(x0,zf,y1),cc,SG[id])}
+function board(id,x,y,z,r,w,h,back,k='#5c6066',cc=[1,1,1]){const c=cos(r)*w/2,s=-sin(r)*w/2,nx=sin(r)*.06,nz=cos(r)*.06,g=B(SG[id][4]||'sign',x,z);
+  g.quad([x-c+nx,y,z-s+nz],[x+c+nx,y,z+s+nz],[x+c+nx,y+h,z+s+nz],[x-c+nx,y+h,z-s+nz],cc,SG[id]);
+  if(back)g.quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],cc,SG[id]);else B('prop',x,z).quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],lin(k))}
 const post=(x,z,h,c='#80868c',r=.06)=>B('prop',x,z).cyl(x,0,z,r,r*.8,h,lin(c),6);
 
 /* --- 東京風 --- */
@@ -124,8 +127,8 @@ function tokyo(){cur='T';const t=TOWN.T;
   for(let i=0;i<900;i++){const x=rr(-140,140),z=rr(190,470),w=rr(6,13),d=rr(6,13);if(fits(t,x,z,0,w,d,1.5)){occupy(t,x,z,0,w,d);small({x,z,r:pick([0,PI/2,PI,-PI/2]),w:min(w,d),d:min(w,d),h:H(floor(rr(1,5))),house:1})}}
   // 高架道路（海の上を遠くまで続く）
   cur='X';const con=lin('#a7aaab'),con2=lin('#8a8e90');
-  for(let z=-900;z<1100;z+=50){const g=B('solid',75,z);g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
-    if(z<140||z>500){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}}
+  for(let z=-1000;z<500;z+=50){const g=B('solid',75,z);g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
+    if(z<140){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}}
   cur='T';for(const e of t.edges)if(e.med){const s0=e.tr[0]+9,s1=e.len-e.tr[1]-9,n=max(1,round((s1-s0)/24));for(let i=0;i<=n;i++){const q=e.poly.at(lerp(s0,s1,i/n)),g=B('solid',q.x,q.z);g.box(q.x,0,q.z,1.7,6.8,1.7,0,con2,{ao:.75});g.box(q.x,6.5,q.z,9,1.05,1.9,0,con2,{b:1});g.box(q.x,.3,q.z,1.76,1.2,1.76,0,YEL);solid(q.x,q.z,2,2);
       const a=q.x-3.4;for(const X of[q.x-4.6,q.x+4.6]){B('prop',X,q.z).box(X,7.3,q.z+6,1.2,.12,.3,0,lin('#fff2cf'),{e:1.6,b:1});glow(X,7.2,q.z+6,3.4,'#ffdf9e');pool(X,q.z+6,6.5,'#ffcf8a',.6)}}}
   // 電柱と電線、街灯、街路樹
@@ -249,12 +252,12 @@ function washington(){cur='D';const t=TOWN.D,st='#dcd8cd',mz=-150;occupy(t,400,m
 const pools=[];
 function lampD(p){if(p.bad)return;const g=B('prop',p.x,p.z),c=lin('#2b3a34');g.cyl(p.x,0,p.z,.18,.14,.8,c,8);g.cyl(p.x,.8,p.z,.08,.06,3.7,c,6);for(const o of[-.5,.5]){const x=p.x+p.dx*o,z=p.z+p.dz*o;g.beam([p.x,4.4,p.z],[x,4.5,z],.07,c);g.ball(x,4.85,z,.27,lin('#fff6e2'),2)}glow(p.x,4.85,p.z,6,'#ffe9c4');pool(p.x+p.nx*1.5,p.z+p.nz*1.5,7.5,'#ffdcae',.7);solid(p.x,p.z,.3,.3)}
 
-/* --- 3つの橋 --- */
-function bridges(){cur='X';
-  const by=n=>edges.filter(e=>e.bridge===n);
-  const gantry=(e,s,items,k)=>{const q=e.poly.at(s),r=atan2(-q.dx,-q.dz),g=B('prop',q.x,q.z),c=lin(k||'#7d868c'),h=e.w/2+1.2;for(const o of[-h,h]){const p=offs(q,o);g.box(p[0],0,p[1],.35,7.6,.35,r,c)}const a=offs(q,-h),b=offs(q,h);g.beam([a[0],7.4,a[1]],[b[0],7.4,b[1]],.3,c);g.beam([a[0],6.5,a[1]],[b[0],6.5,b[1]],.22,c);
+/* --- 橋 --- */
+const by=n=>edges.filter(e=>e.bridge===n);
+const gantry=(e,s,items,k)=>{const q=e.poly.at(s),r=atan2(-q.dx,-q.dz),g=B('prop',q.x,q.z),c=lin(k||'#7d868c'),h=e.w/2+1.2;for(const o of[-h,h]){const p=offs(q,o);g.box(p[0],0,p[1],.35,7.6,.35,r,c)}const a=offs(q,-h),b=offs(q,h);g.beam([a[0],7.4,a[1]],[b[0],7.4,b[1]],.3,c);g.beam([a[0],6.5,a[1]],[b[0],6.5,b[1]],.22,c);
     for(const[id,back]of[[items[0],0],[items[1],1]]){const f=back?-1:1;board(id,q.x-q.dx*.3*f,5.2,q.z-q.dz*.3*f,back?r+PI:r,6.4,3.2,0)}};
-  const lamps2=(e,c)=>{for(let s=14,i=0;s<e.len-10;s+=26,i++){const p=side(e,s,i%2?1:-1,1.2);lampJ(p)}};
+const lamps2=(e,c)=>{for(let s=14,i=0;s<e.len-10;s+=26,i++){const p=side(e,s,i%2?1:-1,1.2);lampJ(p)}};
+function bridges(){cur='X';
   // 東京–ロンドン：白いつり橋
   for(const e of by(1)){deck(e,2,e.len-2,'#eef1f2','#cfd6da',40);lamps2(e);const L=e.len,T1=L*.3,T2=L*.7,hh=34,w=lin('#f3f5f5'),W=e.w/2+e.sw+1.1;
     for(const s of[T1,T2]){const q=e.poly.at(s),r=atan2(q.dx,q.dz),g=B('land',q.x,q.z);for(const o of[-W,W]){const p=offs(q,o);g.box(p[0],-6,p[1],1.8,hh+8,2.6,r,w,{e:.35,ao:.7});solid(p[0],p[1],1.8,2.6,r);glow(p[0],hh+2.5,p[1],7,'#ff3a22')}const a=offs(q,-W),b=offs(q,W);for(const y of[11,22,hh])g.beam([a[0],y,a[1]],[b[0],y,b[1]],1.5,w,.35)}

@@ -2,10 +2,10 @@ const {chromium}=require('playwright');const fs=require('fs');
 (async()=>{const S=process.env.WORK||require('os').tmpdir(),PAGE=process.env.PAGE||'file://'+require('path').resolve(__dirname,'../index.html');
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const port=process.argv[2]==='p';const c=await b.newContext(port?{viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:1}:process.argv[2]==='h'?{viewport:{width:960,height:540},deviceScaleFactor:2}:{viewport:{width:1100,height:620}});
- const p=await c.newPage();const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.text().slice(0,700))});p.on('pageerror',e=>errs.push('PE '+e.stack.slice(0,600)));
+ const p=await c.newPage();const errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.text().slice(0,700))});let dead;const died=new Promise(r=>dead=r);p.on('pageerror',e=>{errs.push('PE '+e.stack.slice(0,600));dead()});
  await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});if(u.startsWith('file:')||u.startsWith('http://127.0.0.1'))return r.continue();return r.abort()});
  const t0=Date.now();await p.goto(PAGE);
- try{await p.waitForFunction('window.__ready',null,{timeout:150000})}catch(e){console.log('not ready')}
+ try{await Promise.race([p.waitForFunction('window.__ready',null,{timeout:150000}),died.then(()=>{throw 0})])}catch(e){console.log('起動できませんでした\n'+errs.join('\n'));await b.close();process.exit(1)}
  console.log('load',Date.now()-t0);
  // requestAnimationFrame を止めて手動で進める
  const jobs=JSON.parse(process.argv[3]||'[]');
