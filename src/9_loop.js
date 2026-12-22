@@ -11,8 +11,7 @@ const near2=(x,z)=>edges.filter(e=>e.bb?x>e.bb[0]&&x<e.bb[2]&&z>e.bb[1]&&z<e.bb[
 const nearNode=e=>[e.a,e.b].some((n,i)=>n.arms.length>2&&hypot(me.x-n.x,me.z-n.z)<e.tr[i]+3);
 const eye=new T.Vector3(),look=new T.Vector3();
 function moveCam(dt){const fx=me.fx,fz=me.fz;if(!looking&&(lookY||lookP)&&(lookT-=dt)<0){const k=exp(-dt*5);lookY*=k;lookP*=k;if(abs(lookY)+abs(lookP)<.002)lookY=lookP=0} // なぞった分だけまわりを見て、離すと前に戻る
- 
-  if(menuOpen){const t=TOWN[selTown],c={T:[-40,370,135,62,16],L:[-350,-140,125,58,8],D:[430,-150,170,70,4]}[selTown],a={T:-.8,L:-.72,D:-.95}[selTown]+sin(performance.now()*.00012)*.32;camera.position.set(c[0]+sin(a)*c[2],c[3],c[1]+cos(a)*c[2]);camera.lookAt(c[0],c[4],c[1]);if(U.uGlow.value.r)U.uGlow.value.setRGB(...t.glow)}
+  if(menuOpen){const t=TOWN[selTown],c={T:[-40,370,135,62,16],L:[-350,-140,125,58,8],D:[430,-150,170,70,4],N:[30,772,110,26,6],S:[640,360,190,74,34]}[selTown],a={T:-.8,L:-.72,D:-.95,N:-1.75,S:-1.45}[selTown]+sin(performance.now()*.00012)*.32;camera.position.set(c[0]+sin(a)*c[2],c[3],c[1]+cos(a)*c[2]);camera.lookAt(c[0],c[4],c[1]);if(U.uGlow.value.r)U.uGlow.value.setRGB(...t.glow)}
   else if(view===2){const x=-.36,y=1.17+me.y,z=-.16;eye.set(me.x+fz*x+fx*z,y,me.z-fx*x+fz*z);camera.position.copy(eye);const a=me.h-me.st*.35+lookY;look.set(eye.x+sin(a)*10,y-.42-me.pitch*5-lookP*9,eye.z+cos(a)*10);camera.up.set(-fz*me.roll*.5,1,fx*me.roll*.5).normalize();camera.lookAt(look);camera.up.set(0,1,0)}
   else if(view===3){camH+=angDiff(me.h,camH)*min(1,dt*3);const h=34+abs(me.v)*.6;const a=camH+lookY;eye.set(me.x-sin(a)*8,h,me.z-cos(a)*8);camera.position.lerp(eye,min(1,dt*10));if(camera.position.distanceTo(eye)>30)camera.position.copy(eye);camera.lookAt(me.x+sin(a)*5,0,me.z+cos(a)*5)}
   else{const back=me.v<-1.5?0:0;camH+=angDiff(me.h+back,camH)*min(1,dt*(3.2+abs(me.v)*.12));const D=(view?11.5:6.3)+abs(me.v)*.05,H=view?5.4:2.55;let d=D;const sx=sin(camH+lookY),cx=cos(camH+lookY),lw=max(0,cos(lookY))*3.4;
@@ -23,8 +22,8 @@ function moveCam(dt){const fx=me.fx,fz=me.fz;if(!looking&&(lookY||lookP)&&(lookT
   camera.getWorldDirection(camF);camF.y=0;camF.normalize()}
 let camD=6.3;
 const onWalk=()=>{let m=99,sw=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(me.x,me.z,p[i-1],p[i])-e.w/2;if(d<m){m=d;sw=e.sw}}}return m>.15&&m<sw};
-function drawMe(dt){const lat=me.v*Math.tan(me.st)/WB*me.v;me.roll+=(clamp(lat*.0065,-.07,.07)-me.roll)*min(1,dt*7);me.pitch+=(clamp(-me.ax*.0055,-.045,.06)-me.pitch)*min(1,dt*7);me.gy=(me.gy??.06)+((onWalk()?.17:.06)-(me.gy??.06))*min(1,dt*12);me.y=me.gy+(abs(me.v)>1?sin(performance.now()*.031)*.006:0);
-  heroG.position.set(me.x,me.y,me.z);heroG.rotation.y=me.h;const b=view===2?cockpit:heroG.body;b.rotation.set(me.pitch,0,me.roll*(1));brakeM.visible=view!==2&&((input.brake||input.keys.ArrowDown||input.keys.s||input.keys[' '])?me.v>-.2:false);
+function drawMe(dt){const lat=me.v*Math.tan(me.st)/WB*me.v;me.roll+=(clamp(lat*.0065,-.07,.07)-me.roll)*min(1,dt*7);me.pitch+=(clamp(-me.ax*.0055,-.045,.06)-me.pitch)*min(1,dt*7);{const g=(f,s)=>-.5*depthN(me.x+me.fx*f-me.fz*s,me.z+me.fz*f+me.fx*s),a=g(1.2,.7),b=g(1.2,-.7),c=g(-1.2,.7),d=g(-1.2,-.7),h=(a+b+c+d)/4,k=min(1,dt*12);me.gy=(me.gy??.06)+((onWalk()?.17:.06)+h-(me.gy??.06))*k;me.tp=(me.tp||0)+((c+d-a-b)/4.8-(me.tp||0))*k;me.tr=(me.tr||0)+((b+d-a-c)/2.8-(me.tr||0))*k}me.y=me.gy+(abs(me.v)>1?sin(performance.now()*.031)*.006:0);
+  heroG.position.set(me.x,me.y,me.z);heroG.rotation.set(me.tp,me.h,me.tr,'YXZ');const b=view===2?cockpit:heroG.body;b.rotation.set(me.pitch,0,me.roll*(1));brakeM.visible=view!==2&&((input.brake||input.keys.ArrowDown||input.keys.s||input.keys[' '])?me.v>-.2:false);
   me.spin+=me.v*dt/.32;wheelsM.forEach((w,i)=>{w.rotation.y=i<2?-me.st:0;w.rotation.x=me.spin});steerM.rotation.z=input.steer*2.2;if(cockpit.visible){const k=min(120,abs(me.v)*3.6),gr=k<18?k/18:k<36?.35+(k-18)/28:k<62?.38+(k-36)/42:.42+(k-62)/95;rpmS+=((.09+.62*min(1,gr)+(input.gas?.05:0))-rpmS)*min(1,dt*6);needleV.rotation.z=(135-270*k/120)*PI/180;needleR.rotation.z=(135-270*rpmS)*PI/180;gaugeM.color.setScalar(lerp(.42,.26,U.uNight.value))}
   U.uCar.value.set(me.x,me.y,me.z);U.uDir.value.set(me.fx,me.fz)}
 let last=0,fT=0,fN=0,slow=0,prevF=0,noGain=0,perfOff=false;
@@ -44,7 +43,7 @@ function tick(dt){U.uTime.value+=dt;
   // 時間帯の切り替え：いったん暗くしてから新しい光に替える
   if(timeT<1){const o=timeT;timeT=min(1,timeT+dt/.8);if(o<.42&&timeT>=.42){applyTime(timeIdx);cullT=0}fade=timeT<.42?1-timeT/.42:timeT<.5?0:(timeT-.5)/.5}else fade=1;
   if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)stepMe(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T')}
-  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();drawMe(dt);moveCam(dt);if(!menuOpen)hud(dt);engine(dt);cull(dt);
+  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();drawMe(dt);moveCam(dt);townLight();drawRice();if(!menuOpen)hud(dt);engine(dt);cull(dt);
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
@@ -64,6 +63,7 @@ async function boot(saved){
   await step(14,'壁の質感を作っています');const S=PHONE?512:1024,CE={ribbon:8,balcony:4,glass:8,punch:8,tile:4},COOL={ribbon:.7,glass:.75,punch:.45,stone:.3,arch:.3};
   U.uNoise.value=noiseTex();const dc=imgTex(im.conc,{anisotropy:4});U.uDet.value=dc;
   for(const k of FA){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:(CE[k]||4)+'.',LCOOL:(COOL[k]||.12).toFixed(2),GF:k==='glass'?'.14':'.05'})}
+  for(const k of['noka','kura','lane'])if(im['f_'+k]){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:'4.',LCOOL:k==='lane'?'.20':'.06',GF:'.05'})}
   const G={};for(const[k,s]of[['asph',5],['slab',6],['brickp',7],['grass',6],['soil',6],['conc',4]])G[k]=packGround(im[k],k==='conc'?512:1024,s);
   await step(24,'お店を開けています');M.shop=shopTex();M.sign=signTex();const rt=roadTex();
   const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
@@ -71,9 +71,10 @@ async function boot(saved){
   M.paveT=gr('brickp','vec2(.35)',{PATTERN:1,PUD:'.45'},po(1));M.paveL=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.45'},po(1));M.paveD=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'},po(1));
   M.curb=gr('conc','vec2(.6)',{},po(1));M.road=gr('asph','vec2(.263)',{ROAD:1,PUD:'1.',DMP:'1.',NK:'.8',ROU:'.86'},po(1));M.mark=gr('asph','vec2(.263)',{MARKING:1,PUD:'1.',DMP:'1.',NK:'.5',ROU:'.86'},po(3));
   M.rtext=mat('ground',[...G.asph,rt],{SCL:'vec2(.263)',NK:'.5',ROU:'.86',PUD:'1.',DMP:'1.',WETTABLE:1,MARKING:1,DECAL:1},po(4));
-  M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
-  await step(36,'道路を引いています');groundAndRoads();await step(46,'東京風の街を建てています');tokyo();await step(58,'ロンドン風の街を建てています');london();await step(70,'DC風の街を建てています');washington();
-  await step(80,'橋をかけています');bridges();signals();farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);finish();await step(92,'車と人を出しています');makeFleet();makePeds();makeHero();makeMap();
+  newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
+  await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
+  await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeHero();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();
