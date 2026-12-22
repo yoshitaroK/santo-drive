@@ -8,11 +8,14 @@ if(!WORK){console.error('先に export WORK=作業用フォルダ をしてく�
 const THREE_JS=WORK+'/t/package/build/three.min.js',FONT=WORK+'/dl/zen/x/package/files';
 const FACE=[500,700,900].map(w=>['japanese','latin'].map(s=>`@font-face{font-family:'Zen Kaku Gothic New';font-weight:${w};font-display:block;src:url(http://font.local/${s}-${w}.woff2) format('woff2');${s==='latin'?'unicode-range:U+0000-00FF,U+2000-206F;':''}}`).join('')).join('');
 
+/* 配るときだけの小さな直し（index.html そのものは変えない）
+   空の色が、見上げる角度 9.2度の所で急に少しだけ（8%）変わり、夕方や朝の空にうすい横線が見える → なめらかに変わるようにする */
+const FIX=[['smoothstep(-.005,.16,d.y)*.92+.08*step(.16,d.y)','smoothstep(-.005,.16,d.y)*.92+.08*smoothstep(.05,.30,d.y)']];
 async function open({w=960,h=540,dpr=1,touch=false,page:src}={}){
   const sinks={};                                            // 名前 → 画素を受け取る関数
   const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x');
     if(q.method==='POST'){const b=[];q.on('data',d=>b.push(d));q.on('end',async()=>{try{await sinks[u.pathname.slice(1)]?.(Buffer.concat(b),u.searchParams);r.end('ok')}catch(e){console.error(e);r.statusCode=500;r.end()}});return}
-    if(u.pathname==='/'){r.setHeader('content-type','text/html; charset=utf-8');return fs.createReadStream(src||process.env.PAGE||ROOT+'/index.html').pipe(r)}
+    if(u.pathname==='/'){r.setHeader('content-type','text/html; charset=utf-8');let t=fs.readFileSync(src||process.env.PAGE||ROOT+'/index.html','utf8');for(const[a,b]of FIX)t=t.replace(a,b);return r.end(t)}
     r.statusCode=404;r.end()});
   await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port;
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc']});
