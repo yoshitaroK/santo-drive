@@ -155,5 +155,29 @@ function oldTown(){const seg=[[207.4,237.4],[242.6,272.4],[287.6,317.4],[322.6,3
   for(let z=209;z<511;z+=9)for(const s of[-1,1])if(!crossZ(z,13)&&!(s<0&&[240,320,400,480].some(q=>abs(z+2-q)<4.4)))treeN(508+s*5.7,z+(s<0?2:0),rr(.92,1.12),6,pick(['#8aa552','#94ad58','#7f9c4c']));
   for(let z=208;z<514;z+=8.5)if(!crossZ(z,14))treeN(454.4,z,rr(.7,.95),undefined,pick(['#6d9a4a','#7aa552']))}
 
+/* ---------- 道ばたの物 ---------- */
+/* 中心の交差点の上の、丸い歩道橋 */
+function ringWalk(x,z){const R0=19.2,R1=23.4,n=44,y=6.1,g=B('solid',x,z),p=B('prop',x,z),c=lin('#c3c8cb'),c2=lin('#9aa1a5'),fl=lin('#b0aca2'),bl=lin('#58b8ff'),rl=lin('#d9dde0'),P=(a,r,h)=>[x+cos(a)*r,h,z+sin(a)*r];
+  for(let i=0;i<n;i++){const a=i/n*TAU,b=(i+1)/n*TAU;g.quad(P(b,R0,y),P(b,R1,y),P(a,R1,y),P(a,R0,y),fl);g.quad(P(a,R0+.4,y-.9),P(a,R1-.4,y-.9),P(b,R1-.4,y-.9),P(b,R0+.4,y-.9),c2);g.quad(P(b,R1-.4,y-.9),P(a,R1-.4,y-.9),P(a,R1,y+.12),P(b,R1,y+.12),c);g.quad(P(a,R0+.4,y-.9),P(b,R0+.4,y-.9),P(b,R0,y+.12),P(a,R0,y+.12),c);
+    g.quad(P(b,R1+.03,y-.30),P(a,R1+.03,y-.30),P(a,R1+.05,y-.10),P(b,R1+.05,y-.10),bl,0,2.8);g.quad(P(a,R0-.03,y-.30),P(b,R0-.03,y-.30),P(b,R0-.05,y-.10),P(a,R0-.05,y-.10),bl,0,2.8);
+    for(const r of[R0+.12,R1-.12]){g.beam(P(a,r,y+1.15),P(b,r,y+1.15),.06,rl);g.beam(P(a,r,y),P(a,r,y+1.15),.045,c2);for(const h of[.35,.65,.92])p.beam(P(a,r,y+h),P(b,r,y+h),.02,c)}}
+  for(const a of[.62,.95,2.19,2.52,3.76,4.09,5.33,5.66]){const q=P(a,21.3,0);g.cyl(q[0],0,q[2],.46,.46,y-.9,c2,12);g.cyl(q[0],y-1.9,q[2],.46,1.3,1,c2,12);solid(q[0],q[2],1,1);pool(q[0],q[2],4.6,'#64b4ff',.6)}
+  for(const s of[1,-1])for(const u of[1,-1]){const X=x+s*9.6,m=18,z0=z+u*21.2,L=13;for(let i=0;i<m;i++)g.box(X,y-(i+1)*y/m-.02,z0+u*(i+.5)*L/m,2,.34,L/m+.06,0,i%2?c:c2,{b:1});for(const o of[-1.05,1.05]){g.beam([X+o,y+1.1,z0],[X+o,1.15,z0+u*L],.06,rl);for(let i=0;i<=6;i++)p.beam([X+o,y*(1-i/6)+.05,z0+u*i*L/6],[X+o,y*(1-i/6)+1.08,z0+u*i*L/6],.04,c2)}solid(X,z0+u*L*.55,2.2,L*.85)}
+  for(const[a,b,r]of[[0,-1,PI],[-1,0,-PI/2],[0,1,0],[1,0,PI/2]])board('ban',x+a*(R1+.06),y-.84,z+b*(R1+.06),r,8.6,1,0,undefined,[1.6,1.6,1.6])}
+/* シェア自転車の列 */
+function bikes(p,n,col){if(p.bad)return;const r=atan2(p.nx,p.nz),g=B('prop',p.x,p.z),k=lin(col),dk=lin('#1b1d20');for(let i=0;i<n;i++){const X=p.x+p.dx*i*.62,Z=p.z+p.dz*i*.62,t=r+.16*sin(i*2.7),s=sin(t),c=cos(t),q=(f,y,o=0)=>[X+s*f+c*o,y,Z+c*f-s*o];for(const f of[-.52,.52])for(let j=0;j<8;j++){const a=j/8*TAU,b=(j+1)/8*TAU,W=(u,R,o)=>q(f+cos(u)*R,.50+sin(u)*R,o);g.quad(W(a,.33,.02),W(b,.33,.02),W(b,.26,.02),W(a,.26,.02),dk);g.quad(W(b,.33,-.02),W(a,.33,-.02),W(a,.26,-.02),W(b,.26,-.02),dk)}
+    for(const[a,b,w,m]of[[q(-.12,.45),q(.38,1.02),.055,k],[q(-.12,.45),q(-.2,1.0),.05,k],[q(-.17,.88),q(.36,.92),.05,k],[q(.52,.5),q(.36,1.18),.05,k],[q(-.52,.5),q(-.12,.45),.05,dk]])g.beam(a,b,w,m);const w=q(.34,1.18),h=q(-.21,1.02),b=q(.62,.92);g.box(w[0],w[1],w[2],.5,.04,.05,t,dk);g.box(h[0],h[1],h[2],.14,.06,.26,t,dk);g.box(b[0],b[1],b[2],.34,.22,.26,t,k)}}
+/* バス停。r の向きが車道 */
+function busStopS(x,z,r){const P=locP(x,z,r),p=B('prop',x,z),c=lin('#5a6268');for(const a of[-2.6,2.6]){const q=P(a,-.6);p.box(q[0],.17,q[2],.1,2.5,.1,r,c)}const q=P(0,-.1),b=P(0,-.66),a=P(1.6,-.72),s=P(3.7,.5),l=P(0,.8);p.box(q[0],2.66,q[2],6,.12,1.7,r,lin('#8a949a'),{b:1});p.box(q[0],2.61,q[2],5.4,.05,.1,r,lin('#fff6e4'),{e:2.4,b:1});p.box(b[0],.6,b[2],3.4,.07,.4,r,lin('#a9794a'),{b:1});board('ad2'+floor(rnd()*8),a[0],.55,a[2],r,2.4,1.3,1,'#33383c');p.cyl(s[0],0,s[2],.05,.05,2.8,lin('#7d868c'),6);board('busS',s[0],1.5,s[2],r+PI/2,.62,1.22,1);glow(q[0],2.5,q[2],4,'#fff0d8');pool(l[0],l[2],3.6,'#ffe9c8',.8);solid(b[0],b[2],5.4,.5,r)}
+function streetS(){const t=TOWN.S,G=['#7aa552','#8aac55','#6d9a4a'];
+  // 広場と、東のはしの並木
+  for(const[a,b,c,d]of[[823,303,898,340],[823,380,898,424]])B('paveS',(a+c)/2,(b+d)/2).flat(rect(a,b,c,d),.02,[.96,.97,1],1/4);for(let z=304;z<424;z+=10)if(abs(z-360)>14)treeN(827,z,rr(.7,.85),undefined,pick(G));for(let z=208;z<514;z+=11)if((z<300||z>428)&&!crossZ(z,13))treeN(823,z,rr(.7,.9),undefined,pick(G));
+  for(const[x,z]of[[704,344],[716,344],[728,344],[771,344],[784,344],[704,375],[728,375],[797,375]])planterS(x,z,6,1.6);
+  for(const e of t.edges){const q=e.poly.at(e.len/2),ew=abs(q.dx)>.7;if(e.cls===1||e.r.rb||e.r.add)continue;const plane=!ew&&abs(q.x-508)<2,riv=!ew&&abs(q.x-562)<2,a=e.tr[0]+8,b=e.len-e.tr[1]-7;
+    for(const k of[1,-1]){let j=0;for(let s=a;s<b;s+=e.cls===3?12.5:14,j++){const p=side(e,s,k,1);if(e.cls===3){if(j%2===0)lampS(p,8.6,1);else if(!e.med&&!riv)treeAt(t,p.x,p.z,rr(.75,.95),pick(G))}else if(j%2===0&&!plane)lampS(p,6.6);else if(plane&&j%2&&!p.bad)lampOld(p.x+p.nx*-1.6,p.z+p.nz*-1.6,'#ffd9a0',3.8)}
+      if(e.len>44&&rnd()<.75){const s=lerp(a+6,b-12,rnd()),p=side(e,s,k,.95);if(e.cls!==3)bikes(p,floor(rr(5,10)),pick(['#f0c020','#2f86d8','#3fb87a','#f0c020']));else if(!e.med)bikes(side(e,s,k,e.sw-1),floor(rr(6,12)),pick(['#f0c020','#2f86d8','#f0c020']))}}
+    if(e.len>45){const p=side(e,e.len*.62,1,1.5);if(!p.bad){post(p.x,p.z,2.9);board(ew?abs(q.z-360)<3?'rd3':'rd0':abs(q.x-562)<3?'rd1':abs(q.x-508)<3?'rd2':'rd3',p.x,2.3,p.z,atan2(p.dx,p.dz),1.3,.43,1)}}}
+  for(const v of[[575.6,318,-PI/2],[549.6,402,PI/2],[677.4,322,PI/2],[699.2,398,-PI/2]])busStopS(...v)}
+
 /* ---------- 街全体 ---------- */
-function shanghai(){cur='S';viaduct();riverBridges();towersE();riverside();boats();oldTown()}
+function shanghai(){cur='S';viaduct();riverBridges();towersE();riverside();boats();oldTown();ringWalk(752,360);streetS()}
