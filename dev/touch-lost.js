@@ -26,6 +26,7 @@ const lost=async id=>{await losing(UP,()=>up(id));await wait(200)}, // 人の速
 for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){console.log(nm);await p.setViewportSize({width:w,height:h});await wait(200);
   // 前の失敗を次に持ちこさない（直す前のページでも、1つずつ別々に確かめるため）
   const reset=async()=>{for(const id of[...F.keys()])await up(id);await p.evaluate(()=>{for(const i of __ids)for(const s of['wheel','gas','brk'])document.getElementById(s).dispatchEvent(new PointerEvent('pointercancel',{pointerId:i}));__ids.clear();(0,eval)('if(menuOpen)start();input.gas=input.brake=0;input.steer=0;input.keys={};goTown(curTown)')});await wait(60)};
+  for(const id of[...F.keys()])await up(id); // 前の項目で画面に残した指を離す
   if(!(await st()).menu)await p.evaluate('openMenu()');
   if(run('i')&&h<400){await p.setViewportSize({width:w,height:230});await wait(100);const y=await p.evaluate('$("menu").scrollTop');await down(1,{x:w/2,y:200});for(let i=1;i<=8;i++){await move([1,{x:w/2,y:200-i*15}]);await wait(20)}await up(1);ok('i メニューは指で動かせる（スクロール）',await until(`$("menu").scrollTop>${y}+20`,3000),y);await p.setViewportSize({width:w,height:h});await wait(100)}
   await p.tap('#go');await until('!menuOpen');await p.evaluate('window.setCtl||0;setCtl(2)');
