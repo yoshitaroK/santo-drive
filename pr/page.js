@@ -60,7 +60,7 @@ float r=ig(gl_FragCoord.xy+ph*5.588);vec2 vel=velo(uv,z,c0.a);float zc=z;
 if(!he)for(int i=0;i<4;i++){float an=(float(i)+r)*1.5708;vec2 u=uv+vec2(cos(an),sin(an))*px*mix(5.,16.,fract(r*7.3+float(i)*.37));float kz=textureLod(d,u,0.).r;if(kz<z-.00006){float ka=textureLod(t,u,0.).a;if(ka>.25){vec2 k=velo(u,kz,ka);if(dot(k,k)>dot(vel,vel)*1.3){vel=k;zc=kz;}}}}
 vel*=tN;vec4 w=m0*(pi*vec4(vec3(uv,z)*2.-1.,1.));float zl=0.;if(foc.x>0.){vec4 wp=pi*vec4(vec3(uv,z)*2.-1.,1.);wp/=wp.w;zl=abs(1./max((m0*wp).w,.1)-1./foc.x)*foc.y*foc.z;}   // ピントのぼけの半径（画素）
 float L=max(length(vel/px),zl*2.);
-if(L>.75){float n=1.,an=r*6.2832;vec2 lim=vel*min(1.,.12/max(length(vel),1e-5));for(int i=0;i<8;i++){float s=(float(i)+fract(r+ph*.618))/8.-.5,ra=sqrt((float(i)+.5)/8.);an+=2.39996;vec2 u=uv+lim*s+vec2(cos(an),sin(an))*ra*zl*px;
+if(L>.75){float n=1.,an=r*6.2832,nt=zl>2.?18.:8.;vec2 lim=vel*min(1.,.12/max(length(vel),1e-5));for(int i=0;i<18;i++){if(float(i)>=nt)break;float s=(float(i)+fract(r+ph*.618))/nt-.5,ra=sqrt((float(i)+.5)/nt);an+=2.39996;vec2 u=uv+lim*s+vec2(cos(an),sin(an))*ra*zl*px;
  if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)continue;vec4 k=textureLod(t,u,0.);if((k.a<.25)!=he)continue;c+=k.rgb;n+=1.;}c/=n;}
 float ao=texture2D(o,uv).r;float lm=max(c.r,max(c.g,c.b));c*=mix(1.,ao,ak*(1.-smoothstep(1.5,5.,lm)));gl_FragColor=vec4(c,1.);}`,
   {t:D(null),o:D(null),d:D(null),lp:D(V2()),ak:D(.9),tN:D(.25),ph:D(0),fr:D(.5),pi:D(new T.Matrix4()),m0:D(new T.Matrix4()),m1:D(new T.Matrix4()),h0:D(new T.Matrix4()),h1:D(new T.Matrix4()),foc:D(V3()),px:D(V2()),cp:D(Array.from({length:NCAR},()=>V4(1e6,1e6,0,1))),cd:D(Array.from({length:NCAR},()=>V4()))});
@@ -68,6 +68,11 @@ const ADD={transparent:true,blending:T.CustomBlending,blendEquation:T.AddEquatio
 const scaM=PM('uniform sampler2D t;void main(){gl_FragColor=texelFetch(t,ivec2(gl_FragCoord.xy),0);}',{t:D(null)},ADD);
 const resM=PM('uniform sampler2D t;void main(){vec4 c=texture2D(t,v);gl_FragColor=vec4(c.rgb/max(c.a,1.),1.);}',{t:D(null)});
 const shpM=PM(`uniform sampler2D t;uniform vec2 p;uniform float k;void main(){vec3 m=texture2D(t,v).rgb,b=(texture2D(t,v+p).rgb+texture2D(t,v-p).rgb+texture2D(t,v+vec2(p.x,-p.y)).rgb+texture2D(t,v+vec2(-p.x,p.y)).rgb)*.25;gl_FragColor=vec4(clamp(m+clamp((m-b)*k,-.05,.05),0.,1.),1.);}`,{t:D(null),p:D(V2()),k:D(.35)});
+/* ピントの外れた所の細かいざらつきをならす（最後に1回だけ）。ピントの合った物や自分の車とは混ぜない */
+const dofM=PM(`uniform sampler2D t,m,d;uniform vec4 k;float coc(ivec2 q){float z=texelFetch(d,q,0).r,e=k.x*k.y/(k.y-z*(k.y-k.x));return abs(1./e-1./k.z)*k.w;}
+void main(){ivec2 q=ivec2(gl_FragCoord.xy),S=textureSize(t,0)-1;vec4 c=texelFetch(t,q,0);float r=coc(q);gl_FragColor=c;if(texelFetch(m,q,0).a<.25||r<2.5)return;
+int R=r<6.?1:r<14.?2:3;vec3 s=c.rgb;float w=1.;for(int y=-R;y<=R;y++)for(int x=-R;x<=R;x++){if(x==0&&y==0)continue;ivec2 p=clamp(q+ivec2(x,y),ivec2(0),S);if(texelFetch(m,p,0).a<.25)continue;float g=smoothstep(.35,.75,coc(p)/r);s+=texelFetch(t,p,0).rgb*g;w+=g;}
+gl_FragColor=vec4(s/w,1.);}`,{t:D(null),m:D(null),d:D(null),k:D(V4())});
 let hdr;
 PV.size=(W,H)=>{if(PV.W===W&&PV.H===H)return;PV.W=W;PV.H=H;const w=W,h=H;GQ.msaa=0;camera.clearViewOffset();sizePost(w,h);glowM.uniforms.h.value=h;
   for(const r of[acc,low,hdr,ldr,out,aeR,...B.flatMap(b=>[b,b.u])])r&&r.dispose();acc=RT(W,H);low=RT(w,h);hdr=RT(W,H);ldr=RT(W,H,{type:T.UnsignedByteType});out=RT(W,H,{type:T.UnsignedByteType});aeR=RT(1,1,{type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
@@ -135,7 +140,7 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   place(t+sh/2,S);quality.far=S.far||3;cullT=0;cull(0);renderer.info.reset();
   if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];for(let i=PV.cold?4:1;i--;)env6(...e);PV.cold=0}
   for(let k=0;k<N;k++){const R=sqrt((((k*3)%N)+.5)/N),th=k*2.39996,fr=(k+.5)/N;
-    const cc=place(t+fr*sh,S,[HAL(k+1,2)-.5,HAL(k+1,3)-.5,cos(th)*R,sin(th)*R]);
+    const cc=place(t+fr*sh,S,[HAL(k+1,2)-.5,HAL(k+1,3)-.5,cos(th)*R*.85,sin(th)*R*.85]);
     updateDyn(PV.pose.x+camF.x*(S.dynF??6),PV.pose.z+camF.z*(S.dynF??6));
     if(reflRT&&camera.position.y<60)drawMirror();
     depthFirst(camera,mainRT);
@@ -144,9 +149,9 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
     VP.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);u.pi.value.copy(VP).invert();u.m0.value.copy(v0.m);u.m1.value.copy(v1.m);
     HM.makeRotationY(PV.pose.h).setPosition(PV.pose.x,0,PV.pose.z).invert();u.h0.value.copy(v0.m).multiply(v0.h).multiply(HM);u.h1.value.copy(v1.m).multiply(v1.h).multiply(HM);
     for(let i=0;i<NCAR;i++){const c=PV.near[i];if(c){u.cp.value[i].set(c.x,c.z,c.dx,c.dz);u.cd.value[i].set(c.l,c.w,c.dx*c.v*sh,c.dz*c.v*sh)}else{u.cp.value[i].set(1e6,1e6,0,1);u.cd.value[i].set(0,0,0,0)}}
-    const f=PV.H/2/Math.tan((cc.fov||40)*PI/360);u.foc.value.set(cc.ap?cc.focus:0,cc.ap?cc.ap/2:0,f/sqrt(N));
+    const f=PV.H/2/Math.tan((cc.fov||40)*PI/360);u.foc.value.set(cc.ap?cc.focus:0,cc.ap?cc.ap/2:0,f*1.4/sqrt(N));PV.lens=cc.ap?[cc.near||.35,3000,cc.focus,cc.ap/2*f]:null;
     blit(accM,low);scaM.uniforms.t.value=low.texture;renderer.autoClear=false;blit(scaM,acc);renderer.autoClear=true}
-  resM.uniforms.t.value=acc.texture;blit(resM,hdr);const bp=bloom();
+  resM.uniforms.t.value=acc.texture;blit(resM,hdr);if(PV.lens){const u=dofM.uniforms;u.t.value=hdr.texture;u.m.value=mainRT.texture;u.d.value=mainRT.depthTexture;u.k.value.set(...PV.lens);blit(dofM,acc);[acc,hdr]=[hdr,acc]}const bp=bloom();
   if(o.meter)return meter();
   // 仕上げ：ゲームと同じ色の処理。明るさの自動調整は、あらかじめ測った値で固定する
   const L=o.L,f=pm.fin.uniforms,G=GRADE;if(pm.fin.defines.AO){delete pm.fin.defines.AO;pm.fin.needsUpdate=true}
