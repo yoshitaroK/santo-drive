@@ -10,14 +10,14 @@ function hud(dt){uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textCo
 const near2=(x,z)=>edges.filter(e=>e.bb?x>e.bb[0]&&x<e.bb[2]&&z>e.bb[1]&&z<e.bb[3]:(e.bb=[1e9,1e9,-1e9,-1e9],e.poly.p.forEach(p=>{e.bb[0]=min(e.bb[0],p[0]-12);e.bb[1]=min(e.bb[1],p[1]-12);e.bb[2]=max(e.bb[2],p[0]+12);e.bb[3]=max(e.bb[3],p[1]+12)}),true));
 const nearNode=e=>[e.a,e.b].some((n,i)=>n.arms.length>2&&hypot(me.x-n.x,me.z-n.z)<e.tr[i]+3);
 const eye=new T.Vector3(),look=new T.Vector3();
-function moveCam(dt){const fx=me.fx,fz=me.fz;
+function moveCam(dt){const fx=me.fx,fz=me.fz;if(!looking&&(lookY||lookP)&&(lookT-=dt)<0){const k=exp(-dt*5);lookY*=k;lookP*=k;if(abs(lookY)+abs(lookP)<.002)lookY=lookP=0} // なぞった分だけまわりを見て、離すと前に戻る
   if(menuOpen){const t=TOWN[selTown],c={T:[-40,370,135,62,16],L:[-350,-140,125,58,8],D:[430,-150,170,70,4],N:[30,772,110,26,6],S:[640,360,190,74,34]}[selTown],a={T:-.8,L:-.72,D:-.95,N:-1.75,S:-1.45}[selTown]+sin(performance.now()*.00012)*.32;camera.position.set(c[0]+sin(a)*c[2],c[3],c[1]+cos(a)*c[2]);camera.lookAt(c[0],c[4],c[1]);if(U.uGlow.value.r)U.uGlow.value.setRGB(...t.glow)}
-  else if(view===2){const x=-.36,y=1.17+me.y,z=-.16;eye.set(me.x+fz*x+fx*z,y,me.z-fx*x+fz*z);camera.position.copy(eye);const a=me.h-me.st*.35;look.set(eye.x+sin(a)*10,y-.42-me.pitch*5,eye.z+cos(a)*10);camera.up.set(-fz*me.roll*.5,1,fx*me.roll*.5).normalize();camera.lookAt(look);camera.up.set(0,1,0)}
-  else if(view===3){camH+=angDiff(me.h,camH)*min(1,dt*3);const h=34+abs(me.v)*.6;eye.set(me.x-sin(camH)*8,h,me.z-cos(camH)*8);camera.position.lerp(eye,min(1,dt*10));if(camera.position.distanceTo(eye)>30)camera.position.copy(eye);camera.lookAt(me.x+sin(camH)*5,0,me.z+cos(camH)*5)}
-  else{const back=me.v<-1.5?0:0;camH+=angDiff(me.h+back,camH)*min(1,dt*(3.2+abs(me.v)*.12));const D=(view?11.5:6.3)+abs(me.v)*.05,H=view?5.4:2.55;let d=D;const sx=sin(camH),cx=cos(camH);
+  else if(view===2){const x=-.36,y=1.17+me.y,z=-.16;eye.set(me.x+fz*x+fx*z,y,me.z-fx*x+fz*z);camera.position.copy(eye);const a=me.h-me.st*.35+lookY;look.set(eye.x+sin(a)*10,y-.42-me.pitch*5-lookP*9,eye.z+cos(a)*10);camera.up.set(-fz*me.roll*.5,1,fx*me.roll*.5).normalize();camera.lookAt(look);camera.up.set(0,1,0)}
+  else if(view===3){camH+=angDiff(me.h,camH)*min(1,dt*3);const h=34+abs(me.v)*.6;const a=camH+lookY;eye.set(me.x-sin(a)*8,h,me.z-cos(a)*8);camera.position.lerp(eye,min(1,dt*10));if(camera.position.distanceTo(eye)>30)camera.position.copy(eye);camera.lookAt(me.x+sin(a)*5,0,me.z+cos(a)*5)}
+  else{const back=me.v<-1.5?0:0;camH+=angDiff(me.h+back,camH)*min(1,dt*(3.2+abs(me.v)*.12));const D=(view?11.5:6.3)+abs(me.v)*.05,H=view?5.4:2.55;let d=D;const sx=sin(camH+lookY),cx=cos(camH+lookY),lw=max(0,cos(lookY))*3.4;
     // 建物にめり込まないように手前へ寄せる
     for(let s=1.5;s<=D+.6;s+=.7){const x=me.x-sx*s,z=me.z-cx*s;let hit=false;for(const b of near(x,z)){if(b.w<1.1&&b.d<1.1)continue;if(H<2.7||b.w>2){const u=(x-b.x)*b.c-(z-b.z)*b.s,v=(x-b.x)*b.s+(z-b.z)*b.c;if(abs(u)<b.w+.35&&abs(v)<b.d+.35&&!(b.w<1.2||b.d<.8)){hit=true;break}}}if(hit){d=max(2.6,s-.8);break}}
-    camD+=(d-camD)*min(1,dt*(d<camD?14:2.5));eye.set(me.x-sx*camD,H+(D-camD)*.32,me.z-cx*camD);camera.position.copy(eye);look.set(me.x+fx*3.4,1.15,me.z+fz*3.4);camera.lookAt(look)}
+    camD+=(d-camD)*min(1,dt*(d<camD?14:2.5));eye.set(me.x-sx*camD,max(.6,H+(D-camD)*.32+lookP*camD*.9),me.z-cx*camD);camera.position.copy(eye);look.set(me.x+fx*lw,1.15,me.z+fz*lw);camera.lookAt(look)}
   if(bump>0&&!menuOpen){camera.position.y+=sin(performance.now()*.06)*bump*.07;bump=max(0,bump-dt*2.4)}
   camera.getWorldDirection(camF);camF.y=0;camF.normalize()}
 let camD=6.3;
