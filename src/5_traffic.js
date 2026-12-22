@@ -53,6 +53,8 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
       if(!hit){const ox=p.x-me.x,oz=p.z-me.z,f=ox*me.fx+oz*me.fz,l=ox*me.fz-oz*me.fx;if(abs(f)<2.7&&abs(l)<1.95)hit=true}
       if(!hit)for(const w of crossing)if((w.x-p.x)**2+(w.z-p.z)**2<3.4){hit=true;break}
       if(hit){gap=min(gap,i*2.4);break}}
+    // 曲がった先で同じ車線に入る車どうしは、先に着くほうへゆずる
+    if(L.kind==='turn'&&c.ghost<=0)for(const o of cars)if(o.on&&o!==c&&o.path.kind==='turn'&&o.next===c.next){const a=L.len-c.s,b=o.path.len-o.s;if(b<a||(b===a&&o.i<c.i)){const g=a-b-(o.len+c.len)/2;if(g<gap){gap=max(0,g);npc=true}}}
     if(c.hit>0){c.hit-=dt;gap=0}
     vt=min(vt,sqrt(2*3.2*max(0,gap-1.2)));if(gap<1.3)vt=0;
     c.v+=clamp(vt-c.v,-9*dt,2.6*dt);if(c.v<.05)c.v=0;
