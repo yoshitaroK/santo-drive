@@ -12,10 +12,10 @@ FPS = 30; BEAT = 14; BAR = 56; TOTAL = 945
 
 # ---------- 並び（1小節=56コマ） ----------
 TITLE = '三都ドライブ'; LINE = 'スマホのブラウザで遊べます・無料'; URL = 'yoshitarok.github.io/santo-drive'
-CUT = [(0,'S1'), (112,'S2'), (168,'S3'), (224,'S4'), (280,'S5'), (336,'S6'), (392,'S7'), (448,'S8'), (560,'S9'), (616,'S10'), (672,'HT'), (686,'HL'), (700,'HD'), (714,'HN'), (728,'HS'), (756,'HC'), (784,'E1')]
+CUT = [(0,'S1'), (112,'S2'), (168,'S3'), (224,'S4'), (280,'S5'), (336,'S6'), (392,'S7'), (448,'S8'), (504,'S8b'), (560,'S9'), (616,'S10'), (672,'HT'), (686,'HL'), (700,'HD'), (714,'HN'), (728,'HS'), (756,'HC'), (784,'E1')]
 CAP = [(20,164,'東京風','夜・左側通行'), (232,330,'ロンドン風','夕方・左側通行'), (344,442,'ワシントンDC風','朝・右側通行'), (456,552,'新潟風','夕方・左側通行'), (568,664,'上海風','夜・右側通行')]
 PHONE = [('PT','東京風'), ('PL','ロンドン風'), ('PD','ワシントンDC風'), ('PN','新潟風'), ('PS','上海風')]; PH0, PH1 = 784, 840
-TEMP = set((opt('--temp') or ('S8,S9,S10,HN,HS,HC,PN,PS' if kind == 'draft' else '')).split(','))   # 仮の映像の場面
+TEMP = set((opt('--temp') or ('S8,S8b,S9,S10,HN,HS,HC,PN,PS' if kind == 'draft' else '')).split(','))   # 仮の映像の場面
 
 # ---------- 文字 ----------
 FT = WORK+'/dl/zen/x/package/files/zen-kaku-gothic-new-%s-%d-normal.woff2'; _f = {}
@@ -47,7 +47,7 @@ ease = lambda t: 1-(1-np.clip(t, 0, 1))**3
 smooth = lambda t: (lambda u: u*u*(3-2*u))(np.clip(t, 0, 1))
 RX = 1920-108
 caps = [(a, b, Text(n, 84, 700, RX, 926, 'r', .07), Text(q, 44, 500, RX, 992, 'r', .08)) for a, b, n, q in CAP]
-game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像です（新しい街ができたら差し替えます）', 42, 700, 108, 108, 'l', .06)
+game = Text('実際のゲーム画面', 46, 700, 960, 92, 'c', .12); gameT = Text('実際のゲーム画面（この街は仮）', 46, 700, 960, 92, 'c', .12); temp = Text('仮の映像（この街は制作中）', 42, 700, 108, 108, 'l', .06)
 title = Text(TITLE, 158, 900, 960, 520, 'c', .10, soft=30, shadow=.5); line = Text(LINE, 54, 500, 960, 650, 'c', .10); url = Text(URL, 54, 700, 960, 752, 'c', .04)
 
 # ---------- スマホ ----------
@@ -63,7 +63,11 @@ def rd(s, i, k='f'):
 def base(s, i):
     im = rd(s, i)
     if im is None: im = np.full((H, W, 3), 46, np.uint8); cv2.putText(im, f'{s} {i}', (int(60*Q), int(560*Q)), 0, 3*Q, (150, 150, 150), max(1, int(4*Q)), cv2.LINE_AA)
-    return im.astype(np.float32)
+    return grade(im, .5 if s[0] in 'HP' else 1.)
+def _lut(k): x = np.clip((np.arange(256)/255-.03*k)/(1-.03*k), 0, 1)*(1+.04*k); return (np.clip(x*(1-.26*k)+np.clip(x*x*(3-2*x), 0, 1)*.26*k, 0, 1)*255).astype(np.float32)
+LUT = {k: _lut(k) for k in (.5, 1.)}; YW = np.array([.0722, .7152, .2126], np.float32)
+def grade(im, k):                                            # 色の仕上げ：黒を少ししめて、明暗と色あいをわずかに強める（操作画面は半分の強さ）
+    x = LUT[k][im]; y = (x@YW)[..., None]; return y+(x-y)*(1+.06*k)
 def over(im, h):                                             # 透明な絵を重ねる
     if h is None: return
     if h.shape[0] != im.shape[0]: h = cv2.resize(h.astype(np.float32)*np.concatenate([np.repeat(h[..., 3:]/255., 3, 2), np.ones_like(h[..., 3:])], 2).astype(np.float32), im.shape[1::-1], interpolation=cv2.INTER_AREA); im *= 1-h[..., 3:]/255; im += h[..., :3]
@@ -81,7 +85,7 @@ def frame(f):
             t = f-PH0-k*3; e = ease((t+5)/15); q = 1-smooth((f-(PH1-10))/9); al = np.clip((t+5)/8, 0, 1)*q
             if al <= 0: continue
             dy = 70*(1-e)+46*(1-q); X = round((x-SW/2-BZ)*Q); Y = round((PY+dy)*Q); paste(im, np.zeros((shB.shape[0], shB.shape[1], 3), np.float32), shB[..., None], X-g, Y-g+int(14*Q), al); paste(im, body, mB, X, Y, al)
-            sc = rd(ps, min(f-PH0, 55)); sc = np.full((sh, sw, 3), 60, np.float32) if sc is None else sc.astype(np.float32); hd = rd(ps, min(f-PH0, 55), 'h')
+            sc = rd(ps, min(f-PH0, 55)); sc = np.full((sh, sw, 3), 60, np.float32) if sc is None else grade(sc, .5); hd = rd(ps, min(f-PH0, 55), 'h')
             if hd is not None: sc = cv2.resize(sc, (max(sc.shape[1], sw), round(max(sc.shape[1], sw)*sc.shape[0]/sc.shape[1])), interpolation=cv2.INTER_CUBIC); over(sc, hd)
             paste(im, cv2.resize(sc, (sw, sh), interpolation=cv2.INTER_AREA), mS, X+bz, Y+bz, al); labels[k].draw(im, ease((t-4)/14), q, 0)
     if s in TEMP and s[0] == 'S': temp.draw(im, 1)

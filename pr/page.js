@@ -79,7 +79,7 @@ const meter=()=>{const a=pm.ad.uniforms,i=min(B.length-1,max(0,round(Math.log2(P
 
 /* ---------- カメラ ---------- */
 const setCam=(c,jx=0,jy=0,lx=0,ly=0)=>{const P=c.p,L=c.l;camera.up.set(0,1,0);camera.position.set(...P);camera.lookAt(...L);if(c.roll)camera.rotateZ(c.roll);
-  const n=c.near||.12,fov=c.fov||40,asp=PV.W/PV.H,top=n*Math.tan(fov*PI/360),rt=top*asp;
+  const n=c.near||.35,fov=c.fov||40,asp=PV.W/PV.H,top=n*Math.tan(fov*PI/360),rt=top*asp;
   // レンズの上で位置をずらす（ピントの合う距離 focus では像がずれないように、台形にひずませる）
   let sx=0,sy=0;if(c.focus&&c.ap){camera.updateMatrixWorld();const e=camera.matrixWorld.elements,ax=lx*c.ap/2,ay=ly*c.ap/2;camera.position.x+=e[0]*ax+e[4]*ay;camera.position.y+=e[1]*ax+e[5]*ay;camera.position.z+=e[2]*ax+e[6]*ay;sx=-ax*n/c.focus;sy=-ay*n/c.focus}
   sx+=jx*2*rt/PV.W;sy+=jy*2*top/PV.H-2*top*(c.sh||0);                          // 画素より細かいずらし（輪郭をなめらかに）
@@ -119,17 +119,21 @@ PV.path=(pts,step=.5)=>{const c=new T.CatmullRomCurve3(pts.map(p=>V3(p[0],0,p[1]
 /* ---------- 1コマを描く ---------- */
 const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=floor(i/b)}return r};
 const VP=new T.Matrix4(),HM=new T.Matrix4();
-const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);if(PV.newT)(townLight(),drawRice());
+const place=(ts,S,lens)=>{let c;PV.at(ts,()=>{c=S.cam(ts);PV.cam=c;setCam(c,...(lens||[0,0,0,0]));drawCars();drawPeds();drawSignals();drawMe(0);if(PV.newT){townLight();drawRice()}
+    sky.sea.position.y=PV.newT&&camera.position.x>400&&camera.position.z>150?-3.4:-2.7;   // 川の面（-2.62）と海の面が近すぎて、計算の誤差で前後が入れかわりちらつくのを防ぐ
     sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;skyM.position.copy(camera.position);PV.pose={x:me.x,z:me.z,h:me.h,y:heroG.position.y};
     PV.near=cars.filter(c=>c.on).map(c=>({x:c.x,z:c.z,dx:c.dx,dz:c.dz,v:c.v,l:c.len/2+.35,w:c.wid/2+.35,q:hypot(c.x-camera.position.x,c.z-camera.position.z)})).sort((a,b)=>a.q-b.q).slice(0,NCAR);scene.updateMatrixWorld()});return c};
 const viewProj=(ts,S)=>{let m,h;PV.at(ts,()=>{const c=S.cam(ts);setCam(c);m=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);h=new T.Matrix4().makeRotationY(me.h).setPosition(me.x,0,me.z)});return{m,h}};
 /* S=場面、t=コマの始まりの時刻（秒）、o={n:枚数, fps, shut:シャッターの割合} */
+/* まわり360°の映り込み。光のにじみの大きさを、映り込み用の絵の大きさに合わせる（そのままだと、画面の大きさで計算されて巨大な赤いもやになる）
+   映り込みの中にも前の映り込みが入るので、場面の最初（PV.cold）は落ち着くまでくり返す：途中から撮り直しても同じ絵になる */
+const env6=(x,y,z)=>{const u=glowM.uniforms.h,h=u.value;u.value=GQ.env;envStep(x,y,z,1);u.value=h};
 PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   renderer.setRenderTarget(acc);renderer.setClearColor(0,0);renderer.clear();renderer.setClearColor(0,1);
   // ぼけの向きを決めるための行列：シャッターの始めと終わり。車は車の動きも加える
   const v0=viewProj(t,S),v1=viewProj(t+sh,S);
   place(t+sh/2,S);quality.far=S.far||3;cullT=0;cull(0);renderer.info.reset();
-  if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];envStep(...e,1)}
+  if(!o.noEnv){PV.envs=(PV.envs|0)+1;const e=S.env?S.env(t):[PV.pose.x,1.7,PV.pose.z];for(let i=PV.cold?4:1;i--;)env6(...e);PV.cold=0}
   for(let k=0;k<N;k++){const R=sqrt((((k*3)%N)+.5)/N),th=k*2.39996,fr=(k+.5)/N;
     const cc=place(t+fr*sh,S,[HAL(k+1,2)-.5,HAL(k+1,3)-.5,cos(th)*R,sin(th)*R]);
     updateDyn(PV.pose.x+camF.x*(S.dynF??6),PV.pose.z+camF.z*(S.dynF??6));
@@ -151,7 +155,8 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   blit(pm.fin,ldr);shpM.uniforms.t.value=ldr.texture;shpM.uniforms.p.value.set(1/PV.W,1/PV.H);shpM.uniforms.k.value=o.sharp??.35;blit(shpM,out)};
 /* 操作ボタンなど（HTMLの部分）を時刻 t の姿にする。画素の撮影はブラウザの透明スクリーンショットで行う */
 PV.hud=(S,t)=>{if(!PV.hudOn){PV.hudOn=1;const s=document.createElement('style');s.textContent='html,body{background:transparent!important}#view,#menu,#load,#toast,#warn{display:none!important}*{transition:none!important}';document.head.appendChild(s)}
-  PV.at(t,()=>{input.steer=me.ist;uiT=mapT=wrongT=0;$('hud').hidden=false;townUI(S.town);$('ltime').textContent=TIMES[S.time].n;$('lview').textContent=VIEWS[S.view||0];$('gas').classList.toggle('on',me.igas>.5);const c=curTown;curTown=S.town;const z=zoneAt;hud(1/30);curTown=c;townUI(S.town)})};
+  PV.at(t,()=>{input.steer=me.ist;uiT=mapT=wrongT=0;$('hud').hidden=false;townUI(S.town);$('ltime').textContent=TIMES[S.time].n;$('lview').textContent=VIEWS[S.view||0];$('gas').classList.toggle('on',me.igas>.5);if($('bl')){$('hud').dataset.ctl='0';for(const[id,v]of[['bl',me.ist<-.1],['br',me.ist>.1],['brk',false]])$(id).classList.toggle('on',v)}   // 新しい操作：左 ◀ ▶、右 ▲ ▼
+    const c=curTown;curTown=S.town;const z=zoneAt;hud(1/30);curTown=c;townUI(S.town)})};
 PV.pixels=()=>{const b=new Uint8Array(PV.W*PV.H*4);renderer.readRenderTargetPixels(out,0,0,PV.W,PV.H,b);return b};
 
 /* ---------- 場面を作る部品 ---------- */
@@ -175,6 +180,6 @@ PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
   // 影・空の見え方・街灯の地図は、場面の間ずっと同じものを使う
   const wm=S.warm??6,r=S.reg||(()=>{S.drive(S.dur/2);return[me.x,me.z]})();S.drive(-wm);const h=me.h;teleport(me.x,me.z,h);S.drive(-wm);if(S.cast)S.cast();
-  PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
+  PV.cold=1;PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
   updateRegion(r[0],r[1],true);return name};
 }
