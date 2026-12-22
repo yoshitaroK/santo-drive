@@ -43,7 +43,7 @@ SHOTS.S7={town:'D',time:0,dur:BAR,seed:8,warm:8,
 SHOTS.S8={town:'N',time:1,dur:2*BAR,seed:14,warm:6,reg:[72,835],
   drive(t){const P=this.P||=PV.path([[72.9,770],[72.9,800],[72.9,840],[72.9,900]]);PV.along(P,47.5+7*max(t,-3.5),7)},
   cam(t){return PV.rig(K([[-.5,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[0,[26.4,1.05,-1.2, 0,2.25,-1.2, 23.2]],[.8,[26.4,.34,-1.2, 0,1.2,-1.2, 27]],[1.75,[26.8,.32,-1.4, 0,1.3,-1.4, 27.6]],[2.75,[32,4.6,-5.5, -6,2.8,-1.6, 32]],[2*BAR,[40,10.5,-10, -12,4,-1.4, 37]]],t),t,.5)},
-  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<70)}};
+  cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<60);PV.clearPeds(p=>hypot(p.x-me.x,p.z-me.z)<400)}};
 /* 11小節 上海風：川の上から、光る塔の街へ下りていく */
 SHOTS.S9={town:'S',time:2,dur:BAR,seed:12,warm:7,reg:[640,370],
   drive(t){const P=this.P||=PV.path([[470,361.98],[560,361.98],[640,361.98],[740,361.98]]);PV.along(P,118+13*max(t,-4),13)},
