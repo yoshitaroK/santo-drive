@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # src/ と assets/ を1つの index.html にまとめる：  python3 build.py
 import base64,hashlib,json,os
-V='3.0' # 版の番号。公開するたびに上げる
+V='3.1' # 版の番号。公開するたびに上げる
 D=os.path.dirname(os.path.abspath(__file__));R=lambda p:open(os.path.join(D,p),encoding='utf8').read()
 A={}
 for f in sorted(os.listdir(D+'/assets')):

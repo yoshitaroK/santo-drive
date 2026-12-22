@@ -77,6 +77,12 @@ class Geo{
     for(let i=0;i<gp.count;i++){v.fromBufferAttribute(gp,i).applyMatrix4(m);n.fromBufferAttribute(gn,i).applyMatrix3(nm).normalize();
       const kk=typeof k==='function'?k(v,n):k;this.v(v.x,v.y,v.z,n.x,n.y,n.z,0,0,kk,e,t)}
     if(gi)for(let i=0;i<gi.count;i++)this.I.push(b+gi.getX(i));else for(let i=0;i<gp.count;i++)this.I.push(b+i)}
+  /* ちょうちん：jp=1 は和風（横の骨と黒い輪）、0 は中国風（縦の骨と金の輪）。光り方は gfx.js の prop の vM>1.5 の所 */
+  lantern(x,y,z,r,h,jp,e=1){const n=12,m=8,q=.86,k=lin(jp?'#d8301a':'#d8261c'),c=lin(jp?'#14100e':'#c8963a'),A=this.n;
+    for(let i=0;i<=m;i++){const u=i/m*2-1,w=sqrt(1-q*q*u*u),R=r*w;let nr=h/2,ny=r*q*q*u/w;const l=hypot(nr,ny);nr/=l;ny/=l;for(let j=0;j<=n;j++){const a=j/n*TAU,s=sin(a),o=cos(a);this.v(x+s*R,y+h*u/2,z+o*R,s*nr,ny,o*nr,j/n,i/m,k,e,jp?2:3)}}
+    for(let i=0;i<m;i++)for(let j=0;j<n;j++){const a=A+i*(n+1)+j,b=a+n+1;this.I.push(a,a+1,b+1,a,b+1,b)}
+    const R=r*sqrt(1-q*q)*1.04,b=y-h/2-.045,g=lin('#ff9a48');this.cyl(x,b,z,R,R,.075,c,10);this.cyl(x,y+h/2-.03,z,R,R,.075,c,10);
+    for(let i=0;i<10;i++){const s=i/10*TAU,t=(i+1)/10*TAU;this.tri([x+sin(t)*R,b,z+cos(t)*R],[x+sin(s)*R,b,z+cos(s)*R],[x,b,z],g,e*.5)}}
   ball(x,y,z,r,k,e,sy=1,det=1,t){this.geom(BALL[det],new T.Matrix4().makeScale(r,r*sy,r).setPosition(x,y,z),k,e,t)}
   build(){const g=new T.BufferGeometry(),f=(n,a,s)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(a),s));
     f('position',this.P,3);f('normal',this.N,3);f('color',this.C,3);f('uv',this.U,2);f('aEm',this.E,1);f('aTint',this.M,1);
