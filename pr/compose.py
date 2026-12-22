@@ -105,9 +105,15 @@ if __name__ == '__main__':
     if st:
         for f in map(int, st.split(',')): cv2.imwrite(f'{OUT}/still_{kind}_{f:04d}.png', frame(f))
         sys.exit()
-    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; crf = dict(draft='22', final='19')[kind]; from concurrent.futures import ThreadPoolExecutor
-    ff = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(f0/FPS), '-i', OUT+'/music.wav', '-map', '0:v', '-map', '1:a', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', crf, '-maxrate', '14M', '-bufsize', '20M', '-g', '60',
-        '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4], stdin=subprocess.PIPE)
+    f0, f1 = int(opt('--from', 0)), int(opt('--to', TOTAL)); mp4 = f'{OUT}/santo-drive-pr_{kind}.mp4'; from concurrent.futures import ThreadPoolExecutor
+    TAG = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709']; X264 = ['-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-g', '60', *TAG]
+    SND = ['-ss', str(f0/FPS), '-i', OUT+'/music.wav', '-map', '0:v', '-map', '1:a']; AAC = ['-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-shortest', '-movflags', '+faststart', mp4]
+    RAW = ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']; YUV = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p']
+    # 仕上げは、いったん劣化なしの動画（master.mkv）にしてから、決めた大きさ（--mb、ふつうは 29.3 MB）になるように2回に分けて圧縮する
+    master = OUT+'/master.mkv'; ff = subprocess.Popen(RAW+SND+YUV+X264+['-crf', '22']+AAC if kind == 'draft' else RAW+YUV+['-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '0', *TAG, master], stdin=subprocess.PIPE)
+    def squeeze():
+        br = int(float(opt('--mb', 29.3))*8e6*FPS/(f1-f0)-264e3); q = X264+['-level', '4.1', '-b:v', str(br), '-maxrate', '14M', '-bufsize', '14M', '-x264-params', 'aq-mode=3:deblock=-1,-1', '-passlogfile', OUT+'/x264']; r = ['ffmpeg', '-v', 'error', '-y', '-i', master]
+        subprocess.run(r+['-an', *q, '-pass', '1', '-f', 'null', '-'], check=True); subprocess.run(r+SND+q+['-pass', '2']+AAC, check=True)
     Y = []; D = []; pv = None; th = []
     with ThreadPoolExecutor(3) as ex:
         fs = range(f0, f1); q = []; it = iter(fs)
@@ -117,7 +123,8 @@ if __name__ == '__main__':
                 while q and (len(q) >= 9 or f == f1-1):
                     im = q.pop(0).result(); ff.stdin.write(im.tobytes()); s = cv2.resize(im, (160, 90), interpolation=cv2.INTER_AREA); y = cv2.cvtColor(s, cv2.COLOR_BGR2GRAY).astype(float); Y.append(y.mean()); D.append(0 if pv is None else abs(y-pv).mean()); pv = y; k = len(Y)-1
                     if k % 15 == 7: th.append(cv2.resize(im, (320, 180), interpolation=cv2.INTER_AREA))
-    ff.stdin.close(); ff.wait()
+    ff.stdin.close(); assert ff.wait() == 0
+    if kind == 'final': squeeze()
     Y = np.array(Y); D = np.array(D); cuts = {a-f0 for a, _ in CUT}
     from scipy.ndimage import median_filter
     m = median_filter(D, 9); jump = [i+f0 for i in range(len(D)) if D[i] > 6+3*m[i] and i not in cuts]; fl = [i+f0 for i in range(1, len(Y)-1) if (Y[i]-Y[i-1])*(Y[i+1]-Y[i]) < 0 and min(abs(Y[i]-Y[i-1]), abs(Y[i+1]-Y[i])) > 1.2 and i not in cuts and i+1 not in cuts]
