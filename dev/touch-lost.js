@@ -27,7 +27,7 @@ for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){cons
   // 前の失敗を次に持ちこさない（直す前のページでも、1つずつ別々に確かめるため）
   const reset=async()=>{for(const id of[...F.keys()])await up(id);await p.evaluate(()=>{for(const i of __ids)for(const s of['wheel','gas','brk'])document.getElementById(s).dispatchEvent(new PointerEvent('pointercancel',{pointerId:i}));__ids.clear();(0,eval)('if(menuOpen)start();input.gas=input.brake=0;input.steer=0;input.keys={};goTown(curTown)')});await wait(60)};
   if(!(await st()).menu)await p.evaluate('openMenu()');
-  if(run('i')&&h<400){await p.setViewportSize({width:w,height:230});await wait(100);const y=await p.evaluate('$("menu").scrollTop');await down(1,{x:w/2,y:200});for(let i=1;i<=8;i++){await move([1,{x:w/2,y:200-i*15}]);await wait(20)}await up(1);await wait(200);ok('i メニューは指で動かせる（スクロール）',await p.evaluate('$("menu").scrollTop')>y+20,y);await p.setViewportSize({width:w,height:h});await wait(100)}
+  if(run('i')&&h<400){await p.setViewportSize({width:w,height:230});await wait(100);const y=await p.evaluate('$("menu").scrollTop');await down(1,{x:w/2,y:200});for(let i=1;i<=8;i++){await move([1,{x:w/2,y:200-i*15}]);await wait(20)}await up(1);ok('i メニューは指で動かせる（スクロール）',await until(`$("menu").scrollTop>${y}+20`,3000),y);await p.setViewportSize({width:w,height:h});await wait(100)}
   await p.tap('#go');await until('!menuOpen');await p.evaluate('window.setCtl||0;setCtl(2)');
   const P=ring(await mid('#wheel')),G=await mid('#gas'),K=await mid('#brk'),V=await mid('#bview'),M=await mid('#mapb'),N=await mid('#place'),E={x:w/2,y:h*.42};
   const turn=async(id,a,z)=>{for(let i=1;i<=4;i++)await move([id,P(a+(z-a)*i/4)])},hold=async()=>{await down(1,P(0));await turn(1,0,-.9)};
@@ -75,7 +75,7 @@ for(const[nm,w,h]of[['たて 360x640',360,640],['よこ 780x390',780,390]]){cons
     await down(1,G);await wait(1500);let s=await st();ok('m 踏んでいる間は 切れない',s.gas===1&&s.gasOn,s);await lost(1);await wait(250);s=await st();ok('m 知らせが無くても、何も触らずに アクセルが切れる',!s.gas&&!s.gasOn,s);
     await hold();await wait(900);const h=await st();ok('m 持っている間は まん中に戻らない',h.drag&&near(h.steer,-.9/W),h);await lost(1);ok('m 知らせが無くても、何も触らずに ハンドルが戻る',await center(),await st());
     // うそを答えるブラウザでは信用しない（踏んでいるのに切れたら困る）
-    await p.evaluate('trust=0;{let c=0;addEventListener("pointerdown",()=>{c=0},true);Element.prototype.hasPointerCapture=()=>c++<1}0');for(let i=0;i<4;i++){await down(1,G);await wait(380);s=await st();await up(1);await wait(40);if(!s.gas)break}ok('m 答えが当てにならないブラウザでも、踏んでいれば走る',s.gas===1,s);await p.evaluate('__blind=true;Element.prototype.hasPointerCapture=()=>true;0')}
+    await p.evaluate('trust=0;window.__has=Element.prototype.hasPointerCapture;{let c=0;addEventListener("pointerdown",()=>{c=0},true);Element.prototype.hasPointerCapture=()=>c++<1}0');for(let i=0;i<4;i++){await down(1,G);await wait(380);s=await st();await up(1);await wait(40);if(!s.gas)break}ok('m 答えが当てにならないブラウザでも、踏んでいれば走る',s.gas===1,s);await p.evaluate('__blind=true;Element.prototype.hasPointerCapture=__has;0')}
 
   // iPhoneでは、1本を離すのと同時に別の指が触れると「触れた」の方が届かないことがある
   if(run('h')){await reset();await down(1,P(0));await losing(DOWN,()=>down(2,G));await turn(1,0,.5);const s=await st();await up(2);const s1=await st();ok('h 「触れた」が届かなくても アクセルが効き、離すと戻る',s.gas===1&&!s1.gas&&near(s1.steer,.5/W),[s,s1]);await up(1)}

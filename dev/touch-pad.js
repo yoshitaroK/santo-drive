@@ -14,10 +14,10 @@ await Promise.all([['たて 360x640',360,640],['よこ 844x326（iPhoneのSafari
   const home=()=>p.evaluate('goTown("D");for(const c of cars)c.on=false;input.steer=0;0');
   // ボタン
   let s=await st();T0('はじめはボタン操作',s.ctl===0,s);
-  await down(1,D);await wait(500);s=await st();T0('▶で右にいっぱいまで切れる',s.turn===1&&s.steer>.95&&s.on==='br',s);await up(1);T0('▶を離すと まっすぐに戻る',await until('input.steer===0')&&free(await st()),await st());
+  await down(1,D);await until('input.steer>.95');s=await st();T0('▶で右にいっぱいまで切れる',s.turn===1&&s.steer>.95&&s.on==='br',s);await up(1);T0('▶を離すと まっすぐに戻る',await until('input.steer===0')&&free(await st()),await st());
   await down(1,A);await wait(120);s=await st();T0('◀はだんだん切れる',s.turn===-1&&s.steer<-.1&&s.steer>-.9,s);await move(1,{x:D.x,y:D.y-14});await wait(60);s=await st();T0('◀から▶へ、指をすべらせて持ちかえられる',s.turn===1&&s.on==='br',s);await up(1);await until('input.steer===0');
   await down(1,A);await down(2,D);s=await st();T0('両方さわると、あとの方が効く',s.turn===1,s);await up(2);await move(1,{x:A.x+2,y:A.y});s=await st();T0('あとの指を離すと、残った指に戻る',s.turn===-1,s);await up(1);await until('input.steer===0');
-  await home();await down(2,G);await wait(900);s=await st();T0('▲で進む',s.gas===1&&s.v>2&&s.on==='gas',s);const h0=s.h;await down(1,A);await wait(700);s=await st();T0('▲と◀を同時に押すと、進みながら左へ曲がる',s.gas===1&&s.turn===-1&&s.h>h0+.05,[h0,s]);await up(1);
+  await home();await down(2,G);await until('me.v>2.2');s=await st();T0('▲で進む',s.gas===1&&s.v>2&&s.on==='gas',s);const h0=s.h;await down(1,A);await until(`me.h>${h0}+.06`);s=await st();T0('▲と◀を同時に押すと、進みながら左へ曲がる',s.gas===1&&s.turn===-1&&s.h>h0+.05,[h0,s]);await up(1);
   await move(2,{x:K.x,y:K.y});await wait(60);s=await st();T0('▲から▼へ、すべらせてブレーキ',!s.gas&&s.brake===1&&s.on==='brk',s);await up(2);T0('全部離すと何も効かない',free(await st()),await st());
   await home();await down(2,K);T0('止まってから▼を押すとバック',await until('me.v<-1.2'),await st());await up(2);await home();
   // 見回す
@@ -31,8 +31,8 @@ await Promise.all([['たて 360x640',360,640],['よこ 844x326（iPhoneのSafari
   await down(2,G);await down(1,A);await p.evaluate('openMenu()');s=await st();T0('メニューを開くと全部離れる',s.menu&&free(s),s);await lost(1);await lost(2);await p.tap('#go');await until('!menuOpen');s=await st();T0('「走る」のあとも 何も効いていない',free(s),s);await home();
   // スティック
   await p.tap('#bctl');s=await st();T0('操作のボタンでスティックになる',s.ctl===1,s);const J=await mid('#stick');await down(1,J);s=await st();T0('まん中では まっすぐ',s.sx===0&&!s.gas&&!s.brake,s);
-  await move(1,{x:J.x+60,y:J.y});await wait(500);s=await st();T0('右に倒すと右へいっぱい',s.steer>.95&&!s.gas,s);await move(1,{x:J.x+30,y:J.y});await wait(300);s=await st();T0('半分倒すと半分だけ曲がる',s.steer>.3&&s.steer<.75,s);
-  await move(1,{x:J.x,y:J.y-70});await wait(500);s=await st();T0('上に倒すと進む',s.gas===1&&s.v>1&&s.steer===0,s);await move(1,{x:J.x,y:J.y+60});s=await st();T0('下に倒すとブレーキ',s.brake===1&&!s.gas,s);await move(1,{x:J.x-60,y:J.y});await down(2,G);await wait(300);s=await st();T0('左手スティックと右手▲を一緒に使える',s.gas===1&&s.steer<-.8,s);await up(1);await up(2);T0('離すとまん中に戻る',await until('input.steer===0')&&(await st()).knob==='translate(0px, 0px)'&&free(await st()),await st());
+  await move(1,{x:J.x+60,y:J.y});await until('input.steer>.95');s=await st();T0('右に倒すと右へいっぱい',s.steer>.95&&!s.gas,s);await move(1,{x:J.x+30,y:J.y});await wait(300);s=await st();T0('半分倒すと半分だけ曲がる',s.steer>.3&&s.steer<.75,s);
+  await move(1,{x:J.x,y:J.y-70});await until('me.v>1.2&&input.steer===0');s=await st();T0('上に倒すと進む',s.gas===1&&s.v>1&&s.steer===0,s);await move(1,{x:J.x,y:J.y+60});s=await st();T0('下に倒すとブレーキ',s.brake===1&&!s.gas,s);await move(1,{x:J.x-60,y:J.y});await down(2,G);await until('input.steer<-.85');s=await st();T0('左手スティックと右手▲を一緒に使える',s.gas===1&&s.steer<-.8,s);await up(1);await up(2);T0('離すとまん中に戻る',await until('input.steer===0')&&(await st()).knob==='translate(0px, 0px)'&&free(await st()),await st());
   // ハンドル
   await p.tap('#bctl');T0('もう一度でハンドルになる',(await st()).ctl===2&&await p.locator('#wheel').isVisible(),await st());await p.tap('#bctl');T0('もう一度でボタンに戻る',(await st()).ctl===0,await st());
   // 画面の大きさごとに、ボタンどうしが重ならない・はみ出さない

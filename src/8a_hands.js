@@ -46,7 +46,7 @@ function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=fals
   // マウス（と、touch の知らせが無いブラウザの指・ペン）。ボタンを押していない動きが来たら離す。新しく押したら前の分は捨てる
   for(const t of['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(t,e=>{const i='p'+e.pointerId,f=held.get(i),now=performance.now();
     if(touch&&e.pointerType==='touch'){ // 指は上で見ている。ここでは「離れた」だけを、もう1つの知らせとして使う
-      if(t==='pointerdown'){downs.push({id:e.pointerId,x:e.clientX,y:e.clientY});if(downs.length>5)downs.shift()}
+      if(t==='pointerdown'){downs.unshift({id:e.pointerId,x:e.clientX,y:e.clientY});downs.length=min(downs.length,5)}
       else if(t==='pointerup'||t==='pointercancel')for(const f of held.values())if(f.p===e.pointerId&&!f.off){done(f,now);if(t==='pointercancel')tnote('pointercancel');if(!menuOpen)hands()}return}
     if(t==='pointerdown'){const z=zoneOf(e.target);if(e.isPrimary)for(const[j,o]of held)if(o.type===e.pointerType)held.delete(j);if(grip===i)grip=null;if(z){e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch{}held.set(i,{type:e.pointerType,z,el:e.target,born:now,seen:now,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})}}
     else if(!f)return;else if(t==='pointermove'&&e.buttons){f.x=e.clientX;f.y=e.clientY;f.seen=now}else held.delete(i);if(!menuOpen)hands()},true);
