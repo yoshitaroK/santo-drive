@@ -58,7 +58,7 @@ SHOTS.S10={PH:1,town:'S',time:2,dur:BAR,seed:17,warm:7,
 
 /* 13-14小節 実際のゲーム画面（操作の計算もゲームのまま）。H=横画面、P=たて画面のスマホ */
 const line2=p=>PV.path(p),G={
- T:{town:'T',time:2,seed:31,ev:.9,P:()=>PV.path([[-62,190],[-62,230],[-62,280],[-62,345]]),s:22,v:10,cast2(){PV.clearPeds(p=>abs(p.x+62)<1.6);PV.clear(c=>abs(c.x+62)<3)}},
+ T:{town:'T',time:2,seed:31,ev:.9,P:()=>PV.path([[-62,190],[-62,230],[-62,280],[-62,345]]),s:31,v:9,cast2(){PV.clearPeds(p=>abs(p.x+62)<1.6);PV.clear(c=>abs(c.x+62)<3)}},
  L:{town:'L',time:1,seed:32,P:()=>line(46,1),s:16,v:11,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45);PV.put(0,{type:'bus',e:46,dir:-1,s:34,v:8});PV.put(1,{type:'cab',e:46,dir:1,s:50,v:11.5,col:'#15171a'})}},
  D:{town:'D',time:0,seed:33,P:()=>PV.path([[300,-92.78],[340,-92.78],[380,-92.78],[420,-92.78],[460,-92.78]]),s:96,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<30)}},
  N:{PH:1,town:'N',time:1,seed:34,P:()=>line2([[-10,773],[60,773],[120,773],[190,773]]),s:30,v:12,cast2(){PV.clear(c=>hypot(c.x-me.x,c.z-me.z)<45)}},
