@@ -15,7 +15,7 @@ let toastT=0;function toast(a,b,c){const t=$('toast');t.firstElementChild.textCo
 function setTime(i,now){timeIdx=i;if(now){timeT=1;applyTime(i)}else timeT=0;$('ltime').textContent=TIMES[i].n;for(const b of $('segt').children)b.setAttribute('aria-pressed',+b.dataset.k===i);store.set('t',i)}
 function setView(i){view=i;$('lview').textContent=VIEWS[i];heroG.body.visible=i!==2;cockpit.visible=i===2;for(const w of wheelsM)w.visible=i!==2;camP.set(me.x-me.fx*7,3.5,me.z-me.fz*7);camH=me.h;steerM.parent.visible=innerWidth>innerHeight;resize()}
 function selectTown(k){selTown=k;for(const b of document.querySelectorAll('.town'))b.setAttribute('aria-pressed',b.dataset.t===k);$('go').textContent=(playing&&curTown===k?'つづきを走る':TOWN[k].name+'を走る')}
-function openMenu(){$('menu').hidden=false;$('hud').hidden=true;input.gas=input.brake=0;input.keys={};selectTown(curTown||selTown);menuOpen=true;resize()}
+function openMenu(){$('menu').hidden=false;$('hud').hidden=true;letGo();selectTown(curTown||selTown);menuOpen=true;resize()}
 let menuOpen=true;
 function start(){const fresh=!playing||curTown!==selTown;playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;if(fresh){goTown(selTown);curTown=selTown;townUI(selTown);toast(TOWN[selTown].name,TOWN[selTown].side<0?'左側通行です':'右側通行です',TOWN[selTown].sign)}setView(view);resize()}
 function townUI(k){const t=TOWN[k];$('pname').textContent=t.name;$('pside').textContent=t.side<0?'左側通行':'右側通行';$('place').style.background=t.sign;U.uGlow.value.setRGB(...t.glow)}
@@ -23,16 +23,37 @@ function bindUI(){
   for(const b of document.querySelectorAll('.town'))b.onclick=()=>{selectTown(b.dataset.t)};for(const b of $('segt').children)b.onclick=()=>setTime(+b.dataset.k);for(const b of $('segq').children)b.onclick=()=>{perfOff=false;prevF=noGain=0;setQuality(b.dataset.q)};
   $('go').onclick=start;$('place').onclick=$('mapb').onclick=openMenu;$('bview').onclick=()=>setView((view+1)%4);$('btime').onclick=()=>setTime((timeIdx+1)%3);$('bfix').onclick=backToRoad;$('bsnd').onclick=toggleSound;
   $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'ハンドルを回して曲がります。止まってからブレーキを押すとバック';
-  const wh=$('wheel');let a0=0,base=0,pid=null;const ang=e=>{const r=wh.getBoundingClientRect();return atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
-  wh.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;try{wh.setPointerCapture(pid)}catch{}a0=ang(e);base=input.steer*WMAX;input.drag=true;input.kb=false});
-  wh.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const r=wh.getBoundingClientRect(),d=hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2);const a=ang(e);if(d<14){a0=a;return}base=clamp(base+angDiff(a,a0),-WMAX,WMAX);a0=a;input.steer=base/WMAX});
-  const up=e=>{if(e.pointerId!==pid)return;pid=null;input.drag=false;input.kb=true};for(const t of['pointerup','pointercancel','lostpointercapture'])wh.addEventListener(t,up);
-  for(const[id,k]of[['gas','gas'],['brk','brake']]){const b=$(id),ids=new Set(),set=()=>{input[k]=ids.size?1:0;b.classList.toggle('on',ids.size>0)};b.addEventListener('pointerdown',e=>{e.preventDefault();ids.add(e.pointerId);try{b.setPointerCapture(e.pointerId)}catch{}set()});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,e=>{ids.delete(e.pointerId);set()})}
+  bindHands();
   addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')backToRoad();if(k==='m'||k==='Escape')openMenu()});
-  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});addEventListener('blur',()=>{input.keys={}});
-  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());$('view').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});
+  for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
   addEventListener('resize',()=>{resize();steerM.parent.visible=innerWidth>innerHeight})}
 const WMAX=1.9;
+/* ハンドルとペダル。スマホでは「指が離れた」という知らせが届かないことがある。触れた・離れたを覚えて数えると、1回の取りこぼしで動かなくなる。
+   そこで、知らせが来るたびに「いま画面にある指」の一覧だけを見て、全部を決め直す。取りこぼしても、次にどこかへ触れたときに必ず直る */
+const held=new Map();let grip=null,gripA=0,gripB=0; // held: いま触れている指とマウス　grip: そのうちハンドルを回しているもの
+function hands(){const on=b=>[...held.keys()].filter(i=>b.contains(held.get(i).el)),wh=$('wheel'),W=on(wh);
+  for(const[id,k]of[['gas','gas'],['brk','brake']]){const b=$(id),p=on(b).length>0;input[k]=p?1:0;b.classList.toggle('on',p)}
+  if(!W.length){if(input.drag)input.kb=true;input.drag=false;grip=null;return}input.drag=true; // 離したら、まん中へ戻り始める
+  const g=W.includes(grip)?grip:W[0],f=held.get(g),r=wh.getBoundingClientRect(),x=f.x-r.left-r.width/2,y=f.y-r.top-r.height/2,a=atan2(y,x);
+  if(g!==grip){grip=g;gripB=input.steer*WMAX;input.kb=false} // つかんだ・別の指に持ちかえた：いまの向きから始めるので、とばない
+  else if(hypot(x,y)>=14){gripB=clamp(gripB+angDiff(a,gripA),-WMAX,WMAX);input.steer=gripB/WMAX} // まん中のすぐ近くでは回さない
+  gripA=a}
+function letGo(){held.clear();input.keys={};hands()}
+function bindHands(){const pads=[$('wheel'),$('gas'),$('brk')],touch='ontouchstart'in window,drop=q=>{for(const[i,f]of held)if(q(f))held.delete(i)};let multi=false;
+  // 指。見るだけにして（passive）、メニューのスクロールやボタンを待たせない
+  for(const t of['touchstart','touchmove','touchend','touchcancel'])document.addEventListener(t,e=>{if(t==='touchstart')multi=e.touches.length>1;if(menuOpen)return;
+    if(t==='touchstart')for(const c of Array.from(e.changedTouches))if(c.identifier===grip)grip=null; // 番号は使い回される。同じ番号でも新しい指
+    drop(f=>f.type!=='mouse');for(const c of Array.from(e.touches))held.set(c.identifier,{type:'touch',el:c.target,x:c.clientX,y:c.clientY});hands()},{capture:true,passive:true});
+  // ここに触れた指では、拡大や「前のページに戻る」などスマホ側の動作を始めさせない。止めないと、動かし始めの知らせが来ないブラウザもある
+  for(const b of[...pads,$('view')])b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  // 2本以上の指が触れていると、ボタンをたたいても click が出ないことがある。そのときは代わりに押す（ブラウザの click は止めるので、2回にはならない）
+  for(const b of document.querySelectorAll('button:not(.ped)'))b.addEventListener('touchend',e=>{if((multi||e.touches.length)&&e.cancelable&&Array.from(e.changedTouches).some(c=>b.contains(c.target)&&b.contains(document.elementFromPoint(c.clientX,c.clientY)))){e.preventDefault();b.click()}},{passive:false});
+  // マウス（と、touch の知らせが無いブラウザの指・ペン）。ボタンを押していない動きが来たら離す。新しく押したら前の分は捨てる
+  for(const t of['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(t,e=>{if(touch&&e.pointerType==='touch')return;const i='p'+e.pointerId,f=held.get(i);
+    if(t==='pointerdown'){const b=pads.find(b=>b.contains(e.target));if(e.isPrimary)drop(f=>f.type===e.pointerType);if(grip===i)grip=null;if(b){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}held.set(i,{type:e.pointerType,el:b,x:e.clientX,y:e.clientY})}}
+    else if(!f)return;else if(t==='pointermove'&&e.buttons){f.x=e.clientX;f.y=e.clientY}else held.delete(i);hands()},true);
+  addEventListener('blur',letGo);addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()})}
 /* 音（初期状態は消音） */
 let AC=null,eng=null;
 function toggleSound(){const on=!(eng&&eng.on);try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const g=AC.createGain(),f=AC.createBiquadFilter(),o=AC.createOscillator(),o2=AC.createOscillator(),n=AC.createBufferSource(),ng=AC.createGain(),nf=AC.createBiquadFilter(),b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
