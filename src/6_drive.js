@@ -1,6 +1,6 @@
 /* ---------- 6. 運転 ---------- */
 const me={x:0,z:0,h:0,fx:0,fz:1,vx:0,vz:0,v:0,st:0,roll:0,pitch:0,y:0,spin:0,ax:0};
-const input={steer:0,gas:0,brake:0,keys:{}};
+const input={steer:0,gas:0,brake:0,turn:0,sx:null,keys:{}}; // turn: ◀▶　sx: スティックの左右
 let heroG,wheelsM=[],cockpit,steerM,brakeM,gaugeM,needleV,needleR,rpmS=0;
 function makeHero(){heroG=new T.Group();const p=CARS.hero,g=carGeo(p,false),c=[.44,.018,.012];for(let i=0;i<g.n;i++)if(g.M[i]>=1&&g.M[i]<1.5&&g.C[i*3]>.99&&g.C[i*3+1]>.99)for(let j=0;j<3;j++)g.C[i*3+j]*=c[j];
   const reg=m=>{m.layers.enable(1);m.layers.enable(2);dynCast.push(m);return m},body=reg(new T.Mesh(g.build(),M.car));heroG.add(body);heroG.body=body;
@@ -23,18 +23,19 @@ function makeHero(){heroG=new T.Group();const p=CARS.hero,g=carGeo(p,false),c=[.
    const t=new T.CanvasTexture(c);t.anisotropy=4;gaugeM=new T.MeshBasicMaterial({map:t,color:0x999999});const w=.33,q=new T.Mesh(new T.PlaneGeometry(w,w*192/512),gaugeM),G=new T.Group();G.add(q);needleV=nd(0,.044);needleR=nd(0,.044);needleV.position.set(-.33/2+150/512*.33,0,.002);needleR.position.set(-.33/2+362/512*.33,0,.002);G.add(needleV,needleR);G.position.set(-.36,.985,.452);G.rotation.set(-.30,PI,0,'YXZ');cockpit.add(G)}
   const sw=new Geo();sw.geom(new T.TorusGeometry(.175,.019,8,28),new T.Matrix4(),lin('#17191c'));sw.box(0,-.012,0,.34,.03,.02,0,dk2,{b:1});sw.box(0,-.17,0,.035,.17,.02,0,dk2);sw.geom(new T.CylinderGeometry(.045,.045,.03,14).rotateX(PI/2),new T.Matrix4(),lin('#3b4149'));sw.box(0,.158,-.004,.022,.034,.034,0,rd,{b:1});
   steerM=new T.Mesh(sw.build(),M.prop);const h=new T.Group();h.position.set(-.36,.93,.36);h.rotation.set(-.42,PI,0,'YXZ');h.add(steerM);cockpit.add(h);cockpit.visible=false;heroG.add(cockpit);scene.add(heroG)}
-function teleport(x,z,h){Object.assign(me,{x,z,h,vx:0,vz:0,v:0,st:0,fx:sin(h),fz:cos(h)});envT_=0;camP.set(x-sin(h)*8,4,z-cos(h)*8);camH=h;for(const c of cars){c.on=false;placeCar(c,16,200)}for(const p of peds){p.on=false;placePed(p,8,110)}cullT=0}
+function teleport(x,z,h){Object.assign(me,{x,z,h,vx:0,vz:0,v:0,st:0,fx:sin(h),fz:cos(h)});envT_=0;camP.set(x-sin(h)*8,4,z-cos(h)*8);camH=h;limT=zoneAt(x,z)||limT;for(const c of cars){c.on=false;if(c.i<carLim())placeCar(c,16,200)}for(const p of peds){p.on=false;if(p.i<pedMax())placePed(p,8,110)}cullT=0}
 function goTown(k){const[x,z,h]=TOWN[k].spawn;let best=null,bd=1e9;for(const e of edges){if(e.t!==k||e.cls<3||e.ring)continue;for(let s=e.tr[0]+8;s<e.len-e.tr[1]-20;s+=3){const q=e.poly.at(s),d=hypot(q.x-x,q.z-z);if(d<bd){bd=d;best=[e,s]}}}
   const[e,s]=best,q=e.poly.at(s),dir=cos(h)*q.dz+sin(h)*q.dx>=0?1:-1,L=lane(e,dir,e.w>=13?1:0);let t=0,m=1e9;for(let i=0;i<L.len;i+=1){const p=L.at(i),d=hypot(p.x-q.x,p.z-q.z);if(d<m){m=d;t=i}}const p=L.at(t);teleport(p.x,p.z,atan2(p.dx,p.dz))}
 function backToRoad(){let best=null,bd=1e9;for(const e of edges){if(e.ring)continue;for(let s=e.tr[0]+2;s<e.len-e.tr[1]-2;s+=2){const q=e.poly.at(s,q1),d=hypot(q.x-me.x,q.z-me.z);if(d<bd){bd=d;best=[q.x,q.z,q.dx,q.dz,e]}}}if(!best)return;let[x,z,dx,dz,e]=best;if(dx*me.fx+dz*me.fz<0){dx=-dx;dz=-dz}const o=e.cls===1?0:e.w/4*sideAt(x,z);x-=dz*o;z+=dx*o;Object.assign(me,{x,z,h:atan2(dx,dz),vx:0,vz:0,v:0,fx:dx,fz:dz})}
 const WB=2.42;let bump=0;
-function stepMe(dt){const k=input.keys,kl=(k.ArrowLeft||k.a?1:0),kr=(k.ArrowRight||k.d?1:0);
+function stepMe(dt){const k=input.keys,kl=(k.ArrowLeft||k.a||input.turn<0?1:0),kr=(k.ArrowRight||k.d||input.turn>0?1:0);
   const gas=max(input.gas,k.ArrowUp||k.w?1:0),brk=max(input.brake,k.ArrowDown||k.s||k[' ']?1:0);
   // ハンドル：キーは徐々に切れて、離すと戻る
-  if(kl||kr){const t=kr-kl;input.steer+=clamp(t-input.steer,-dt*(input.steer*t<0?5:2.6),dt*(input.steer*t<0?5:2.6));input.kb=true}else if(input.kb&&!input.drag){input.steer-=clamp(input.steer,-dt*4.2,dt*4.2);if(abs(input.steer)<.005){input.steer=0;input.kb=false}}
+  if(kl||kr){const t=kr-kl;input.steer+=clamp(t-input.steer,-dt*(input.steer*t<0?5:2.6),dt*(input.steer*t<0?5:2.6));input.kb=true}else if(input.sx!=null){input.steer+=clamp(input.sx-input.steer,-dt*5,dt*5);input.kb=true}else if(input.kb&&!input.drag){input.steer-=clamp(input.steer,-dt*4.2,dt*4.2);if(abs(input.steer)<.005){input.steer=0;input.kb=false}}
   const v=me.v,av=abs(v),maxA=min(.6,Math.atan(WB*8.6/(v*v+.01))*1.12),tgt=Math.sign(input.steer)*Math.pow(abs(input.steer),1.25)*maxA;me.st+=(tgt-me.st)*min(1,dt*11);
   let a=0;if(gas){a+=v<-.2?9*gas:5*gas*max(0,1-Math.pow(max(0,v)/33,1.7))*(v<2?.75:1)}if(brk&&!gas){if(v>.25)a-=9.5*brk;else a-=3.2*brk*max(0,1+v/6)}if(brk&&gas)a-=6;
   a-=v*.02+Math.sign(v)*(v*v*.0006+(gas||brk?0:.55));
+  const mud=depthN(me.x,me.z);if(mud>.3){a-=v*1.5*mud;if(!me.mud){me.mud=1;if(abs(v)>1)thud(.35);toast('田んぼに落ちました','アクセルで はい上がるか、「戻る」で道に戻れます','#3f7327')}}else if(me.mud&&mud<.02)me.mud=0;
   let nv=v+a*dt;if(!gas&&!brk&&abs(nv)<.06)nv=0;if(brk&&!gas&&v>.25&&nv<0)nv=0;
   let lat=me.vx*-me.fz+me.vz*me.fx;                 // 横すべりの速さ
   me.h-=nv*Math.tan(me.st)/WB*dt;                    // 右へ切ると右へ曲がる

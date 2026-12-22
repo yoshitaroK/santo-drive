@@ -155,7 +155,8 @@ PV.frame=(S,t,o)=>{const N=o.n,sh=(o.shut??.5)/o.fps;
   blit(pm.fin,ldr);shpM.uniforms.t.value=ldr.texture;shpM.uniforms.p.value.set(1/PV.W,1/PV.H);shpM.uniforms.k.value=o.sharp??.35;blit(shpM,out)};
 /* 操作ボタンなど（HTMLの部分）を時刻 t の姿にする。画素の撮影はブラウザの透明スクリーンショットで行う */
 PV.hud=(S,t)=>{if(!PV.hudOn){PV.hudOn=1;const s=document.createElement('style');s.textContent='html,body{background:transparent!important}#view,#menu,#load,#toast,#warn{display:none!important}*{transition:none!important}';document.head.appendChild(s)}
-  PV.at(t,()=>{input.steer=me.ist;uiT=mapT=wrongT=0;$('hud').hidden=false;townUI(S.town);$('ltime').textContent=TIMES[S.time].n;$('lview').textContent=VIEWS[S.view||0];$('gas').classList.toggle('on',me.igas>.5);if($('bl')){$('hud').dataset.ctl='0';for(const[id,v]of[['bl',me.ist<-.1],['br',me.ist>.1],['brk',false]])$(id).classList.toggle('on',v)}   // 新しい操作：左 ◀ ▶、右 ▲ ▼
+  PV.at(t,()=>{input.steer=me.ist;uiT=mapT=wrongT=0;$('hud').hidden=false;townUI(S.town);$('ltime').textContent=TIMES[S.time].n;$('lview').textContent=VIEWS[S.view||0];if($('sndw')){$('lsnd').textContent='音あり';$('bsnd').setAttribute('aria-pressed',true);$('sndw').setAttribute('d','M16 9q3 3 0 6M19 6.500q5.500 5.500 0 11')}   // 音を出しているときの表示
+    $('gas').classList.toggle('on',me.igas>.5);if($('bl')){$('hud').dataset.ctl='0';for(const[id,v]of[['bl',me.ist<-.1],['br',me.ist>.1],['brk',false]])$(id).classList.toggle('on',v)}   // 新しい操作：左 ◀ ▶、右 ▲ ▼
     const c=curTown;curTown=S.town;const z=zoneAt;hud(1/30);curTown=c;townUI(S.town)})};
 PV.pixels=()=>{const b=new Uint8Array(PV.W*PV.H*4);renderer.readRenderTargetPixels(out,0,0,PV.W,PV.H,b);return b};
 

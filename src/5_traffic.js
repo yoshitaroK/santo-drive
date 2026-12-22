@@ -1,17 +1,19 @@
 /* ---------- 5. 車と人 ---------- */
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.35,3000);
-const PAL={sedan:['#e9ebec','#1f2328','#8d959c','#23406e','#8e1f24','#c8cdd1','#5b6b5c'],kei:['#f4f1e6','#a9d0dc','#e8c9a0','#f0b9b4','#dfe3e5','#8fae7c','#2b2f36'],taxi:['#1c2450','#23603f','#1c2450','#e7a614'],cab:['#15171a','#15171a','#15171a','#2b2024'],suv:['#17191c','#eceeef','#6c7378','#33424f','#7a2024'],truck:['#2f6fb2','#e8842c','#3b8d5a','#d8dcdd'],bus:['#c3161c'],coach:['#e8ecef','#2c5f9e']};
-const MIX={T:['sedan','kei','kei','taxi','taxi','truck','sedan','coach','suv'],L:['sedan','cab','cab','bus','bus','sedan','truck','suv','sedan'],D:['suv','suv','sedan','sedan','sedan','coach','truck','taxi']};
-const SIZE={hero:[3.9,1.7],sedan:[4.5,1.8],kei:[3.4,1.5],taxi:[4.4,1.7],cab:[4.5,1.8],suv:[4.8,2],truck:[5.4,1.9],bus:[9.6,2.5],coach:[10.4,2.5]};
-const NC=38,fleet={},fleetF={},fleetA={},cars=[];
-function makeFleet(){const one=(k,g,a)=>{const m=new T.InstancedMesh(g,M.car,NC);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NC*3).fill(1),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.count=0;if(a){m.layers.set(1);m.layers.enable(2);dynCast.push(m)}scene.add(m);return m};
-  for(const k of['sedan','kei','taxi','cab','suv','truck','bus','coach']){const mk=()=>(k==='truck'?boxTruck():k==='bus'?bigBus(1):k==='coach'?bigBus(0):carGeo(CARS[k])).build();fleet[k]=one(k,mk());LO=1;const g=mk();LO=0;fleetF[k]=one(k,g);fleetA[k]=one(k,g,1)}
+const PAL={sedan:['#e9ebec','#1f2328','#8d959c','#23406e','#8e1f24','#c8cdd1','#5b6b5c'],kei:['#f4f1e6','#a9d0dc','#e8c9a0','#f0b9b4','#dfe3e5','#8fae7c','#2b2f36'],taxi:['#1c2450','#23603f','#1c2450','#e7a614'],cab:['#15171a','#15171a','#15171a','#2b2024'],suv:['#17191c','#eceeef','#6c7378','#33424f','#7a2024'],truck:['#2f6fb2','#e8842c','#3b8d5a','#d8dcdd'],bus:['#c3161c'],coach:['#e8ecef','#2c5f9e'],ktruck:['#eef0ee','#eceeec','#f1f1ee','#cdd6d8'],taxis:['#ffffff'],busc:['#ffffff'],moto:['#b3262a','#1f2328','#e8e6e0','#2f6fb2'],moto2:['#1f2328','#23603f','#8d959c'],tractor:['#c4281c'],planter:['#1f6fa8']};
+const MIX={T:['sedan','kei','kei','taxi','taxi','truck','sedan','coach','suv'],L:['sedan','cab','cab','bus','bus','sedan','truck','suv','sedan'],D:['suv','suv','sedan','sedan','sedan','coach','truck','taxi'],N:['kei','kei','ktruck','ktruck','kei','sedan','ktruck','truck'],S:['sedan','sedan','suv','taxis','taxis','taxis','busc','moto','moto2','moto','sedan']};
+const SIZE={hero:[3.9,1.7],sedan:[4.5,1.8],kei:[3.4,1.5],taxi:[4.4,1.7],cab:[4.5,1.8],suv:[4.8,2],truck:[5.4,1.9],bus:[9.6,2.5],coach:[10.4,2.5],ktruck:[3.4,1.48],taxis:[4.55,1.8],busc:[10.4,2.5],moto:[1.8,.8],moto2:[1.8,.8],tractor:[3.9,2],planter:[3.2,2.2]};
+const NC=46,NCAP=90,fleet={},fleetF={},fleetA={},cars=[];
+function makeFleet(){const one=(k,g,a)=>{const m=new T.InstancedMesh(g,M.car,NCAP);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NCAP*3).fill(1),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.count=0;if(a){m.layers.set(1);m.layers.enable(2);dynCast.push(m)}scene.add(m);return m};
+  for(const k of['sedan','kei','taxi','cab','suv','truck','bus','coach',...Object.keys(NEWCARS)]){const mk=()=>(NEWCARS[k]?NEWCARS[k]():k==='truck'?boxTruck():k==='bus'?bigBus(1):k==='coach'?bigBus(0):carGeo(CARS[k])).build();fleet[k]=one(k,mk());LO=1;const g=mk();LO=0;fleetF[k]=one(k,g);fleetA[k]=one(k,g,1)}
   for(let i=0;i<NC;i++)cars.push({i,on:false});
-  blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:blobTex(),color:0,transparent:true,opacity:.62,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}),NC+1);blob.frustumCulled=false;blob.renderOrder=8;scene.add(blob)}
+  blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:blobTex(),color:0,transparent:true,opacity:.62,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}),NC+61);blob.frustumCulled=false;blob.renderOrder=8;scene.add(blob)}
 const blobTex=()=>{const S=64,c=canvas(S,S),g=c.getContext('2d'),d=g.createImageData(S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=max(0,abs((x+.5)/S*2-1)-.52)/.48,v=max(0,abs((y+.5)/S*2-1)-.62)/.38,r=clamp(1-hypot(u,v),0,1);d.data[(y*S+x)*4+3]=255*r*r*(3-2*r)}g.putImageData(d,0,0);return new T.CanvasTexture(c)};
 let blob;const setBlob=(i,x,z,dx,dz,w,l)=>{mt.set(dz*w,0,dx*l,x,0,1,0,.1,-dx*w,0,dz*l,z,0,0,0,1);blob.setMatrixAt(i,mt)};
 
-const sideE=e=>TOWN[e.t]?TOWN[e.t].side:-1;
+const sideE=e=>e.r.sd[0];
+/* 街ごとの車と人の数（田舎は少なく、上海風は多い） */
+let limT='T';const limZ=()=>TOWN[limT=zoneAt(me.x,me.z)||limT],carLim=()=>limZ().cars||38,pedMax=()=>limZ().peds||46;
 function lane(e,dir,ln){const key=dir+'_'+ln;if(e.lanes[key])return e.lanes[key];
   const k=sideE(e),m=e.med/2,two=e.w>=13,lw=two?(e.w/2-m-.6)/2:0,o=e.oneway?0:k*(two?m+.25+lw*(ln+.5):e.w/4+.1),a=dir>0?e.tr[0]:e.len-e.tr[1],b=dir>0?e.len-e.stop[1]:e.stop[0];
   let p=e.poly.sub(min(a,b),max(a,b));if(dir<0)p=p.slice().reverse();const q=new Poly(p),r=[];
@@ -22,7 +24,7 @@ function link(A,Z){const a=A.at(A.len),b=Z.at(0.01),d=hypot(b.x-a.x,b.z-a.z),h=d
 function chooseNext(c){const L=c.path,n=L.arm.n,k=sideE(L.e),opt=[];let W=0;
   for(const a of n.arms){if(a.e===L.e||a.e.cls===1||a.e.r.nojam||(a.e.oneway&&a.end!==0))continue;const d=angDiff(a.ang,L.arm.ang+PI),near=d*k>.4,farT=d*k<-.4;
     if(L.e.w>=13&&!L.e.oneway){if(L.ln===0&&near)continue;if(L.ln===1&&farT)continue}
-    let w=abs(d)<.4?3:1;if(c.type==='bus'||c.type==='coach')w*=a.e.cls===3||a.e.ring?4:.4;if(L.e.ring)w=a.e.ring?1:1.2;opt.push([a,w]);W+=w}
+    let w=abs(d)<.4?3:1;if(c.type==='bus'||c.type==='coach'||c.type==='busc')w*=a.e.cls===3||a.e.ring?4:.4;if(L.e.ring)w=a.e.ring?1:1.2;opt.push([a,w]);W+=w}
   let nx;if(!opt.length)nx=lane(L.e,-L.dir,0);else{let r=rnd()*W,a=opt[0][0];for(const o of opt){r-=o[1];if(r<=0){a=o[0];break}}const e=a.e,d=angDiff(a.ang,L.arm.ang+PI);let ln=0;if(e.w>=13&&!e.oneway)ln=abs(d)<.4&&L.e.w>=13?L.ln:d*k>0?1:0;nx=lane(e,a.end?-1:1,ln)}
   c.next=nx;c.turn=link(L,nx)}
 const q1={},q2={};
@@ -30,12 +32,12 @@ const carCol=h=>{const c=lin(h),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>clamp(
 function placeCar(c,minD,maxD){const cand=[];for(const e of edges){if(e.cls===1||e.r.nojam||e.ring||e.len<24)continue;const p=e.poly.at(e.len/2,q1),d=hypot(p.x-me.x,p.z-me.z);if(d<maxD+30)cand.push(e)}
   if(!cand.length){c.on=false;return}
   for(let t=0;t<12;t++){const e=pick(cand),L=lane(e,rnd()<.5?1:-1,e.w>=13?floor(rnd()*2):0);if(L.len<12)continue;const s=rr(4,L.len-6),p=L.at(s,q1),d=hypot(p.x-me.x,p.z-me.z);if(d<minD||d>maxD)continue;let ok=true;for(const o of cars)if(o.on&&o!==c&&hypot(o.x-p.x,o.z-p.z)<13){ok=false;break}if(!ok)continue;
-    c.on=true;c.path=L;c.s=s;c.v=5;c.stuck=0;c.ghost=0;c.wait=0;c.hit=0;c.type=pick(MIX[TOWN[e.t]?e.t:'T']);if((c.type==='bus'||c.type==='coach')&&e.w<9.5)c.type='sedan';c.col=carCol(pick(PAL[c.type]));c.len=SIZE[c.type][0];c.wid=SIZE[c.type][1];c.x=p.x;c.z=p.z;c.dx=p.dx;c.dz=p.dz;c.pers=rr(.85,1.12);chooseNext(c);return}
+    c.on=true;c.path=L;c.s=s;c.v=5;c.stuck=0;c.ghost=0;c.wait=0;c.hit=0;c.type=pick(MIX[TOWN[e.t]?e.t:e.t.slice(-1)]||MIX.T);if((c.type==='bus'||c.type==='coach'||c.type==='busc')&&e.w<9.5)c.type='sedan';c.off=c.type.startsWith('moto')?.75*sideE(e):0;c.col=carCol(pick(PAL[c.type]));c.len=SIZE[c.type][0];c.wid=SIZE[c.type][1];c.x=p.x;c.z=p.z;c.dx=p.dx;c.dz=p.dz;c.pers=rr(.85,1.12);chooseNext(c);return}
   c.on=false}
 const crossing=[];
 function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.st==='g'){n.st='y';n.tm=Y_T}else if(n.st==='y'){n.st='x';n.tm=R_T}else{n.st='g';n.ph=(n.ph+1)%n.phases;n.tm=G_T}n.dirty=true}}
-  for(const c of cars){if(!c.on){if(rnd()<dt)placeCar(c,75,210);continue}
-    const pd=hypot(c.x-me.x,c.z-me.z);if(pd>250||(pd>90&&c.stuck>14)){placeCar(c,95,220);continue}
+  const lim=carLim();for(const c of cars){if(!c.on){if(c.i<lim&&rnd()<dt)placeCar(c,75,210);continue}
+    const pd=hypot(c.x-me.x,c.z-me.z);if(c.i>=lim&&pd>120){c.on=false;continue}if(pd>250||(pd>90&&c.stuck>14)){placeCar(c,95,220);continue}
     const L=c.path;let vt=L.vmax*c.pers,gap=99,npc=false;const rem=L.len-c.s;
     if(L.kind==='lane'){if(c.turn.vmax<vt)vt=min(vt,sqrt(c.turn.vmax**2+2*2.6*max(0,rem)));
       const a=L.arm,st=sigOf(a);let stop=false;
@@ -51,6 +53,8 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
       if(!hit){const ox=p.x-me.x,oz=p.z-me.z,f=ox*me.fx+oz*me.fz,l=ox*me.fz-oz*me.fx;if(abs(f)<2.7&&abs(l)<1.95)hit=true}
       if(!hit)for(const w of crossing)if((w.x-p.x)**2+(w.z-p.z)**2<3.4){hit=true;break}
       if(hit){gap=min(gap,i*2.4);break}}
+    // 曲がった先で同じ車線に入る車どうしは、先に着くほうへゆずる
+    if(L.kind==='turn'&&c.ghost<=0)for(const o of cars)if(o.on&&o!==c&&o.path.kind==='turn'&&o.next===c.next){const a=L.len-c.s,b=o.path.len-o.s;if(b<a||(b===a&&o.i<c.i)){const g=a-b-(o.len+c.len)/2;if(g<gap){gap=max(0,g);npc=true}}}
     if(c.hit>0){c.hit-=dt;gap=0}
     vt=min(vt,sqrt(2*3.2*max(0,gap-1.2)));if(gap<1.3)vt=0;
     c.v+=clamp(vt-c.v,-9*dt,2.6*dt);if(c.v<.05)c.v=0;
@@ -58,14 +62,15 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     c.s+=c.v*dt;while(c.s>=c.path.len){c.s-=c.path.len;if(c.path.kind==='lane')c.path=c.turn;else{c.path=c.next;c.wait=0;chooseNext(c)}}
     // 前輪・後輪の2点から向きを出す
     const p=c.path.at(c.s,q1);let bx,bz;if(c.s>1.6){const b=c.path.at(c.s-1.6,q2);bx=b.x;bz=b.z}else{bx=c.x-c.dx*1.6;bz=c.z-c.dz*1.6}
-    let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}c.x=p.x;c.z=p.z}}
+    let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}c.x=p.x-(c.off?c.dz*c.off:0);c.z=p.z+(c.off?c.dx*c.off:0)}}
 const mt=new T.Matrix4(),vw=V3();
-function drawCars(){let nb=0;setBlob(nb++,me.x,me.z,me.fx,me.fz,2.7,5.1);const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);for(const c of cars){if(!c.on)continue;const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type],i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)}
+function drawCars(){let nb=0;setBlob(nb++,me.x,me.z,me.fx,me.fz,2.7,5.1);const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
+  for(const c of parked)if(nb<NC+60&&hypot(c.x-cp.x,c.z-cp.z)<150)put(c)
   blob.count=nb;blob.instanceMatrix.needsUpdate=true;
   for(const F of A3)for(const k in F){const m=F[k];m.visible=m.userData.on=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}}
 
 /* 歩行者 */
-const NP=46,peds=[];let pedM=[];
+const NP=60,peds=[];let pedM=[];
 /* 歩く人：CC0の人体データから作った歩行アニメーション（頂点の位置を画像にして送る） */
 function makePeds(){const D=window.PEDS;for(let i=0;i<NP;i++)peds.push({i,on:false,ph:rnd()*6,h:rr(.95,1.05),j:rr(-.6,.6),ox:0,oz:0,y:.17,kd:D?i%D.k.length:0});if(!D)return;
   const bin=atob(D.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const dv=new DataView(u8.buffer);let o=0;
@@ -80,7 +85,7 @@ function makePeds(){const D=window.PEDS;for(let i=0;i<NP;i++)peds.push({i,on:fal
     const m=new T.InstancedMesh(g,mat('ped',[IMG.ped],{PED:1,TWOSIDE:1},{side:T.DoubleSide,u:un}),n);m.frustumCulled=false;m.count=0;m.userData.dm=depthPed(un);m.layers.enable(1);m.layers.enable(2);dynCast.push(m);scene.add(m);pedM.push({m,ph})})}
 const walkO=(e,p)=>e.w/2+(e.sw?e.sw*.58+p.j*min(1,e.sw*.3):-.65);
 function placePed(p,minD,maxD){for(let t=0;t<14;t++){const e=pick(edges);if(!TOWN[e.t]||e.ring||e.len<20)continue;const s=rr(e.tr[0]+2.3,e.len-e.tr[1]-2.3),k=rnd()<.5?1:-1,q=e.poly.at(s,q1),o=walkO(e,p)*k,x=q.x-q.dz*o,z=q.z+q.dx*o,d=hypot(x-me.x,z-me.z);if(d<minD||d>maxD)continue;Object.assign(p,{on:true,e,s,k,dir:rnd()<.5?1:-1,v:rr(1.05,1.6),mode:0,x,z,ox:0,oz:0,w:0,hx:0,hz:1});return}p.on=false}
-function stepPeds(dt){crossing.length=0;for(const p of peds){if(!p.on){if(rnd()<dt*2)placePed(p,45,115);continue}const D=hypot(p.x-me.x,p.z-me.z);if(D>130){placePed(p,60,120);continue}
+function stepPeds(dt){crossing.length=0;const lim=pedMax();for(const p of peds){if(!p.on){if(p.i<lim&&rnd()<dt*2)placePed(p,45,115);continue}const D=hypot(p.x-me.x,p.z-me.z);if(p.i>=lim&&D>70){p.on=false;continue}if(D>130){placePed(p,60,120);continue}
     let tx=p.x,tz=p.z,mv=p.v;const e=p.e;
     if(p.mode===0){const end=p.dir>0?1:0,lim=end?e.len-e.tr[1]-2.3:e.tr[0]+2.3;p.s+=p.dir*p.v*dt;
       if((p.s-lim)*p.dir>=0){p.s=lim;const a=armOf(e,end),o=walkO(e,p)*p.k,q=e.poly.at(lim,q1),x=q.x-q.dz*o,z=q.z+q.dx*o;p.x=x;p.z=z;
