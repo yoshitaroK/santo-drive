@@ -82,22 +82,28 @@ const setCam=(c,jx=0,jy=0,lx=0,ly=0)=>{const P=c.p,L=c.l;camera.up.set(0,1,0);ca
   const n=c.near||.12,fov=c.fov||40,asp=PV.W/PV.H,top=n*Math.tan(fov*PI/360),rt=top*asp;
   // レンズの上で位置をずらす（ピントの合う距離 focus では像がずれないように、台形にひずませる）
   let sx=0,sy=0;if(c.focus&&c.ap){camera.updateMatrixWorld();const e=camera.matrixWorld.elements,ax=lx*c.ap/2,ay=ly*c.ap/2;camera.position.x+=e[0]*ax+e[4]*ay;camera.position.y+=e[1]*ax+e[5]*ay;camera.position.z+=e[2]*ax+e[6]*ay;sx=-ax*n/c.focus;sy=-ay*n/c.focus}
-  sx+=jx*2*rt/PV.W;sy+=jy*2*top/PV.H;                          // 画素より細かいずらし（輪郭をなめらかに）
+  sx+=jx*2*rt/PV.W;sy+=jy*2*top/PV.H-2*top*(c.sh||0);                          // 画素より細かいずらし（輪郭をなめらかに）
   camera.near=n;camera.far=3000;camera.aspect=asp;camera.fov=fov;camera.projectionMatrix.makePerspective(-rt+sx,rt+sx,top+sy,-top+sy,n,3000);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
   camera.updateMatrixWorld();camera.matrixWorldInverse.copy(camera.matrixWorld).invert();camera.getWorldDirection(camF);camF.y=0;camF.normalize()};
 PV.setCam=setCam;
 
 /* ---------- 交通・人・自分の車を固定の刻みで進める ---------- */
-const DT=1/120,KC=['x','z','dx','dz'],KP=['x','z','ox','oz','hx','hz','ph','y'],KM=['x','z','h','v','st','roll','pitch','gy','spin'],HN=16,hist=[];
+const DT=1/120,KC=['x','z','dx','dz'],KP=['x','z','ox','oz','hx','hz','ph','y'],KM=['x','z','h','v','st','roll','pitch','gy','spin','cH','ist','igas'],HN=16,hist=[];
 let tick0=0;PV.freeze=false;
 const pack=()=>{const a=[];for(const c of cars)for(const k of KC)a.push(c.on?c[k]:NaN);for(const p of peds)for(const k of KP)a.push(p.on?p[k]:NaN);for(const k of KM)a.push(me[k]);return a};
 const unpack=(A,B2,t)=>{let i=0;const far=(o)=>!(hypot(A[i]-B2[i],A[i+1]-B2[i+1])<o);     // 前後で大きく飛んだものは、間を取らない
   for(const c of cars){const f=far(2);for(const k of KC){const v=f?B2[i]:lerp(A[i],B2[i],t);if(c.on&&v===v)c[k]=v;i++}}
   for(const p of peds){const f=far(1);for(const k of KP){const v=f?B2[i]:lerp(A[i],B2[i],t);if(p.on&&v===v)p[k]=v;i++}}
-  for(const k of KM){me[k]=k==='h'?A[i]+angDiff(B2[i],A[i])*t:lerp(A[i],B2[i],t);i++}};
+  for(const k of KM){me[k]=k==='h'||k==='cH'?A[i]+angDiff(B2[i],A[i])*t:lerp(A[i],B2[i],t);i++}};
 const _pc=placeCar,_pp=placePed;placeCar=(c,a,b)=>{if(!PV.freeze)_pc(c,a,b)};placePed=(p,a,b)=>{if(!PV.freeze)_pp(p,a,b)};   // 撮影中は車や人を新しく出さない
-function simTick(){const t=(tick0+1)*DT,S=PV.shot;PV.vt=1000+t;if(S)S.drive(t);stepCars(DT);stepPeds(DT);for(const p of peds)if(p.on)p.y+=((p.mode===3||(p.mode===0&&!p.e.sw)?.07:.17)-p.y)*DT*7.5;drawMe(DT);if(S&&S.tick)S.tick(t);tick0++;hist[((tick0%HN)+HN)%HN]={i:tick0,a:pack()}}
-PV.simReset=t=>{tick0=round(t/DT);const S=PV.shot;if(S)S.drive(tick0*DT);me.gy=.06;me.roll=me.pitch=0;PV.vt=1000+t;drawMe(DT);hist.length=0;hist[((tick0%HN)+HN)%HN]={i:tick0,a:pack()}};
+function simTick(){const t=(tick0+1)*DT,S=PV.shot;PV.vt=1000+t;if(S)S.auto&&t>-1?pilot(S,DT):S.drive(t);me.cH+=angDiff(me.h,me.cH)*min(1,DT*(3.2+abs(me.v)*.12));me.ist=input.steer;me.igas=input.gas;stepCars(DT);stepPeds(DT);for(const p of peds)if(p.on)p.y+=((p.mode===3||(p.mode===0&&!p.e.sw)?.07:.17)-p.y)*DT*7.5;drawMe(DT);if(S&&S.tick)S.tick(t);tick0++;hist[((tick0%HN)+HN)%HN]={i:tick0,a:pack()}}
+/* 実際の運転の計算（ゲームの stepMe）で走らせる：道筋 S.P の少し先を見て、ハンドルを回す */
+const pilot=(S,dt)=>{const P=S.P;let bd=1e9,b=S._s??0;for(let u=S._s==null?0:max(0,b-2),e=S._s==null?P.len:b+4;u<=e;u+=.25){const q=P.at(min(u,P.len),{}),d=hypot(q.x-me.x,q.z-me.z);if(d<bd){bd=d;b=u}}S._s=b;
+  const q=P.at(min(P.len,b+5+me.v*.5),{}),a=angDiff(atan2(q.x-me.x,q.z-me.z),me.h);input.steer+=(clamp(-a*2.2,-1,1)-input.steer)*min(1,dt*9);input.gas=me.v<(S.vmax||30)?1:0;stepMe(dt)};
+/* ゲームの「後ろから見る」カメラと「運転席」のカメラ（ゲームの moveCam と同じ式） */
+PV.chase=port=>{const D=6.3+abs(me.v)*.05;return{p:[me.x-sin(me.cH)*D,2.55,me.z-cos(me.cH)*D],l:[me.x+me.fx*3.4,1.15,me.z+me.fz*3.4],fov:port?76:56,sh:port?.1:.03}};
+PV.driver=()=>{const x=-.36,y=1.17+me.gy,z=-.16,e=[me.x+me.fz*x+me.fx*z,y,me.z-me.fx*x+me.fz*z],a=me.h-me.st*.35;return{p:e,l:[e[0]+sin(a)*10,y-.42-me.pitch*5,e[2]+cos(a)*10],fov:56,sh:.02,roll:-me.roll*.5,near:.1}};
+PV.simReset=t=>{me.cH=me.h;me.ist=me.igas=0;tick0=round(t/DT);const S=PV.shot;if(S)S.drive(tick0*DT);me.gy=.06;me.roll=me.pitch=0;PV.vt=1000+t;drawMe(DT);hist.length=0;hist[((tick0%HN)+HN)%HN]={i:tick0,a:pack()}};
 PV.simTo=t=>{while(tick0<floor(t/DT+1e-6)+1)simTick()};
 /* 時刻 t の姿にする（前後の刻みの間を取る）。cb の後で元に戻す */
 PV.at=(t,cb)=>{PV.simTo(t);const i=floor(t/DT+1e-6),h=k=>{const q=hist[((k%HN)+HN)%HN];if(!q||q.i!==k)throw new Error('その時刻の記録がない '+t);return q.a},now=pack(),fx=me.fx,fz=me.fz;
@@ -161,10 +167,10 @@ PV.speed=K=>{const q=[];let s=0;const n=1200,T0=K[0][0],T1=K[K.length-1][0];for(
 /* ---------- 場面の準備 ---------- */
 PV.begin=(name,o={})=>{const S=typeof name==='string'?SHOTS[name]:name;PV.shot=S;PV.freeze=false;if(!PV.ready){selectTown(S.town);start();PV.patch();PV.ready=1}
   menuOpen=false;PV.seed(S.seed||1);selTown=curTown=S.town;U.uGlow.value.setRGB(...TOWN[S.town].glow);if(timeIdx!==S.time||!PV.lit){setTime(S.time,true);PV.lit=1}
-  view=0;heroG.body.visible=true;cockpit.visible=false;for(const w of wheelsM)w.visible=true;input.gas=0;input.steer=0;input.brake=0;input.keys={};heroG.visible=S.hero!==false;
+  view=S.view||0;heroG.body.visible=view!==2;cockpit.visible=view===2;for(const w of wheelsM)w.visible=view!==2;S._s=null;input.gas=0;input.steer=0;input.brake=0;input.keys={};heroG.visible=S.hero!==false;
   for(const n of nodes)if(n.sig){n.ph=0;n.st='g';n.tm=rr(2,9);n.dirty=true}
-  const wm=S.warm??6;S.drive(-wm);const h=me.h;teleport(me.x,me.z,h);S.drive(-wm);if(S.cast)S.cast();
-  PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
   // 影・空の見え方・街灯の地図は、場面の間ずっと同じものを使う
-  const r=S.reg||(()=>{S.drive(S.dur/2);const q=[me.x,me.z];S.drive(0);return q})();updateRegion(r[0],r[1],true);return name};
+  const wm=S.warm??6,r=S.reg||(()=>{S.drive(S.dur/2);return[me.x,me.z]})();S.drive(-wm);const h=me.h;teleport(me.x,me.z,h);S.drive(-wm);if(S.cast)S.cast();
+  PV.simReset(-wm);while(tick0<-1)simTick();PV.freeze=true;if(S.cast2)S.cast2();
+  updateRegion(r[0],r[1],true);return name};
 }
