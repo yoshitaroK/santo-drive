@@ -146,6 +146,11 @@ def compose():
         y = np.zeros_like(x); g = 1.
         for i in range(1, k): z = np.zeros_like(x); z[i*d:] = x[:-i*d]; g *= fb; y += filt(z[:, ::-1] if i % 2 else z, 3200)*g
         return y
+    def chorus(x, ms=11., dp=2.6, hz_=.55, k=.42):           # ゆらぎ：左右で逆向きに、わずかに音の高さをゆらす（エレピらしい広がり）
+        i = np.arange(N); y = np.zeros_like(x)
+        for c in (0, 1): d = (ms+dp*np.sin(2*np.pi*hz_*i/SR+c*np.pi))*SR/1000; y[:, c] = np.interp(i-d, i, x[:, c])
+        return x*(1-k*.35)+y*k
+    K.x = chorus(K.x); t_ = np.arange(N)/SR; tr = .09*np.sin(2*np.pi*3.1*t_)[:, None]; K.x *= 1+np.hstack([tr, -tr])
     A.x += echo(A.x, E8*3//2, .42, 5); S.x += echo(S.x, E8*3//2, .30, 5)
     dry = P.x*1.5+K.x*.80+L.x*1.0+A.x*.85+S.x*1.0+D.x*.92; snd = P.x*.5+K.x*.35+A.x*.5+S.x*.55+D.x*.16; wet = np.stack([fftconvolve(snd[:, c], ir[:, c])[:N] for c in (0, 1)], 1)
     x = filt(dry+wet*.62, 28, 'high'); return x, dict(P=P.x, K=K.x, L=L.x, A=A.x, S=S.x, D=D.x)
