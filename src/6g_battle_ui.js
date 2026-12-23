@@ -11,7 +11,8 @@ const aimBy=(x,y)=>{const s=lookSens();lookY=angDiff(lookY-x*.0058*s,0);lookP+=y
 function doJump(){const p=BF[0];if(p.crT){p.crT=0;return}p.heal=0;jumpF(p)}
 function doCrouch(){const p=BF[0];p.crT=p.crT?0:1}
 function doHeal(){const p=BF[0];if(p.heal>0){p.heal=0;return}if(!healF(p))pickUI(p.he<=0?'回復キットがありません':'体力はいっぱいです')}
-function fightKey(k){const p=BF[0];if(!p)return false;if(k===' '){if(p.st==='go'&&p.alive)doJump();return true}if(k==='c'){if(p.st==='go')doCrouch();return true}if(k==='r'){reloadF(p);return true}if(k==='1'||k==='2'){swapF(p,+k-1);return true}if(k==='q'){swapF(p,1-p.cur);return true}if(k==='4'||k==='h'){if(p.st==='go')doHeal();return true}return k==='t'}
+function bigMap(){FI.map=!FI.map;FI.mapT=0;$('mapb').classList.toggle('big',FI.map);$('mapb').setAttribute('aria-label',FI.map?'地図を小さくする':'街ぜんぶの地図を見る')}
+function fightKey(k){const p=BF[0];if(!p)return false;if(k==='Tab'){bigMap();return true}if(k===' '){if(p.st==='go'&&p.alive)doJump();return true}if(k==='c'){if(p.st==='go')doCrouch();return true}if(k==='r'){reloadF(p);return true}if(k==='1'||k==='2'){swapF(p,+k-1);return true}if(k==='q'){swapF(p,1-p.cur);return true}if(k==='4'||k==='h'){if(p.st==='go')doHeal();return true}return k==='t'}
 
 /* 自分の1歩（1コマに2〜3回） */
 function fightStep(dt){const p=BF[0];if(!p)return;const k=input.keys;p.yaw=angDiff(p.yaw+lookY,0);p.pit=clamp(p.pit+lookP,-1.2,1.25);lookY=lookP=0;const syncMe=()=>{me.x=p.x;me.z=p.z;me.y=p.y;me.h=p.h;me.fx=sin(p.yaw);me.fz=cos(p.yaw);me.v=p.v;me.vx=p.vx;me.vz=p.vz};
@@ -55,7 +56,7 @@ function battleHud(dt){const p=BF[0],z=BT.z;if(!p)return;const w=wpF(p),g=gunF(p
   // 照準：いまの ちらばりの大きさに合わせて開く
   const sp=spreadP(p,w),H=innerHeight/2/Math.tan(camera.fov*PI/360),gap=clamp(Math.tan(sp*PI/180)*H,3,60);FI.sp+=(gap-FI.sp)*min(1,dt*18);const c=$('cross'),show=p.alive&&p.st==='go'&&!BT.fp&&p.heal<=0&&!BT.res;c.hidden=!show;c.style.setProperty('--g',FI.sp.toFixed(1)+'px');c.classList.toggle('red',!!FI.red);$('scope').hidden=!BT.fp;
   FI.hurt=max(0,FI.hurt-dt*1.4);const low=p.alive?clamp((38-p.hp)/38,0,1)*(.32+.12*sin(BT.t*5)):0;$('hurt').style.opacity=max(FI.hurt*.8,low).toFixed(2);
-  {const E=$('dirs').children;for(let i=0;i<4;i++){const d=FI.dirs[i];if(d)d.t-=dt;const on=d&&d.t>0;E[i].style.opacity=on?min(1,d.t*1.4):0;if(on){const a=angDiff(p.yaw,atan2(d.x-p.x,d.z-p.z));E[i].style.transform=`rotate(${a.toFixed(3)}rad) translateY(calc(-1*min(27vh,27vw)))`}}FI.dirs=FI.dirs.filter(d=>d.t>0)}
+  {const E=$('dirs').children;for(let i=0;i<4;i++){const d=FI.dirs[i];if(d)d.t-=dt;const on=d&&d.t>0;E[i].style.opacity=on?min(1,d.t*1.4):0;if(on){const a=angDiff(p.yaw,atan2(d.x-p.x,d.z-p.z));E[i].style.transform=`rotate(${a.toFixed(3)}rad) translateY(${(-.27*min(innerHeight,innerWidth)).toFixed(0)}px)`}}FI.dirs=FI.dirs.filter(d=>d.t>0)}
   if(p.rl>0||p.heal>0){$('prog').hidden=false;$('prog').firstElementChild.style.width=round((p.rl||p.heal)*100)+'%';setTx('progt',p.rl>0?'弾を入れています':'回復しています')}else $('prog').hidden=true;
   if((FI.mapT-=dt)<=0){FI.mapT=FI.map?.12:.06;drawMapB()}if((FI.uiT-=dt)>0)return;FI.uiT=.09;
   $('hpb').firstElementChild.style.width=clamp(p.hp,0,100)+'%';$('hpb').classList.toggle('low',p.hp<35);$('arb').firstElementChild.style.width=clamp(p.ar,0,100)+'%';setTx('hpn',String(Math.ceil(p.hp)));
@@ -77,7 +78,9 @@ function hideRes(){FI.res=0;$('res').hidden=true;$('hud').classList.remove('rs')
 /* ---- 音 ---- */
 const sOn=()=>eng&&eng.on&&eng.buf&&!menuOpen&&!document.hidden;let sndN=0,sndT=0;
 function at(x,z,mx){const c=camera.position,dx=x-c.x,dz=z-c.z,d=hypot(dx,dz);if(d>mx)return null;const e=camera.matrixWorld.elements;return{d,g:(1-d/mx)/(1+d*.05),p:clamp((dx*e[0]+dz*e[2])/(d||1)*min(1,d/5),-1,1)*.8}}
-const outP=(n,p)=>{if(AC.createStereoPanner&&abs(p)>.05){const q=AC.createStereoPanner();q.pan.value=p;n.connect(q).connect(AC.destination)}else n.connect(AC.destination)};
+/* 銃の音が重なっても割れないように、大きすぎる音をおさえてから出す */
+let mixC=null;const mixN=()=>{if(!mixC||mixC.context!==AC){mixC=AC.createDynamicsCompressor();mixC.threshold.value=-12;mixC.knee.value=8;mixC.ratio.value=14;mixC.attack.value=.002;mixC.release.value=.12;mixC.connect(AC.destination)}return mixC};
+const outP=(n,p)=>{if(AC.createStereoPanner&&abs(p)>.05){const q=AC.createStereoPanner();q.pan.value=p;n.connect(q).connect(mixN())}else n.connect(mixN())};
 function noise(q,g,f0,f1,t,type='lowpass',Q=.7){const T0=AC.currentTime,n=AC.createBufferSource(),f=AC.createBiquadFilter(),a=AC.createGain();n.buffer=eng.buf;f.type=type;f.Q.value=Q;f.frequency.setValueAtTime(f0,T0);f.frequency.exponentialRampToValueAtTime(f1,T0+t);a.gain.setValueAtTime(g*q.g,T0);a.gain.exponentialRampToValueAtTime(.0006,T0+t);n.connect(f).connect(a);outP(a,q.p);n.start(T0,Math.random()*.7,t+.02)}
 function tone(q,g,f0,f1,t,type='sine'){const T0=AC.currentTime,o=AC.createOscillator(),a=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,T0);o.frequency.exponentialRampToValueAtTime(f1,T0+t);a.gain.setValueAtTime(g*q.g,T0);a.gain.exponentialRampToValueAtTime(.0006,T0+t);o.connect(a);outP(a,q.p);o.start(T0);o.stop(T0+t+.02)}
 const ME0={g:1,p:0,d:0},beep=(f,g=.08)=>{if(sOn())tone(ME0,g,f,f*1.02,.16)};
@@ -109,4 +112,4 @@ function bindBattle(){const v=$('view');
   for(const b of $('segm').children)b.onclick=()=>setMode(b.dataset.m);for(const b of $('segl').children)b.onclick=()=>setLv(+b.dataset.l);$('restart').onclick=()=>{BT.res=BT.res||{};playBattle(selTown)};
   setLv(clamp(+(store.get('l')??1),0,2)|0);setMode(store.get('m')==='b'?'b':'d')}
 function setLv(i){lvSel=i;store.set('l',i);for(const b of $('segl').children)b.setAttribute('aria-pressed',+b.dataset.l===i);selectTown(selTown)}
-function setMode(m){gmode=m;store.set('m',m);$('menu').dataset.m=m;for(const b of $('segm').children)b.setAttribute('aria-pressed',b.dataset.m===m);const pc=!isTouch();$('how').textContent=m==='b'?pc?'WASD 移動　マウス ねらう　クリック 撃つ　右クリック 構える　R 弾こめ　C しゃがむ　スペース ジャンプ　4 回復':'20人で戦い、最後まで残れば優勝。左のスティックで動き、なぞって ねらう。円の外は体力がへる':HOWD;selectTown(selTown)}
+function setMode(m){gmode=m;store.set('m',m);$('menu').dataset.m=m;for(const b of $('segm').children)b.setAttribute('aria-pressed',b.dataset.m===m);const pc=!isTouch();$('how').textContent=m==='b'?pc?'WASD 移動　マウス ねらう　クリック 撃つ　右クリック 構える　R 弾こめ　C しゃがむ　スペース ジャンプ　4 回復　E 銃を交換　1・2 持ちかえ　Tab 地図':'20人で戦い、最後まで残れば優勝。左のスティックで動き、なぞって ねらう。円の外は体力がへる':HOWD;selectTown(selTown)}
