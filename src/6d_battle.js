@@ -9,7 +9,7 @@ const WP={
  ar:{n:'アサルトライフル',s:'アサルト',dmg:22,rpm:600,mag:30,rl:2.2,hip:2.2,ads:.40,blm:.15,kick:.0058,r0:42,r1:150,pref:27,vol:1,len:.70},
  sg:{n:'ショットガン',dmg:11,pel:8,rpm:72,mag:6,rl:2.5,hip:3.2,ads:2.5,blm:0,kick:.030,r0:9,r1:30,pref:7,vol:1.25,len:.71},
  sr:{n:'スナイパーライフル',s:'スナイパー',dmg:84,rpm:42,mag:5,rl:2.8,hip:4.2,ads:.03,blm:0,kick:.034,r0:140,r1:300,pref:52,vol:1.35,len:.95}},GKS=Object.keys(WP);
-const LV=[{n:'やさしい',err:2.7,react:[.9,1.6],see:58,dmg:.55,burst:[2,4],rest:[.9,1.7],crowd:1},{n:'ふつう',err:1.75,react:[.5,1.0],see:75,dmg:.8,burst:[3,6],rest:[.55,1.15],crowd:2},{n:'むずかしい',err:1.1,react:[.25,.55],see:95,dmg:1,burst:[4,9],rest:[.3,.7],crowd:4}];
+const LV=[{n:'やさしい',err:2.7,react:[.9,1.6],see:58,dmg:.55,burst:[2,4],rest:[.9,1.7],crowd:1,safe:25},{n:'ふつう',err:1.75,react:[.5,1.0],see:75,dmg:.8,burst:[3,6],rest:[.55,1.15],crowd:2,safe:12},{n:'むずかしい',err:1.1,react:[.25,.55],see:95,dmg:1,burst:[4,9],rest:[.3,.7],crowd:4,safe:4}];
 const BNAME=['カラス','ハヤブサ','ミケ','ゴンタ','ラムネ','ワサビ','モグラ','サンダー','キナコ','ダイフク','ウメボシ','ペンギン','カミナリ','ポンズ','マグロ','ミント','オニギリ','トンボ','シラタマ','カボチャ','ヒグマ','ツバメ','ソーダ','アンズ'];
 const BCOL=['#5f6b48','#7d6f4e','#4a5a6c','#6b6b66','#6d5138','#3f5a4a','#8a7f62','#4d4f57','#5a4a5e','#77684a','#3e4f63','#66704f'];
 const rnf=(a,b)=>a+Math.random()*(b-a),pickF=a=>a[Math.random()*a.length|0]; // 試合の乱数（街づくりの乱数 rnd とは別）

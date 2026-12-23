@@ -16,9 +16,11 @@ function goB(b,x,z,why,o){if(pathN<=0){b.thinkT=.03;return false}pathN--;const p
 function followB(b,sp,dt){const p=b.path;if(!p)return false;const e=p.length-1;if((b.lookT-=dt)<=0){b.lookT=.22;let j=min(e,b.pi+16);while(j>b.pi&&!walkLine(b.x,b.z,p[j][0],p[j][1]))j--;b.pi=j}const q=p[b.pi],dx=q[0]-b.x,dz=q[1]-b.z,d=hypot(dx,dz)||1e-3;if(d<.55){if(b.pi>=e){b.path=null;return false}b.pi++}b.mx=dx/d*sp;b.mz=dz/d*sp;return true}
 const randIn=(c,r)=>{let b=null;for(let i=0;i<40;i++){const a=Math.random()*TAU,d=sqrt(Math.random())*r,[x,z]=clampB(c.x+cos(a)*d,c.z+sin(a)*d),q=cellB(x,z);if(q>=0&&BM.W[q]===1)return[x,z];b=nearB(x,z)}return[cxB(b),czB(b)]};
 
+/* 降りてすぐの自分は、自分から撃たないかぎり ねらわれない（LV の safe 秒） */
+const freshP=()=>{const p=BF[0];return BT.t-(p.landT||0)<LV[BT.lv].safe&&!(p.fireT>p.landT)};
 /* 見る：近い相手から順に、見えるか確かめる */
 function senseB(b){const L=LV[BT.lv],R=L.see*(timeIdx===2?.72:1)*(gunF(b).k==='sr'?1.3:1),c=[];let crowd=0;for(const f of BF)if(f.i&&f.alive&&f.tar===BF[0]&&f.vis&&f!==b)crowd++;
-  for(const f of BF){if(f===b||!f.alive||f.st!=='go')continue;const dx=f.x-b.x,dz=f.z-b.z,d=hypot(dx,dz);if(d>R)continue;const hot=b.by===f&&BT.t-b.byT<5,mine=b.tar===f,a=abs(angDiff(atan2(dx,dz),b.yaw));if(a>1.2&&d>(f.cr>.5||f.v<2?4:8)&&!hot&&!(mine&&b.vis))continue;if(!mine&&!hot&&d>R*(f.cr>.5?.5:f.v<.5?.8:1))continue;if(f.i===0&&!hot&&crowd>=L.crowd&&d>14)continue;c.push([d*(hot?.5:1)*(mine?.65:1),f])}
+  for(const f of BF){if(f===b||!f.alive||f.st!=='go')continue;const dx=f.x-b.x,dz=f.z-b.z,d=hypot(dx,dz);if(d>R)continue;const hot=b.by===f&&BT.t-b.byT<5,mine=b.tar===f,a=abs(angDiff(atan2(dx,dz),b.yaw));if(a>1.2&&d>(f.cr>.5||f.v<2?4:8)&&!hot&&!(mine&&b.vis))continue;if(!mine&&!hot&&d>R*(f.cr>.5?.5:f.v<.5?.8:1))continue;if(f.i===0&&!hot&&(crowd>=L.crowd&&d>14||freshP()))continue;c.push([d*(hot?.5:1)*(mine?.65:1),f])}
   c.sort((a,b)=>a[0]-b[0]);const x=b.x,z=b.z,y=headY(b)-.05;let t=null;for(let i=0;i<c.length&&i<4&&!t;i++){const f=c[i][1];if(seeB(x,y,z,f.x,chestY(f),f.z)){t=f;b.hd=0}else if(seeB(x,y,z,f.x,headY(f),f.z)){t=f;b.hd=1}}
   if(t){if(b.tar!==t||BT.t-b.visT>2.5){b.tar=t;b.seeT=BT.t;b.react=rnf(...L.react)*(b.by===t&&BT.t-b.byT<4?.55:1);b.err=3;b.brst=0}b.vis=true;b.visT=BT.t;b.lx=t.x;b.lz=t.z}else{b.vis=false;if(b.tar&&(!b.tar.alive||BT.t-b.visT>6))b.tar=null}}
 /* 銃の音を聞く */
