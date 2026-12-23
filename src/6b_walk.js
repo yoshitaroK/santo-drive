@@ -38,7 +38,8 @@ function walkStep(dt){const k=input.keys,w=WK;w.yaw=angDiff(w.yaw+lookY,0);w.pit
   w.far=!key&&m>(w.far?.86:.97);const mud=depthN(me.x,me.z)>.3,run=m>.4&&(w.run||k.Shift||w.far),tv=m?(run?5.6:lerp(.7,1.9,(m-.14)/.86))*(mud?.5:1):0,sy=sin(w.yaw),cy=cos(w.yaw),tx=m?(sy*iy-cy*ix)/l*tv:0,tz=m?(cy*iy+sy*ix)/l*tv:0;
   const ax=tx-w.vx,az=tz-w.vz,al=hypot(ax,az),am=dt*(w.air?4:m?13:20),q=al>am?am/al:1;w.vx+=ax*q;w.vz+=az*q;
   // 壁・車・人をよけて進む。海や川には出ない
-  const x0=me.x,z0=me.z,p={x:x0+w.vx*dt,z:z0+w.vz*dt};for(let i=0;i<3;i++)if(!(wPush(p,.3)+wMine(p,.3)+wCars(p,.36,c=>{if(c.v>.2)c.hit=max(c.hit,.7)})))break;
+  const x0=me.x,z0=me.z,p={x:x0+w.vx*dt,z:z0+w.vz*dt};let i=0;for(;i<3;i++)if(!(wPush(p,.3)+wMine(p,.3)+wCars(p,.36,c=>{if(c.v>.2)c.hit=max(c.hit,.7)})))break;
+  if(i>2&&wPush({...p},.3)>.03&&wPush({x:x0,z:z0},.3)<.03){p.x=x0;p.z=z0} // 体の幅よりせまい すき間には、押し込まない
   for(const o of peds)if(o.on){const dx=p.x-o.x-o.ox,dz=p.z-o.z-o.oz,d=hypot(dx,dz);if(d<.5&&d>.01){const s=(.5-d)*.7;p.x+=dx/d*s;p.z+=dz/d*s}}
   if(!wDry(p.x,p.z)&&wDry(x0,z0)){if(wDry(p.x,z0))p.z=z0;else if(wDry(x0,p.z))p.x=x0;else{p.x=x0;p.z=z0}}
   me.x=p.x;me.z=p.z;const rx=(p.x-x0)/dt,rz=(p.z-z0)/dt,rv=hypot(rx,rz),wv=hypot(w.vx,w.vz);if(rv<wv-.05){w.vx=rx;w.vz=rz}me.v=min(rv,wv);me.vx=w.vx;me.vz=w.vz;

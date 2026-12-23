@@ -167,7 +167,7 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   {const R=ringB(12.6,170),n=R.length,G=q=>PORTB.open&&q[0]<-128&&q[1]>PORTB.z0&&q[1]<PORTB.z1,K=q=>[PORTB.x-.7,q[1]<(PORTB.z0+PORTB.z1)/2?PORTB.z0+.3:PORTB.z1-.3];for(let i=0;i<n;i++){let a=R[i],b=R[(i+1)%n];const ga=G(a),gb=G(b);if(ga&&gb)continue;if(ga)a=K(b);else if(gb)b=K(a);const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(-(b[1]-a[1]),b[0]-a[0]);if(roadDist(x,z)<8){let ok=0;for(let j=0;j<8;j++){const f=(j+.5)/8,X=lerp(a[0],b[0],f),Z=lerp(a[1],b[1],f);if(roadDist(X,Z)>=1.5){solid(X,Z,L/8+.3,.9,r);ok++}}if(ok<8)continue}else solid(x,z,L+.5,.9,r);const g=B('prop',x,z),y=hB(a[0],a[1]),y1=hB(b[0],b[1]),k=lin('#8a6a48');g.cyl(a[0],y-.2,a[1],.09,.08,1.25,k,6);const ym=(y+y1)/2;for(const h of[.52,.92]){g.beam([a[0],y+h,a[1]],[x,ym+h-.13,z],.045,lin('#cdb88e'));g.beam([x,ym+h-.13,z],[b[0],y1+h,b[1]],.045,lin('#cdb88e'))}}}
   // 街道が浜をわたる所（島の東と西の入口）の両側にも柵
   const railB=(e,s0,s1,o)=>{for(const k of[1,-1]){let p=null;const n=max(1,round(abs(s1-s0)/3));for(let i=0;i<=n;i++){const q=offs(e.poly.at(lerp(s0,s1,i/n)),k*o),g=B('prop',q[0],q[1]);g.box(q[0],-1.4,q[1],.22,2.35,.22,0,lin('#8a6a48'));if(p){for(const h of[.45,.85])g.beam([p[0],h,p[1]],[q[0],h,q[1]],.12,lin('#b08c5e'));solid((p[0]+q[0])/2,(p[1]+q[1])/2,hypot(q[0]-p[0],q[1]-p[1])+.4,.7,atan2(-(q[1]-p[1]),q[0]-p[0]))}p=q}}};
-  for(const e of t.edges)if(e.cls===3&&!e.sw){if(abs(e.a.x+160)<2)railB(e,0,20,6.3);if(abs(e.b.x-240)<2)railB(e,e.len-24,e.len,7.7)}for(const e of by(7))railB(e,e.len-7,e.len,6.4);for(const e of by(8))railB(e,e.len-7,e.len,7.8);
+  for(const e of t.edges)if(e.cls===3&&!e.sw){if(abs(e.a.x+160)<2)railB(e,0,24.6,6.3);if(abs(e.b.x-240)<2)railB(e,e.len-24,e.len,7.7)}for(const e of by(7))railB(e,e.len-7,e.len,6.4);for(const e of by(8))railB(e,e.len-7,e.len,7.8);
   // 北の高い砂丘と岩のふもとは、登れないところで止まる
   {let p=null;for(let x=-108;x<=166;x+=6){let z=-738;while(z>-775&&hB(x,z)<2.6)z-=1;if(z<=-775){p=null;continue}if(p)solid((p[0]+x)/2,(p[1]+z)/2-1,hypot(x-p[0],z-p[1])+1.2,2,atan2(-(z-p[1]),x-p[0]));p=[x,z]}}
   // 国境の門（西と東）
@@ -181,6 +181,8 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   {const g=B('solid',75,-400);g.box(75,9.4,-399.6,11.4,1.3,.3,0,lin('#e8e2d2'),{b:1});for(let i=0;i<6;i++)g.box(70.3+i*1.9,9.5,-399.8,.95,1.1,.3,0,lin('#d8502a'));for(const o of[-5,5]){B('prop',75+o,-399).cyl(75+o,9.4,-399,.08,.06,2.2,lin('#5a5e62'),6);glow(75+o,11.8,-399,5,'#ff3a22')}}
   // 前からの街の橋のたもと：壁と手すりのあいだの細いすき間をふさぐ（見た目は変えない）
   for(const e of edges)if(e.bridge)for(const k in TOWN)if(TOWN[k].slabs[0]&&k!=='B'&&k!=='N'){let p=null;for(let s=-3;s<=e.len+3;s+=.5){const u=clamp(s,0,e.len),q=e.poly.at(u);q.x+=q.dx*(s-u);q.z+=q.dz*(s-u);const i=TOWN[k].slabs.some(v=>inPoly(v,q.x,q.z));if(p!==null&&i!==p)for(const m of[1,-1]){const c=offs(q,m*(e.w/2+e.sw+1.55));solid(c[0],c[1],4.4,2.4,atan2(-q.dz,q.dx))}p=i}}
+  // 岸の壁と橋の手すりの間に残っていたすき間（新潟風の東の岸、上海風の南の岸）を、岸の壁と同じ形でふさぐ
+  for(const[x0,z0,x1,z1]of[[189.7,782.7,192.9,782.9],[189.7,767.4,191.8,766.9],[574.4,540,570.7,542.1],[570.7,542.1,568.8,545],[549.8,540,553.3,539.9]]){const x=(x0+x1)/2,z=(z0+z1)/2,l=hypot(x1-x0,z1-z0),r=atan2(-(z1-z0),x1-x0);B('solid',x,z).box(x,-4,z,l+.3,4.7,.5,r,lin('#b3aea2'),{ao:.7});solid(x,z,l+.4,1,r)}
   farB()}
 /* 海の向こう（北）の大砂漠と台地 */
 function farB(){cur='F';const zr=x=>290-sqrt(1285*1285-(x-150)*(x-150))+10*sin(x/60),X0=-430,NX=31,NZ=17,g=B('soilB',150,-1200),b=g.n,k=lin('#cfa574'),P=[];
