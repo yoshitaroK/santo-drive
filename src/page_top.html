@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>三都ドライブ</title>
-<meta name="claude:search" content="街を車で走る3Dドライブゲーム。東京風・ロンドン風・ワシントンDC風・新潟風の田舎・上海風の5つの街が橋でつながり、信号、歩行者、ほかの車がいる道を走る。スマホは画面のボタン、パソコンは矢印キー。朝・夕方・夜、視点、ミニマップを切り替えられる。city driving simulator, open world.">
-<meta name="description" content="東京風・ロンドン風・ワシントンDC風・新潟風・上海風の5つの街を、車で自由に走れる3Dドライブゲーム。スマホでもパソコンでも、ブラウザだけで遊べます。">
+<meta name="claude:search" content="街を車で走る3Dドライブゲーム。東京風・ロンドン風・ワシントンDC風・新潟風の田舎・上海風・バルカ共和国（砂漠）の6つの場所が橋でつながり、信号、歩行者、ほかの車がいる道を走る。スマホは画面のボタン、パソコンは矢印キー。朝・夕方・夜、視点、ミニマップを切り替えられる。city driving simulator, open world.">
+<meta name="description" content="東京風・ロンドン風・ワシントンDC風・新潟風・上海風・バルカ共和国（砂漠）の6つの場所を、車で自由に走れる3Dドライブゲーム。スマホでもパソコンでも、ブラウザだけで遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="三都ドライブ">
-<meta property="og:description" content="東京風・ロンドン風・ワシントンDC風・新潟風・上海風の5つの街を、車で自由に走れる3Dドライブゲーム。スマホでもパソコンでも、ブラウザだけで遊べます。">
+<meta property="og:description" content="東京風・ロンドン風・ワシントンDC風・新潟風・上海風・バルカ共和国（砂漠）の6つの場所を、車で自由に走れる3Dドライブゲーム。スマホでもパソコンでも、ブラウザだけで遊べます。">
 <meta property="og:url" content="https://yoshitarok.github.io/santo-drive/">
 <meta property="og:image" content="https://yoshitarok.github.io/santo-drive/screenshots/tokyo.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 .town svg{width:34px;height:34px;margin:auto}
 .town b{font-weight:900;font-size:clamp(15px,4.2vw,20px);line-height:1.2}.town small{font-size:13px}
 .town[aria-pressed=true]{opacity:1;outline:4px solid #ffd23e;outline-offset:2px}
-.town.T{background:#0b4ea2}.town.L{background:#00603a}.town.D{background:#6b3a1e}.town.N{background:#3f7327}.town.S{background:#a3213a}.town.B{background:#9a5a1c}
+.town.T{background:#0b4ea2}.town.L{background:#00603a}.town.D{background:#6b3a1e}.town.N{background:#3f7327}.town.S{background:#a3213a}.town.B{background:#9a5a1c}.town.B b{word-break:keep-all;font-size:clamp(13px,3.7vw,20px)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0b1220b8;border-radius:12px;padding:4px}
 .seg button{min-height:44px;border-radius:9px;font-weight:700}
 .seg button[aria-pressed=true]{background:#fff;color:#10203a}
@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #load b{font-weight:900;font-size:34px}#bar{width:min(260px,70vw);height:12px;border-radius:6px;box-shadow:inset 0 0 0 2px #fff;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:#fff}
 @media(max-height:720px){.town{min-height:82px;padding:7px 6px}.town svg{width:28px;height:28px}.panel{gap:9px}}
-@media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(6,minmax(0,1fr))}.town{grid-column:auto}}
+@media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(6,minmax(0,1fr))}.town{grid-column:auto}.town b,.town.B b{font-size:clamp(14px,2.05vw,20px)}}
 @media(max-height:520px){#menu h1{font-size:34px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
  #tools{flex-direction:row;left:calc(12px + var(--sl))}#mapb{width:108px;height:108px}#warn{top:calc(16px + var(--st))}}
 @media(max-width:380px){#speed{width:88px;height:88px;bottom:calc(178px + var(--sb))}#speed b{font-size:32px;top:22px}#speed i{top:54px}}
@@ -127,7 +127,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 </div>
 
 <div id="menu" hidden>
-  <div><h1>三都ドライブ</h1><p class="lead">橋でつながった5つの街を、好きな時間に、好きな道で。</p></div>
+  <div><h1>三都ドライブ</h1><p class="lead">橋でつながった6つの場所を、好きな時間に、好きな道で。</p></div>
   <div class="panel">
     <div class="towns">
       <button class="town T" data-t="T" aria-pressed="true"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"><path d="M17 2v8M17 10L8 32M17 10l9 22M13 20h8M10.500 27h13"/></svg><b>東京風</b><small>左側通行</small></button>
