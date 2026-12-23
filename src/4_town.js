@@ -129,7 +129,7 @@ function tokyo(){cur='T';const t=TOWN.T;
   for(let i=0;i<900;i++){const x=rr(-140,140),z=rr(190,470),w=rr(6,13),d=rr(6,13);if(fits(t,x,z,0,w,d,1.5)){occupy(t,x,z,0,w,d);small({x,z,r:pick([0,PI/2,PI,-PI/2]),w:min(w,d),d:min(w,d),h:H(floor(rr(1,5))),house:1})}}
   // 高架道路（海の上を遠くまで続く）
   cur='X';const con=lin('#a7aaab'),con2=lin('#8a8e90');
-  for(let z=-1000;z<500;z+=50){const g=B('solid',75,z);g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
+  for(let z=-400;z<500;z+=50){const g=B('solid',75,z);g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
     if(z<140){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}}
   cur='T';for(const e of t.edges)if(e.med){const s0=e.tr[0]+9,s1=e.len-e.tr[1]-9,n=max(1,round((s1-s0)/24));for(let i=0;i<=n;i++){const q=e.poly.at(lerp(s0,s1,i/n)),g=B('solid',q.x,q.z);g.box(q.x,0,q.z,1.7,6.8,1.7,0,con2,{ao:.75});g.box(q.x,6.5,q.z,9,1.05,1.9,0,con2,{b:1});g.box(q.x,.3,q.z,1.76,1.2,1.76,0,YEL);solid(q.x,q.z,2,2);
       const a=q.x-3.4;for(const X of[q.x-4.6,q.x+4.6]){B('prop',X,q.z).box(X,7.3,q.z+6,1.2,.12,.3,0,lin('#fff2cf'),{e:1.6,b:1});glow(X,7.2,q.z+6,3.4,'#ffdf9e');pool(X,q.z+6,6.5,'#ffcf8a',.6)}}}
