@@ -49,7 +49,7 @@ function shipGeo(){const p=new Geo(),c=new Geo(),W=lin('#f2f4f3'),NV=lin('#17427
   p.box(2.45,8.7,3.2,.18,.3,.3,0,lin('#ff2a1a'),{e:3,b:1});p.box(-2.45,8.7,3.2,.18,.3,.3,0,lin('#2aff6a'),{e:3,b:1});p.box(0,4.2,-5.72,.3,.2,.1,0,lin('#ffffff'),{e:1.6});
   // 船首の錨、ひっかき柱
   for(const s of[-1,1]){p.box(s*3.0,1.9,10.2,.1,.7,.5,.4*s,lin('#23272a'));for(const z of[-11.6,8.6])p.cyl(s*3.2,2.72,z,.13,.13,.5,lin('#2d3236'),8)}
-  const n=new Geo();for(const s of[1,-1]){const z0=s>0?9.6:6.2,z1=s>0?6.2:9.6,x=z=>(z>7?lerp(3.82,3.2,(z-7)/3):3.95)+.03;n.quad([s*x(z0),2.75,z0],[s*x(z1),2.75,z1],[s*x(z1),3.4,z1],[s*x(z0),3.4,z0],[.5,.5,.5],SG.maru)}n.quad([1.7,1.75,-13.03],[-1.7,1.75,-13.03],[-1.7,2.4,-13.03],[1.7,2.4,-13.03],[.5,.5,.5],SG.maru);
+  const n=new Geo();for(const s of[1,-1]){const z0=s>0?9.6:6.2,z1=s>0?6.2:9.6,x=z=>(z>7?lerp(3.82,3.2,(z-7)/3):3.95)+.03;n.quad([s*x(z0),2.75,z0],[s*x(z1),2.75,z1],[s*x(z1),3.4,z1],[s*x(z0),3.4,z0],[.13,.13,.13],SG.maru)}n.quad([1.7,1.75,-13.03],[-1.7,1.75,-13.03],[-1.7,2.4,-13.03],[1.7,2.4,-13.03],[.13,.13,.13],SG.maru);
   return[c,p,n]}
 const shipGlow=[[2.6,8.85,3.3,5,'#ff2a1a'],[-2.6,8.85,3.3,5,'#22ff66'],[0,10.4,1.1,7,'#fff2d0'],[0,4.4,-5.8,4,'#ffffff'],[0,4.9,-4.4,7,'#ffdca0'],[0,4.9,5.4,7,'#ffdca0'],[3.4,6.5,0,8,'#ffc98a'],[-3.4,6.5,0,8,'#ffc98a']];
 const npcB=[];let npcM=null;
@@ -101,7 +101,7 @@ RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
     let nv=v+a*dt;if(!g&&!b&&abs(nv)<.03)nv=0;if(b&&!g&&v>.3&&nv<0)nv=0;me.ax=a;
     me.yr+=(input.steer*(.12+.24*min(1,abs(v)/8))-me.yr)*min(1,dt*1.7);me.h-=me.yr*dt;me.fx=sin(me.h);me.fz=cos(me.h);
     const lat=(me.vx*-me.fz+me.vz*me.fx)*exp(-dt*1.5);me.vx=me.fx*nv-me.fz*lat;me.vz=me.fz*nv+me.fx*lat;me.x+=me.vx*dt;me.z+=me.vz*dt;
-    for(let n=0;n<2;n++)for(const o of SHIP.off)for(const q of seaNear(me.x+me.fx*o,me.z+me.fz*o))shipPush(o,q,SHIP.r-(abs(o)>9?.9:0));
+    for(let n=0;n<5;n++)for(const o of SHIP.off)for(const q of seaNear(me.x+me.fx*o,me.z+me.fz*o))shipPush(o,q,SHIP.r-(abs(o)>9?.9:0));
     if(onLand(me.x,me.z)){Object.assign(me,seaGood);me.fx=sin(me.h);me.fz=cos(me.h);me.vx=me.vz=0;me.v=0;return}else{seaGood.x=me.x;seaGood.z=me.z;seaGood.h=me.h}
     // 海の外れ：知らせて、内がわへ向きを戻す
     const e=ringD(me.x,me.z);if(e>0){const ux=(me.x-FAR.x),uz=(me.z-FAR.z),l=hypot(ux,uz),nx=ux/l,nz=uz/l,vn=me.vx*nx+me.vz*nz;if(vn>0){me.vx-=nx*vn*min(1,dt*(1+e*.4));me.vz-=nz*vn*min(1,dt*(1+e*.4))}if(e>18){me.x-=nx*(e-18);me.z-=nz*(e-18)}me.h+=clamp(angDiff(atan2(-ux,-uz),me.h),-.55*dt,.55*dt);if(seaWarn<=0){seaWarn=6;toast('海のはずれです','船の向きを、街の方へ戻します','#0b4ea2')}}
