@@ -38,8 +38,8 @@ function assist(p,dt){if((FI.asT-=dt)<=0){FI.asT=.09;let b=null,bs=.085;const c=
 function fightCam(dt){const p=BF[0];if(!p)return;const sc=FI.aim&&p.aimT&&gunIs('sr')&&p.alive&&p.st==='go',a=FI.z+=((FI.aim&&p.alive&&p.aimT?1:0)-FI.z)*min(1,dt*13),sy=sin(p.yaw),cy=cos(p.yaw),fall=p.st!=='go';let z=lerp(1,1.42,a);BT.fp=sc&&a>.62;if(BT.fp)z=4.4;const fv=2*Math.atan(Math.tan(fov0*PI/360)/z)*180/PI;if(abs(camera.fov-fv)>.02){camera.fov=fv;camera.updateProjectionMatrix()}
   FI.cy+=(p.y-FI.cy)*(fall?1:min(1,dt*(p.air?22:16)));FI.shk*=exp(-dt*14);const pit=p.pit-(p.rec*.0)*1,cp=cos(pit),sp=sin(pit),fx=sy*cp,fy=-sp,fz=cy*cp;
   if(BT.fp){eye.set(p.x+sy*.12,FI.cy+lerp(1.68,1.18,p.cr),p.z+cy*.12);camera.position.copy(eye);look.set(eye.x+fx*10,eye.y+fy*10,eye.z+fz*10)}
-  else{const D=!p.alive?5:fall?lerp(5.2,8.6,p.ch):lerp(2.75,1.75,a)*(camera.aspect<1?1.15:1),M=fall||!p.alive?0:lerp(.56,.60,a)*(camera.aspect<1?.6:1),H=fall?lerp(.6,2.2,p.ch):!p.alive?1:lerp(1.62,1.16,p.cr)+(a*-.02),y=FI.cy+H;let s=M?min(M,max(0,rayB(p.x,y,p.z,-cy,0,sy,M+.25,true)-.22)):0;FI.sh=s<FI.sh?s:FI.sh+(s-FI.sh)*min(1,dt*7);const X=p.x-cy*FI.sh,Z=p.z+sy*FI.sh,d=min(D,max(.25,rayB(X,y,Z,-fx,-fy,-fz,D+.3,true)-.28));FI.d=d<FI.d?d:FI.d+(d-FI.d)*min(1,dt*5);
-    const ex=X-fx*FI.d,ez=Z-fz*FI.d,ey=max(gyB(ex,ez)+.22,y-fy*FI.d);camera.position.set(ex,ey+FI.shk*.012*sin(BT.t*90),ez);look.set(ex+fx*20,ey+fy*20,ez+fz*20);p.hide=FI.d<.62}
+  else{const D=!p.alive?5:fall?lerp(5.2,8.6,p.ch):lerp(2.75,1.75,a)*(camera.aspect<1?1.15:1),M=fall||!p.alive?0:lerp(.56,.60,a)*(camera.aspect<1?.6:1),H=fall?lerp(.6,2.2,p.ch):!p.alive?1:lerp(1.62,1.16,p.cr)+(a*-.02),y=FI.cy+H;let s=M?min(M,max(0,rayB(p.x,y,p.z,-cy,0,sy,M+.25,true)-.22)):0;FI.sh=s<FI.sh?s:FI.sh+(s-FI.sh)*min(1,dt*7);const X=p.x-cy*FI.sh,Z=p.z+sy*FI.sh,L=rayB(X,y,Z,-fx,-fy,-fz,D+.3,true),d=min(D,max(L-.28,min(.25,max(0,L-.04))));/* 壁が近くても、必ず壁の手前で止まる */FI.d=d<FI.d?d:FI.d+(d-FI.d)*min(1,dt*5);
+    const ex=X-fx*FI.d,ez=Z-fz*FI.d,ey=max(gyB(ex,ez)+.22,y-fy*FI.d);camera.position.set(ex,ey+FI.shk*.012*sin(BT.t*90),ez);look.set(ex+fx*20,ey+fy*20,ez+fz*20);p.hide=FI.d<.66}
   camera.lookAt(look)}
 
 /* ---- 画面の表示 ---- */
@@ -96,7 +96,7 @@ RIDE.fight={views:['','','',''],step:fightStep,cam:fightCam,
   end(){BT.on=BT.fp=false;BF.length=0;BT.items=[];BT.z=null;hideFighters();hideRes();heroG.visible=true;document.exitPointerLock?.();$('mapb').classList.remove('big');$('mapb').setAttribute('aria-label','地図と街の選択を開く');townUI(curTown||'T')},
   back(){}};
 /* いま持っている銃と交換する */
-function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:'持ちかえる：'+(WP[b.k].s||WP[b.k].n),go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
+function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:'持ちかえる：'+(WP[b.k].s||WP[b.k].n)+(isTouch()?'':'（E）'),go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
 function playBattle(k){const back=BT.on&&ride==='fight'&&BT.k===k&&BT.lv===lvSel&&!BT.res;const show=()=>{playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;resize();if(!isTouch())lockM()};if(back){show();return}
   $('load').hidden=false;$('lmsg').textContent='バトルの用意をしています';$('bar').firstElementChild.style.width='60%';setTimeout(()=>{try{goTown(k);curTown=k;makeFighters();startB(k,lvSel);for(const f of BF)f.rgb=lin(f.col);setRide('fight');fightStep(.001);const s=TOWN[k];show();$('place').style.background='#10203ad9';U.uGlow.value.setRGB(...s.glow);envT_=0;toast('バトル開始',isTouch()?'スティックで、降りる所をえらぶ':'WASDで、降りる所をえらぶ','#10203ae6')}finally{$('load').hidden=true}},40)}
 /* PC：マウスで見回す。使えないブラウザでは、ドラッグで見回す */

@@ -153,9 +153,9 @@ function makeFighters(){if(figM)return;figD=new Float32Array(BTW*FMAX*4);figTex=
 const _g4=new T.Matrix4(),_b4=new T.Matrix4(),setM=(m,a)=>m.set(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7],a[8],a[9],a[10],a[11],0,0,0,1),pfP={};
 /* 兵士の形を計算して、骨の絵と銃の場所に書く */
 function drawFighters(dt){if(!figM)return;const cp=camera.position,zm=camera.projectionMatrix.elements[5]/1.88,near_=20*max(1,zm);for(const m of figM)m.count=0;for(const k in gunIM)gunIM[k].count=0;chuteM.count=0;camera.getWorldDirection(vw);
-  for(const f of BF){if(!f.alive&&f.diss>=1||f.hide&&f.i)continue;const X=f.x-cp.x,Y=f.y+1-cp.y,Z=f.z-cp.z,d=hypot(X,Y,Z),front=X*vw.x+Y*vw.y+Z*vw.z>-3,sh=d<42;if(!(front&&d<330*max(1,zm*.6))&&!sh)continue;
+  for(const f of BF){if(!f.alive&&f.diss>=1)continue;const X=f.x-cp.x,Y=f.y+1-cp.y,Z=f.z-cp.z,d=hypot(X,Y,Z),front=X*vw.x+Y*vw.y+Z*vw.z>-3,sh=d<42;if(!(front&&d<330*max(1,zm*.6))&&!sh)continue;
     Object.assign(pfP,{ph:f.ph,amp:f.amp,rn:f.rn*(1-f.cr),cr:f.cr,air:f.airK||0,lg:f.lg,bk:f.bk,aim:f.aim,pit:f.pit,rec:f.rec,rl:f.rl,hurt:f.hurt,fall:f.fall,ch:f.ch*(f.st==='go'?0:1),k:gunF(f).k,t:f.t,heal:f.heal>0?1:0,ty:0});const{M,G}=poseFighter(pfP),o=f.i*BTW*4;for(let b=0;b<NBO;b++)figD.set(M[b],o+b*12);figD[o+180]=f.diss;f.G=G.slice();f.drawn=BT.n;
-    _b4.makeRotationY(f.h).setPosition(f.x,f.y,f.z);const put=m=>{const i=m.count++;m.setMatrixAt(i,_b4);m.instanceColor.setXYZ(i,...f.rgb);m.geometry.attributes.iId.setX(i,f.i)},see=!(f.i===0&&BT.fp);
+    _b4.makeRotationY(f.h).setPosition(f.x,f.y,f.z);const put=m=>{const i=m.count++;m.setMatrixAt(i,_b4);m.instanceColor.setXYZ(i,...f.rgb);m.geometry.attributes.iId.setX(i,f.i)},see=!(f.i===0&&(BT.fp||f.hide)); // 自分は、スコープをのぞくときと、カメラが近すぎるときは描かない（影は残す）
     if(front&&see)put(figM[d<near_?0:1]);if(sh)put(figM[2]);
     if(f.alive&&see&&d<160*max(1,zm)){const m=gunIM[gunF(f).k];if(m.count<110){setM(_g4,G).premultiply(_b4);m.setMatrixAt(m.count++,_g4)}}
     if(f.ch>.02&&f.st!=='go'&&f.alive){const i=chuteM.count++,k=f.ch,e=.25+.75*k;_g4.makeScale(e,.35+.65*k,e).setPosition(0,(1-k)*.6,0).premultiply(_b4);chuteM.setMatrixAt(i,_g4);chuteM.instanceColor.setXYZ(i,...f.rgb)}}
