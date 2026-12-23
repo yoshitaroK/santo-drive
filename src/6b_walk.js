@@ -2,12 +2,12 @@
    歩く人の体は、街の歩行者と同じ本物の人体の動き（PEDS）。近くで見るので、立つ・歩く・走るを毎コマ混ぜて形を作る。
    足がすべって見えないように、進んだ長さの分だけ足を動かす（WSTR = 1まわり（2歩）で進む長さ。体のデータから測った）
    歩けるのは、島の上（TOWN[k].slabs）と、道・橋の上だけ。海と川には出られない */
-const WK={yaw:0,pit:.1,run:false,far:false,hop:false,sp:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,t:0,step:0,seen:false};
+const WK={yaw:0,pit:.1,run:false,far:false,hop:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,t:0,step:0,seen:false};
 const WKIND=2,WSTR=1.456,WRSTR=2.55,WPH=.157;let wkM=null,wkD=null; // WPH: 足が体の真下を通るときの、動きの番号
 function makeWalker(){const K=pedM[WKIND];if(!K)return;const u=K.m.material.uniforms,v=u.uVat.value.x,f=u.uVat.value.z,P=u.tPos.value.image.data,N=u.tNor.value.image.data,G=K.m.geometry,uv=G.attributes.uv.array,F=n=>new Float32Array(n),S=F(v*3),SN=F(v*3),W=F(v*f*3),WN=F(v*f*3),Q=F(v*f*3),QN=F(v*f*3),C=F(v*3);
   for(let i=0;i<v;i++)for(let j=0;j<3;j++){S[i*3+j]=P[(f*v+i)*4+j];SN[i*3+j]=N[(f*v+i)*4+j];for(let k=0;k<f;k++){W[(k*v+i)*3+j]=P[(k*v+i)*4+j];WN[(k*v+i)*3+j]=N[(k*v+i)*4+j]}}
   // 走る形：歩く動きを大きくして、ひじを曲げる（腕は、絵の中の場所で見分ける）
-  const arm=[];for(let i=0;i<v;i++){const a=uv[i*2],b=uv[i*2+1],sl=a>.6185&&a<.666&&(b>.8||(b>.53&&b<.695)),hand=a>.695&&a<.7305&&b>.75&&b<.8,sw=a>.5&&a<.6185&&b>.795;arm.push(sl||hand?(S[i*3]>0?1:-1):0);const c=sl||sw?[5.2,.42,.28]:[1,1,1];for(let j=0;j<3;j++)C[i*3+j]=c[j]} // 服は、車と同じ赤
+  const arm=[];for(let i=0;i<v;i++){const a=uv[i*2],b=uv[i*2+1],y=S[i*3+1],up=y>.72&&y<1.47,sl=up&&a>.6185&&a<.666&&(b>.8||(b>.53&&b<.695)),hand=up&&a>.695&&a<.7305&&b>.75&&b<.8,sw=up&&a>.5&&a<.6185&&b>.795;arm.push(sl||hand?(S[i*3]>0?1:-1):0);const c=sl||sw?[5.2,.42,.28]:[1,1,1];for(let j=0;j<3;j++)C[i*3+j]=c[j]} // 服は、車と同じ赤
   const E=1.085;for(let k=0;k<f;k++){const el={1:[0,0,0],'-1':[0,0,0]};
     for(let i=0;i<v;i++){const o=(k*v+i)*3,y0=S[i*3+1],up=clamp((y0-.75)/.5,0,1),kz=lerp(1.34,1.12,up);Q[o]=S[i*3]+(W[o]-S[i*3])*1.1;let dy=W[o+1]-y0;if(dy>0&&y0<.7)dy*=1.75;Q[o+1]=y0+dy;Q[o+2]=S[i*3+2]+(W[o+2]-S[i*3+2])*(arm[i]?1.25:kz);for(let j=0;j<3;j++)QN[o+j]=WN[o+j];if(arm[i]&&abs(y0-E)<.07){const e=el[arm[i]];e[0]+=Q[o+1];e[1]+=Q[o+2];e[2]++}}
     for(let i=0;i<v;i++)if(arm[i]){const o=(k*v+i)*3,e=el[arm[i]],h=clamp((E+.05-S[i*3+1])/.1,0,1)*1.32,ey=e[0]/e[2],ez=e[1]/e[2],c=cos(h),s=sin(h),y=Q[o+1]-ey,z=Q[o+2]-ez,ny=QN[o+1],nz=QN[o+2];Q[o+1]=ey+y*c+z*s;Q[o+2]=ez-y*s+z*c;QN[o+1]=ny*c+nz*s;QN[o+2]=-ny*s+nz*c;Q[o]-=arm[i]*.05*clamp((E-S[i*3+1])/.25,0,1)}}
@@ -43,7 +43,7 @@ function walkStep(dt){const k=input.keys,w=WK;w.yaw=angDiff(w.yaw+lookY,0);w.pit
   me.x=p.x;me.z=p.z;const rx=(p.x-x0)/dt,rz=(p.z-z0)/dt,rv=hypot(rx,rz),wv=hypot(w.vx,w.vz);if(rv<wv-.05){w.vx=rx;w.vz=rz}me.v=min(rv,wv);me.vx=w.vx;me.vz=w.vz;
   if(m&&wv>.05)me.h=angDiff(me.h+angDiff(atan2(tx,tz),me.h)*min(1,dt*11),0);me.fx=sin(me.h);me.fz=cos(me.h);
   // ジャンプ
-  if((w.hop||(k[' ']&&!w.sp))&&!w.air&&!mud){w.air=true;w.vy=4.4;footSnd(.6)}w.hop=false;w.sp=!!k[' '];if(w.air){w.vy-=12*dt;w.jy+=w.vy*dt;if(w.jy<=0&&w.vy<0){w.jy=0;w.air=false;footSnd(1)}}
+  if(w.hop&&!w.air&&!mud){w.air=true;w.vy=4.4;footSnd(.6)}w.hop=false;if(w.air){w.vy-=12*dt;w.jy+=w.vy*dt;if(w.jy<=0&&w.vy<0){w.jy=0;w.air=false;footSnd(1)}}
   w.y+=(groundY(me.x,me.z)-w.y)*min(1,dt*13);me.y=w.y+w.jy;
   // 足の運び
   w.amp+=((w.air?1:min(1,me.v/.55))-w.amp)*min(1,dt*9);w.rn+=((w.air?1:clamp((me.v-2.3)/1.7,0,1))-w.rn)*min(1,dt*8);w.ph+=w.air?dt*1.2:me.v*dt/lerp(WSTR,WRSTR,w.rn)*TAU*(1+.3*w.rn*cos(2*(w.ph-WPH)));
