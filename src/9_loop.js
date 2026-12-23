@@ -4,7 +4,7 @@ function hud(dt){uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textCo
   $('wsvg').style.transform=`rotate(${input.steer*WMAX}rad)`;mapT-=dt;if(mapT<0){mapT=.06;drawMap()}
   const z=zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(TOWN[z].name+'へようこそ',TOWN[z].side<0?'左側通行です':'ここから右側通行です',TOWN[z].sign)}
   // 逆走のお知らせ
-  let bad=false;if(me.v>3){let bd=1e9,be=null,o=0,al=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=segD(me.x,me.z,a,b);if(d<bd){bd=d;be=e;const l=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;al=dx*me.fx+dz*me.fz;o=((me.x-a[0])*-dz+(me.z-a[1])*dx)}}}
+  let bad=false;if(ride==='car'&&me.v>3){let bd=1e9,be=null,o=0,al=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=segD(me.x,me.z,a,b);if(d<bd){bd=d;be=e;const l=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;al=dx*me.fx+dz*me.fz;o=((me.x-a[0])*-dz+(me.z-a[1])*dx)}}}
       if(be&&be.cls>1&&bd<be.w/2){if(be.ring)bad=al<-.6;else if(abs(al)>.8){const off=o*Math.sign(al)*sideAt(me.x,me.z);bad=off<-1.1&&!nearNode(be)}}}
   wrongT=bad?wrongT+dt:max(0,wrongT-dt*3);const w=$('warn'),s=wrongT>1.3;if(s===w.hidden){w.hidden=!s;w.textContent=sideAt(me.x,me.z)<0?'逆走しています。左側へ':'逆走しています。右側へ'}}
 const near2=(x,z)=>edges.filter(e=>e.bb?x>e.bb[0]&&x<e.bb[2]&&z>e.bb[1]&&z<e.bb[3]:(e.bb=[1e9,1e9,-1e9,-1e9],e.poly.p.forEach(p=>{e.bb[0]=min(e.bb[0],p[0]-12);e.bb[1]=min(e.bb[1],p[1]-12);e.bb[2]=max(e.bb[2],p[0]+12);e.bb[3]=max(e.bb[3],p[1]+12)}),true));
@@ -12,6 +12,7 @@ const nearNode=e=>[e.a,e.b].some((n,i)=>n.arms.length>2&&hypot(me.x-n.x,me.z-n.z
 const eye=new T.Vector3(),look=new T.Vector3();
 function moveCam(dt){const fx=me.fx,fz=me.fz;if(!looking&&(lookY||lookP)&&(lookT-=dt)<0){const k=exp(-dt*5);lookY*=k;lookP*=k;if(abs(lookY)+abs(lookP)<.002)lookY=lookP=0} // なぞった分だけまわりを見て、離すと前に戻る
   if(menuOpen){const t=TOWN[selTown],c={T:[-40,370,135,62,16],L:[-350,-140,125,58,8],D:[430,-150,170,70,4],N:[30,772,110,26,6],S:[640,360,190,74,34]}[selTown],a={T:-.8,L:-.72,D:-.95,N:-1.75,S:-1.45}[selTown]+sin(performance.now()*.00012)*.32;camera.position.set(c[0]+sin(a)*c[2],c[3],c[1]+cos(a)*c[2]);camera.lookAt(c[0],c[4],c[1]);if(U.uGlow.value.r)U.uGlow.value.setRGB(...t.glow)}
+  else if(RIDE[ride].cam)RIDE[ride].cam(dt);
   else if(view===2){const x=-.36,y=1.17+me.y,z=-.16;eye.set(me.x+fz*x+fx*z,y,me.z-fx*x+fz*z);camera.position.copy(eye);const a=me.h-me.st*.35+lookY;look.set(eye.x+sin(a)*10,y-.42-me.pitch*5-lookP*9,eye.z+cos(a)*10);camera.up.set(-fz*me.roll*.5,1,fx*me.roll*.5).normalize();camera.lookAt(look);camera.up.set(0,1,0)}
   else if(view===3){camH+=angDiff(me.h,camH)*min(1,dt*3);const h=34+abs(me.v)*.6;const a=camH+lookY;eye.set(me.x-sin(a)*8,h,me.z-cos(a)*8);camera.position.lerp(eye,min(1,dt*10));if(camera.position.distanceTo(eye)>30)camera.position.copy(eye);camera.lookAt(me.x+sin(a)*5,0,me.z+cos(a)*5)}
   else{const back=me.v<-1.5?0:0;camH+=angDiff(me.h+back,camH)*min(1,dt*(3.2+abs(me.v)*.12));const D=(view?11.5:6.3)+abs(me.v)*.05,H=view?5.4:2.55;let d=D;const sx=sin(camH+lookY),cx=cos(camH+lookY),lw=max(0,cos(lookY))*3.4;
@@ -42,8 +43,8 @@ function frame(t){requestAnimationFrame(frame);const ms=t-last;last=t;const dt=m
 function tick(dt){U.uTime.value+=dt;
   // 時間帯の切り替え：いったん暗くしてから新しい光に替える
   if(timeT<1){const o=timeT;timeT=min(1,timeT+dt/.8);if(o<.42&&timeT>=.42){applyTime(timeIdx);cullT=0}fade=timeT<.42?1-timeT/.42:timeT<.5?0:(timeT-.5)/.5}else fade=1;
-  if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)stepMe(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T')}
-  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();drawMe(dt);moveCam(dt);townLight();drawRice();if(!menuOpen)hud(dt);engine(dt);cull(dt);
+  if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)RIDE[ride].step(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T')}
+  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);moveCam(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
@@ -74,7 +75,7 @@ async function boot(saved){
   newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
   await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();
-  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeHero();makeMap();
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();

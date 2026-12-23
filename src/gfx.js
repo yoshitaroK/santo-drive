@@ -220,7 +220,7 @@ else if(id==6.){ro=.08;cc=1.;em=vC*vE*mix(.35,7.,max(uNight,.0));}
 else{ro=.6;em=vC*vE*mix(.2,5.,uNight);}`,
 leaf:`if(vM>.5){vec4 A=texture2D(tA,vU);if(A.a<.42)discard;alb=g2l(A.rgb)*vC*1.25;ro=.62;trans=.85;ao=vE;spK=.45;N=normalize(Ng+(A.rgb-.35)*.25);}
 else{float d=texture2D(uDet,vec2(atan(vL.z,vL.x)*.8,vL.y*.7)).r;alb*=.5+.95*d;ro=.95;ao=.8;}`,
-ped:`vec4 A=texture2D(tA,vU);if(A.a<.4)discard;alb=g2l(A.rgb);ro=.78;ao=.55+.45*smoothstep(0.,1.2,vL.y);spK=.6;`
+ped:`vec4 A=texture2D(tA,vU);if(A.a<.4)discard;alb=g2l(A.rgb)*vC;ro=.78;ao=.55+.45*smoothstep(0.,1.2,vL.y);spK=.6;`
 };
 let wht;
 function mat(kind,maps=[],defs={},o={}){if(!wht){wht=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1,T.RGBAFormat);wht.needsUpdate=true}
