@@ -2,7 +2,7 @@
    歩く人の体は、街の歩行者と同じ本物の人体の動き（PEDS）。近くで見るので、立つ・歩く・走るを毎コマ混ぜて形を作る。
    足がすべって見えないように、進んだ長さの分だけ足を動かす（WSTR = 1まわり（2歩）で進む長さ。体のデータから測った）
    歩けるのは、島の上（TOWN[k].slabs）と、道・橋の上だけ。海と川には出られない */
-const WK={yaw:0,pit:.1,run:false,far:false,hop:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,t:0,step:0,seen:false};
+const WK={yaw:0,pit:.1,run:false,far:false,hop:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,up:0,t:0,step:0,seen:false};
 const WKIND=2,WSTR=1.456,WRSTR=2.55,WPH=.157;let wkM=null,wkD=null; // WPH: 足が体の真下を通るときの、動きの番号
 function makeWalker(){const K=pedM[WKIND];if(!K)return;const u=K.m.material.uniforms,v=u.uVat.value.x,f=u.uVat.value.z,P=u.tPos.value.image.data,N=u.tNor.value.image.data,G=K.m.geometry,uv=G.attributes.uv.array,F=n=>new Float32Array(n),S=F(v*3),SN=F(v*3),W=F(v*f*3),WN=F(v*f*3),Q=F(v*f*3),QN=F(v*f*3),C=F(v*3);
   for(let i=0;i<v;i++)for(let j=0;j<3;j++){S[i*3+j]=P[(f*v+i)*4+j];SN[i*3+j]=N[(f*v+i)*4+j];for(let k=0;k<f;k++){W[(k*v+i)*3+j]=P[(k*v+i)*4+j];WN[(k*v+i)*3+j]=N[(k*v+i)*4+j]}}
@@ -53,16 +53,18 @@ function footSnd(k){if(!eng||!eng.on||!eng.buf)return;const t=AC.currentTime,n=A
 function walkDraw(dt){parkHero();if(!wkM)return;const w=WK,r=w.rn*w.amp;w.t+=dt;poseWalker();wkM.userData.on=true;wkM.visible=view!==2&&(view===3||w.cd>.85);
   wkM.position.set(me.x,me.y+(w.air?0:r*.05*(1-cos(2*(w.ph-WPH)))),me.z);wkM.rotation.set(r*.17,me.h,0);wkM.scale.y=1+.0035*sin(w.t*1.8)*(1-w.amp)}
 /* カメラ：後ろは、少し右の肩ごし。建物にめり込まないように手前へ寄せる */
-const wWall=(x,z)=>{for(const b of near(x,z)){if(b.w<1.2&&b.d<1.2||b.w<.55||b.d<.55)continue;const u=(x-b.x)*b.c-(z-b.z)*b.s,v=(x-b.x)*b.s+(z-b.z)*b.c;if(abs(u)<b.w+.32&&abs(v)<b.d+.32)return true}return false};
+const wWall=(x,z)=>{for(const b of near(x,z)){if(b.w<1.2&&b.d<1.2||b.w<.55||b.d<.55)continue;const u=(x-b.x)*b.c-(z-b.z)*b.s,v=(x-b.x)*b.s+(z-b.z)*b.c;if(abs(u)<b.w+.22&&abs(v)<b.d+.22)return true}return false};
 function walkCam(dt){const w=WK,sy=sin(w.yaw),cy=cos(w.yaw),cp=cos(w.pit),sp=sin(w.pit);w.cy+=(me.y-w.cy)*min(1,dt*(w.air?6:11));
   if(view===2){const b=w.amp*.022*cos(2*(w.ph-WPH));eye.set(me.x+sy*.1,w.cy+1.56+b,me.z+cy*.1);camera.position.copy(eye);look.set(eye.x+sy*cp*10,eye.y-sp*10,eye.z+cy*cp*10)}
   else if(view===3){eye.set(me.x-sy*9,26,me.z-cy*9);camera.position.copy(eye);look.set(me.x+sy*2,0,me.z+cy*2)}
   else{const D=(view?6.4:2.9)*(camera.aspect<1?1.12:1),y=w.cy+(view?1.7:1.52);let sh=(view?.3:.5)*(camera.aspect<1?.62:1);while(sh>.05&&wWall(me.x-cy*(sh+.2),me.z+sy*(sh+.2)))sh-=.15;sh=max(0,sh);w.sh=(w.sh??sh)+(sh-(w.sh??sh))*min(1,dt*10);const px=me.x-cy*w.sh,pz=me.z+sy*w.sh;let d=D;
-    for(let s=.3;s<=D+.3;s+=.3)if(wWall(px-sy*cp*s,pz-cy*cp*s)){d=max(.5,s-.45);break}
-    w.cd+=(d-w.cd)*min(1,dt*(d<w.cd?20:3.5));camera.position.set(px-sy*cp*w.cd,max(groundY(px,pz)+.3,y+sp*w.cd),pz-cy*cp*w.cd);look.set(px+sy*cp*8,y-sp*8,pz+cy*cp*8)}
+    for(let s=.3;s<=D+.3;s+=.3)if(wWall(px-sy*cp*s,pz-cy*cp*s)){d=max(.3,s-.35);break}
+    w.cd=d<w.cd?d:w.cd+(d-w.cd)*min(1,dt*3.5); // 近づくときはすぐ、離れるときはゆっくり
+    const ex=px-sy*cp*w.cd,ez=pz-cy*cp*w.cd,ey=max(groundY(px,pz)+.3,y+sp*w.cd),q={x:ex,z:ez};w.up+=((wMine(q,.35)||wCars(q,.3)?max(0,1.95-ey):0)-w.up)*min(1,dt*9);camera.position.set(ex,ey+w.up,ez); // 車の中には入らず、屋根の上から見る
+    look.set(px+sy*cp*8,y-sp*8,pz+cy*cp*8)}
   camera.lookAt(look)}
 RIDE.walk={views:['後ろ','遠め','目線','真上'],step:walkStep,draw:walkDraw,cam:walkCam,
-  begin(){wPut(me.x,me.z,me.h);WK.run=false;$('gas').setAttribute('aria-label','ジャンプ');$('brk').setAttribute('aria-label','走る・歩くの切り替え');if(!WK.seen){WK.seen=true;toast('歩けます',matchMedia('(hover:hover) and (pointer:fine)').matches?'WASDか矢印キー　Shift 走る　スペース ジャンプ　なぞって見回す':'なぞると見回せます')}},
+  begin(){wPut(me.x,me.z,me.h);WK.run=WK.hop=false;$('gas').setAttribute('aria-label','ジャンプ');$('brk').setAttribute('aria-label','走る・歩くの切り替え');if(!WK.seen){WK.seen=true;toast('歩けます',matchMedia('(hover:hover) and (pointer:fine)').matches?'WASDか矢印キー　Shift 走る　スペース ジャンプ　なぞって見回す':'なぞると見回せます')}},
   end(){if(wkM)wkM.visible=wkM.userData.on=false;$('gas').setAttribute('aria-label','アクセル');$('brk').setAttribute('aria-label','ブレーキ。止まってからはバック')},
   back(){const s=outSpot(carAt);if(s)wPut(s[0],s[1],carAt.h)}};
 OFFER.push(()=>ride==='car'&&abs(me.v)<1.39&&outSpot(me)?{label:'降りる',go:getOut}:null,()=>ride==='walk'&&!WK.air&&hypot(me.x-carAt.x,me.z-carAt.z)<4?{label:'乗る',go(){setRide('car')}}:null);
