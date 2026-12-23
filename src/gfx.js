@@ -77,7 +77,14 @@ uniform float uTime;varying float vSd;
 attribute float iPh,aId;uniform highp sampler2D tPos,tNor;uniform vec4 uVat;
 vec3 vat(highp sampler2D t,float f){return texture2D(t,vec2((aId+.5)/uVat.x,(f+.5)/uVat.y)).xyz;}
 #endif
+#ifdef FIG
+attribute vec3 aB;attribute float iId;uniform highp sampler2D tBone;varying float vF;
+vec4 bn(float i){return texture2D(tBone,vec2((i+.5)/48.,(iId+.5)/24.));}
+#endif
 void main(){vec3 p=position,n=normal;
+#ifdef FIG
+{float a=aB.x*3.,b=aB.y*3.;vec4 r0=mix(bn(a),bn(b),aB.z),r1=mix(bn(a+1.),bn(b+1.),aB.z),r2=mix(bn(a+2.),bn(b+2.),aB.z),q=vec4(position,1.);p=vec3(dot(r0,q),dot(r1,q),dot(r2,q));n=vec3(dot(r0.xyz,normal),dot(r1.xyz,normal),dot(r2.xyz,normal));vF=bn(45.).x;}
+#endif
 #ifdef PED
 float ff=fract(iPh/6.28318)*uVat.z,f0=floor(ff),f1=mod(f0+1.,uVat.z);if(iPh<-.5){f0=f1=uVat.z;}p=mix(vat(tPos,f0),vat(tPos,f1),ff-f0);n=normalize(mix(vat(tNor,f0),vat(tNor,f1),ff-f0));
 #endif
@@ -93,10 +100,17 @@ vec4 w=m*vec4(p,1.);
 #ifdef LEAF
 float sd=fract(m[3].x*.137+m[3].z*.311);vSd=sd;if(p.y>1.5)w.xyz+=vec3(sin(uTime*1.3+sd*30.+p.x*2.),.3*sin(uTime*1.9+p.z*3.+sd*9.),cos(uTime*1.1+sd*20.+p.y*2.))*.022*(p.y-1.5);
 #endif
-vL=p;vP=w.xyz;vN=mat3(m)*n;vC=color;vE=aEm;vM=aTint;vU=uv;
+vL=p;
+#ifdef GEAR
+vL=position;
+#endif
+vP=w.xyz;vN=mat3(m)*n;vC=color;vE=aEm;vM=aTint;vU=uv;
 #ifdef USE_INSTANCING_COLOR
 #ifndef LEAF
 if(aTint>.5&&aTint<1.5)vC*=instanceColor;
+#ifdef FIG
+if(aTint>1.5&&aTint<2.5)vC*=mix(vec3(dot(instanceColor,vec3(.3,.5,.2))),instanceColor,.40)*.55+.014;
+#endif
 #else
 if(aTint>.5)vC*=instanceColor;
 #endif
@@ -107,6 +121,9 @@ const FRAG=(body)=>COMMON+`
 varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;uniform sampler2D tA,tB,tC;
 #ifdef LEAF
 varying float vSd;
+#endif
+#ifdef FIG
+varying float vF;
 #endif
 void main(){vec3 Ng=normalize(vN),V=cameraPosition-vP;float D=length(V);V/=D;
 #ifdef TWOSIDE
@@ -220,6 +237,15 @@ else if(id==6.){ro=.08;cc=1.;em=vC*vE*mix(.35,7.,max(uNight,.0));}
 else{ro=.6;em=vC*vE*mix(.2,5.,uNight);}`,
 leaf:`if(vM>.5){vec4 A=texture2D(tA,vU);if(A.a<.42)discard;alb=g2l(A.rgb)*vC*1.25;ro=.62;trans=.85;ao=vE;spK=.45;N=normalize(Ng+(A.rgb-.35)*.25);}
 else{float d=texture2D(uDet,vec2(atan(vL.z,vL.x)*.8,vL.y*.7)).r;alb*=.5+.95*d;ro=.95;ao=.8;}`,
+/* 兵士と銃：vM=1服 2装備 3黒い布 4かたいプラスチック 5ゴーグル 6肌 7金属。vF=消えていく進み */
+gear:`float id=floor(vM+.5),d1=texture2D(uDet,vec2(vL.x+vL.z*.7,vL.y+vL.z*.2)*2.6).r;
+#ifdef FIG
+float n0=texture2D(uNoise,vec2(vL.x+vL.z*.8,vL.y)*1.15).r,n1=texture2D(uNoise,vec2(vL.z-vL.x*.7,vL.y)*1.9+.37).r;
+if(vF>0.){float e=n1*.5+n0*.35+.30*(1.-vL.y*.5),c=vF*1.18-.10;if(e<c)discard;em=vec3(.55,.85,1.)*mix(22.,5.,uNight)*(1.-smoothstep(c,c+.10,e));}
+if(id==1.||id==2.){float k=id==1.?1.:.6;alb*=mix(1.,.50,smoothstep(.485,.515,n0)*k);alb*=mix(1.,1.45,smoothstep(.555,.585,n1)*k);}
+ao=.55+.45*smoothstep(0.,1.0,vL.y);
+#endif
+alb*=.70+.60*d1;spK=.8;if(id<=3.){ro=.86;spK=.5;}else if(id==4.){ro=.42+.2*d1;}else if(id==5.){ro=.06;cc=1.;}else if(id==6.){ro=.6;}else{ro=.30+.22*d1;me=.65;}if(vE>0.)em+=vC*vE*mix(.4,3.,uNight);`,
 ped:`vec4 A=texture2D(tA,vU);if(A.a<.4)discard;alb=g2l(A.rgb)*vC;ro=.78;ao=.55+.45*smoothstep(0.,1.2,vL.y);spK=.6;`
 };
 let wht;
@@ -230,7 +256,7 @@ function mat(kind,maps=[],defs={},o={}){if(!wht){wht=new T.DataTexture(new Uint8
 /* ---------- 影・空の見え方・街灯の光（街の中を移動したときだけ作り直す） ---------- */
 const shCamS=new T.OrthographicCamera(-1,1,1,-1,1,2400),shCamD=new T.OrthographicCamera(-1,1,1,-1,1,300),topCam=new T.OrthographicCamera(-200,200,200,-200,1,400);
 shCamS.layers.set(3);shCamD.layers.set(2);topCam.layers.set(4);
-let depthM,depthLeaf,depthPed,shRTs,shRTd,topRT,visRT,lampRT,visM,lampMesh,lampScene,reg={x:1e9,z:1e9},regTime='';
+let depthM,depthLeaf,depthPed,depthFig,shRTs,shRTd,topRT,visRT,lampRT,visM,lampMesh,lampScene,reg={x:1e9,z:1e9},regTime='';
 const REG=420;
 function makeDepthRT(w,h){const rt=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false,stencilBuffer:false});const d=new T.DepthTexture(w,h,T.UnsignedIntType);d.format=T.DepthFormat;d.minFilter=d.magFilter=T.LinearFilter;rt.depthTexture=d;return rt}
 function setCompare(rt){const gl=renderer.getContext(),t=renderer.properties.get(rt.depthTexture).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)}
@@ -243,6 +269,7 @@ m=modelMatrix*instanceMatrix;
 gl_Position=projectionMatrix*viewMatrix*m*vec4(p,1.);}`;
   depthM=new T.ShaderMaterial({vertexShader:dv(0),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   depthLeaf=new T.ShaderMaterial({uniforms:{t:{value:leafT}},vertexShader:dv(0),fragmentShader:'uniform sampler2D t;varying vec2 q;varying float k;void main(){if(k>.5&&texture2D(t,q).a<.42)discard;gl_FragColor=vec4(1.);}',side:T.DoubleSide});
+  depthFig=u=>new T.ShaderMaterial({uniforms:u,vertexShader:'attribute vec3 aB;attribute float iId;uniform highp sampler2D tBone;vec4 bn(float i){return texture2D(tBone,vec2((i+.5)/48.,(iId+.5)/24.));}void main(){float a=aB.x*3.,b=aB.y*3.;vec4 q=vec4(position,1.);vec3 p=vec3(dot(mix(bn(a),bn(b),aB.z),q),dot(mix(bn(a+1.),bn(b+1.),aB.z),q),dot(mix(bn(a+2.),bn(b+2.),aB.z),q));gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   depthPed=pedU=>new T.ShaderMaterial({uniforms:pedU,vertexShader:dv(1),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   shRTs=makeDepthRT(GQ.shadow,GQ.shadow);shRTb=makeDepthRT(GQ.shadow,GQ.shadow);shRTd=makeDepthRT(GQ.dyn,GQ.dyn);topRT=makeDepthRT(512,512);topRT.depthTexture.minFilter=topRT.depthTexture.magFilter=T.NearestFilter;
   visRT=RT(512,512,{type:T.UnsignedByteType});lampRT=RT(512,512);visRTb=RT(512,512,{type:T.UnsignedByteType});lampRTb=RT(512,512);U.uVis.value=visRT.texture;U.uLamp.value=lampRT.texture;
