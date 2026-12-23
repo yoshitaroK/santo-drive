@@ -50,7 +50,7 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     for(let i=0;i<n;i++){const ah=c.len/2+1+i*2.4;let s=c.s+ah,p;if(s<=L.len)p=L.at(s,q1);else{s-=L.len;const N=L.kind==='lane'?c.turn:c.next;p=s<=N.len?N.at(s,q1):L.kind==='lane'?c.next.at(min(s-N.len,c.next.len),q1):N.at(N.len,q1)}
       let hit=false;
       if(c.ghost<=0)for(const o of cars){if(!o.on||o===c)continue;const ox=o.x-p.x,oz=o.z-p.z;if(ox*ox+oz*oz>64)continue;const f=ox*o.dx+oz*o.dz,l=ox*o.dz-oz*o.dx;if(abs(f)<o.len/2+.6&&abs(l)<o.wid/2+.95){hit=npc=true;break}}
-      if(!hit){const ox=p.x-me.x,oz=p.z-me.z,f=ox*me.fx+oz*me.fz,l=ox*me.fz-oz*me.fx;if(abs(f)<2.7&&abs(l)<1.95)hit=true}
+      if(!hit){const H=ride==='car'?me:carAt,ox=p.x-H.x,oz=p.z-H.z,f=ox*H.fx+oz*H.fz,l=ox*H.fz-oz*H.fx;if(abs(f)<2.7&&abs(l)<1.95)hit=true}
       if(!hit)for(const w of crossing)if((w.x-p.x)**2+(w.z-p.z)**2<3.4){hit=true;break}
       if(hit){gap=min(gap,i*2.4);break}}
     // 曲がった先で同じ車線に入る車どうしは、先に着くほうへゆずる
@@ -64,7 +64,7 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     const p=c.path.at(c.s,q1);let bx,bz;if(c.s>1.6){const b=c.path.at(c.s-1.6,q2);bx=b.x;bz=b.z}else{bx=c.x-c.dx*1.6;bz=c.z-c.dz*1.6}
     let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}c.x=p.x-(c.off?c.dz*c.off:0);c.z=p.z+(c.off?c.dx*c.off:0)}}
 const mt=new T.Matrix4(),vw=V3();
-function drawCars(){let nb=0;setBlob(nb++,me.x,me.z,me.fx,me.fz,2.7,5.1);const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
+function drawCars(){let nb=0;{const H=ride==='car'?me:carAt;setBlob(nb++,H.x,H.z,H.fx,H.fz,ride==='ship'?0:2.7,ride==='ship'?0:5.1)}const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
   for(const c of parked)if(nb<NC+60&&hypot(c.x-cp.x,c.z-cp.z)<150)put(c)
   blob.count=nb;blob.instanceMatrix.needsUpdate=true;
   for(const F of A3)for(const k in F){const m=F[k];m.visible=m.userData.on=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}}

@@ -55,6 +55,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #wheel{left:calc(16px + var(--sl));bottom:calc(20px + var(--sb));width:148px;height:148px;cursor:grab;filter:drop-shadow(0 4px 8px #0006)}
 #wheel svg{width:100%;height:100%;display:block}
 #hud[data-ctl="0"] #stick,#hud[data-ctl="0"] #wheel,#hud[data-ctl="1"] .st,#hud[data-ctl="1"] #wheel,#hud[data-ctl="2"] .st,#hud[data-ctl="2"] #stick{display:none}
+#bride{right:calc(132px + var(--sr));bottom:calc(122px + var(--sb));min-width:104px;height:48px;padding:0 18px;border-radius:24px;background:#ffd23ef2;color:#1b1500;font-weight:900;font-size:17px;white-space:nowrap;box-shadow:0 4px 14px #0006}
 #toast{left:50%;top:22%;transform:translate(-50%,-12px);background:var(--sign);box-shadow:inset 0 0 0 3px #fff,0 6px 24px #0006;border-radius:12px;padding:14px 26px;text-align:center;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast b{display:block;font-weight:900;font-size:24px;line-height:1.2}
@@ -87,7 +88,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 @media(max-height:520px){#menu h1{font-size:34px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
  #tools{flex-direction:row;left:calc(12px + var(--sl))}#mapb{width:108px;height:108px}#warn{top:calc(16px + var(--st))}}
 @media(max-width:380px){#speed{width:88px;height:88px;bottom:calc(178px + var(--sb))}#speed b{font-size:32px;top:22px}#speed i{top:54px}}
-@media(max-width:560px) and (orientation:portrait){#rz{width:calc(126px + var(--sr));height:calc(226px + var(--sb))}#gas{bottom:calc(116px + var(--sb))}#brk{right:calc(24px + var(--sr));bottom:calc(24px + var(--sb))}}
+@media(max-width:560px) and (orientation:portrait){#rz{width:calc(126px + var(--sr));height:calc(226px + var(--sb))}#gas{bottom:calc(116px + var(--sb))}#brk{right:calc(24px + var(--sr));bottom:calc(24px + var(--sb))}#bride{right:calc(14px + var(--sr));bottom:calc(240px + var(--sb))}}
 @media(min-width:381px) and (max-width:560px) and (orientation:portrait){#speed{bottom:calc(178px + var(--sb))}}
 @media(hover:hover) and (pointer:fine){#lz,#rz{transform:scale(.78);transform-origin:0 100%}#rz{transform-origin:100% 100%}}
 @media(max-height:370px){#speed{width:92px;height:92px;bottom:calc(6px + var(--sb))}#speed b{font-size:33px;top:22px}#speed i{top:56px}}
@@ -102,7 +103,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 <body>
 <canvas id="view" aria-label="3Dドライブ画面"></canvas>
 
-<div id="hud" hidden>
+<div id="hud" data-ride="car" hidden>
   <button id="place" aria-label="街を選ぶ"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span><b id="pname">東京風の街</b><small id="pside">左側通行</small></span></button>
   <div id="tools">
     <button id="bview" aria-label="視点を切り替える"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="lview">後ろ</span></div></button>
@@ -122,6 +123,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
     <div id="brk" class="rb" role="button" aria-label="ブレーキ。止まってからはバック"><svg viewBox="0 0 40 40"><path d="M6 12h28L20 34z"/></svg></div>
     <div id="gas" class="rb" role="button" aria-label="アクセル"><svg viewBox="0 0 40 40"><path d="M6 28h28L20 6z"/></svg></div>
   </div>
+  <button id="bride" hidden></button>
   <div id="toast" role="status"><b></b><span></span></div>
   <div id="warn" hidden></div>
 </div>
