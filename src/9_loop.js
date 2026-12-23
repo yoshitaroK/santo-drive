@@ -1,8 +1,8 @@
 /* ---------- 9. くり返し処理 ---------- */
 let wrongT=0,uiT=0,mapT=0;
-function hud(dt){uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=me.v<-.2?'R バック':'D';$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
+function hud(dt){uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=ride==='ship'?(me.v<-.2?'うしろ':'前へ'):me.v<-.2?'R バック':'D';$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
   $('wsvg').style.transform=`rotate(${input.steer*WMAX}rad)`;mapT-=dt;if(mapT<0){mapT=.06;drawMap()}
-  const z=zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(TOWN[z].name+'へようこそ',TOWN[z].side<0?'左側通行です':'ここから右側通行です',TOWN[z].sign)}
+  const z=ride==='ship'?'':zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(TOWN[z].name+'へようこそ',TOWN[z].side<0?'左側通行です':'ここから右側通行です',TOWN[z].sign)}
   // 逆走のお知らせ
   let bad=false;if(ride==='car'&&me.v>3){let bd=1e9,be=null,o=0,al=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=segD(me.x,me.z,a,b);if(d<bd){bd=d;be=e;const l=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;al=dx*me.fx+dz*me.fz;o=((me.x-a[0])*-dz+(me.z-a[1])*dx)}}}
       if(be&&be.cls>1&&bd<be.w/2){if(be.ring)bad=al<-.6;else if(abs(al)>.8){const off=o*Math.sign(al)*sideAt(me.x,me.z);bad=off<-1.1&&!nearNode(be)}}}
@@ -45,7 +45,7 @@ function tick(dt){U.uTime.value+=dt;
   // 時間帯の切り替え：いったん暗くしてから新しい光に替える
   if(timeT<1){const o=timeT;timeT=min(1,timeT+dt/.8);if(o<.42&&timeT>=.42){applyTime(timeIdx);cullT=0}fade=timeT<.42?1-timeT/.42:timeT<.5?0:(timeT-.5)/.5}else fade=1;
   if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)RIDE[ride].step(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T')}
-  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);moveCam(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
+  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);stepShips(dt);moveCam(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
@@ -75,8 +75,8 @@ async function boot(saved){
   M.rtext=mat('ground',[...G.asph,rt],{SCL:'vec2(.263)',NK:'.5',ROU:'.86',PUD:'1.',DMP:'1.',WETTABLE:1,MARKING:1,DECAL:1},po(4));
   newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
-  await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();await step(76,'砂漠に砂丘を積んでいます');reseed('B');balka();
-  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeMap();
+  await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();await step(76,'砂漠に砂丘を積んでいます');reseed('B');balka();{const sd=seed;reseed('port');ports();seed=sd}
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();

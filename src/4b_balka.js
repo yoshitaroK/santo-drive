@@ -1,7 +1,7 @@
 /* ---------- 4b. バルカ共和国（砂漠の国）：砂丘・赤い岩山・日干しレンガの町と市場・丸いテント・オアシス ----------
    国名のほかはすべて架空。地面は4mごとの高さの表 BH でできていて、車も hB(x,z) の高さに乗る */
 const sm01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-const BG={x0:-176,z0:-824,s:4,nx:109,nz:89},BH=new Float32Array(BG.nx*BG.nz),POND={x:30,z:-682,r:17},PORTB={x:-141,z0:-642,z1:-578,open:0};   // PORTB：港のために空けてある西の海岸（open=1で柵を外す）
+const BG={x0:-176,z0:-824,s:4,nx:109,nz:89},BH=new Float32Array(BG.nx*BG.nz),POND={x:30,z:-682,r:17},PORTB={x:-141,z0:-642,z1:-578,open:1};   // PORTB：港のために空けてある西の海岸（open=1で柵を外す）
 const NORB=[[-380,-880],[600,-880],[760,-1900],[-560,-1900]];                    // 遠くの街のかわりに、遠くの砂漠を置く所
 /* 波打ちぎわから内側への距離（0=波打ちぎわ、12=砂浜の上のはし） */
 const inB=(x,z)=>{const k=sm01((abs(z+610)-44)/30),w=-153+5*sin(z/31)*k,e=231+5*sin(z/29+1),n=-801+5*sin(x/34),s=-489+4*sin(x/27),a=min(x-w,e-x),b=min(z-n,s-z),R=40;return a>R&&b>R?min(a,b):R-hypot(max(R-a,0),max(R-b,0))};
@@ -37,7 +37,7 @@ function makeH(){for(let j=0;j<BG.nz;j++)for(let i=0;i<BG.nx;i++){const x=BG.x0+
   if(d>12)h+=(duneB(x,z)*flatB(x,z)+bigB(x,z))*sm01((g-5)/24)*sm01((d-13)/18);if(g<6.5&&x>-163&&x<243)h=max(h,0);
   const p=hypot(x-POND.x,(z-POND.z)*1.15)+2.2*sin(atan2(z-POND.z,x-POND.x)*3+1);if(p<POND.r+3)h=-1.7*sm01((POND.r+3-p)/7);BH[j*BG.nx+i]=h}}
 function hB(x,z){const u=(x-BG.x0)/BG.s,v=(z-BG.z0)/BG.s,i=floor(u),j=floor(v);if(i<0||j<0||i>=BG.nx-1||j>=BG.nz-1)return-5;const p=u-i,q=v-j,k=j*BG.nx+i,a=BH[k],b=BH[k+1],c=BH[k+BG.nx+1],d=BH[k+BG.nx];return p>=q?a+(b-a)*p+(c-b)*q:a+(c-d)*p+(d-a)*q}
-const depthB=(x,z)=>x<-160||x>240?0:-2*max(hB(x,z),-.13);                       // drawMe が車を地面の高さと傾きに合わせる
+const depthB=(x,z)=>x<-160||x>240||onQuay(x,z)?0:-2*max(hB(x,z),-.13);                       // drawMe が車を地面の高さと傾きに合わせる
 let camBy=0;function camB(){const g=me.z<-470?max(me.gy||0,0):0;let y=g>.3?g-.06:0;if(me.z<-470&&view!==2)y=max(y,hB(camera.position.x,camera.position.z)+.9-camera.position.y);camBy=abs(y-camBy)>12?y:lerp(camBy,y,.35);if(camBy>.01)camera.position.y+=view===2?0:camBy}
 
 /* ----- 部品 ----- */
