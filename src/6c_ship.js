@@ -1,7 +1,7 @@
 /* ---------- 6c. 船 ----------
    車を1台のせて走る小さなフェリー。船に乗っている間は me が船になる。船の中の場所は x=左(＋)右(−)、y=水面から、z=前(＋) */
 const SEA=-2.7,SHIP={half:13,dk:2.72,car:-7.7,off:[-9.5,-4.7,0,4.7,9.5],r:3.5};
-let shipG=null,rampM,wakeM,shipT=0,shipK='T',leaveK=null,rampA=0,seaWarn=0,seaGood={x:0,z:0,h:0};
+let shipG=null,rampM,wakeM,shipT=0,shipK='T',leaveK=null,rampA=0,seaWarn=0,shipHold=0,seaGood={x:0,z:0,h:0};
 const berth=(p,o=0)=>{const q=p.P(0,p.D+14.6+o);return{x:q[0],z:q[2],h:p.h}},portName=k=>PORTS[k].name;
 const nearPort=(x,z)=>{let k=portList[0],bd=1e9;for(const i of portList){const q=berth(PORTS[i]),d=hypot(q.x-x,q.z-z);if(d<bd){bd=d;k=i}}return[k,bd]};
 
@@ -19,8 +19,8 @@ function seaWalls(){
   for(let i=-24;i<28;i++)for(let j=0;j<12;j++){const x0=-190+i*54,x1=x0+54,z0=570+j*98,z1=z0+98;let a=x0+1.1,b=x1-1.1,c=z0+2.2,d=z1-2.2;const mx=(x0+x1)/2,mz=(z0+z1)/2;if(mx<-163&&x1>-190.5&&z0<962)b=min(b,-190.6);if(mz>940&&z0<960.5&&x1>-190&&x0<190)c=max(c,960.8);if(z0<960&&x0<190&&x1>-190&&!(mx<-163)&&!(z1>1000))continue;if(b-a<4||d-c<6)continue;if(!ins((a+b)/2,(c+d)/2)&&!ins(a+3,d-3)&&!ins(b-3,d-3))continue;seaSolid((a+b)/2,(c+d)/2+1,b-a+4,d-c+5)}
   // 高架道路の柱
   for(let z=-1000;z<140;z+=50)seaSolid(75,z,3,3);for(let s=22;s<VIA.len-60;s+=44){const q=VIA.at(s);if(q.x>462&&q.x<912)continue;seaSolid(q.x,q.z,3,3)}seaSolid(625,440,3,3);
-  for(const[x,z,l]of[[603,304,24],[648,410,22],[604,486,18]])seaSolid(x,z,6,l+1);
-  for(const k of portList){const{P,a0,a1,D,pa,PL,h}=PORTS[k],q=P((a0+a1)/2,D/2),v=P(pa,D+PL/2);seaSolid(q[0],q[2],a1-a0+.8,D+.6,h);seaSolid(v[0],v[2],6,PL+.6,h);if(PORTS[k].st==='D'||PORTS[k].st==='N'){const w=P(k==='D'?22:19,D+4);seaSolid(w[0],w[2],k==='D'?20:19,11,h);if(k==='N'){const u=P(-20,D+3);seaSolid(u[0],u[2],11,4.5,h)}}}}
+  for(const[x,z,l]of[[598,304,24],[655,410,22],[598,486,18]])seaSolid(x,z,17,l+1);   // 上海風の川の遊覧船（岸とのすき間もふさぐ）
+  for(const k of portList){const{P,a0,a1,D,pa,PL,h}=PORTS[k],q=P((a0+a1)/2,D/2),v=P(pa,D+PL/2);seaSolid(q[0],q[2],a1-a0+.8,D+.6,h);seaSolid(v[0],v[2],6,PL+.6,h);if(PORTS[k].st==='D'||PORTS[k].st==='N'){const w=P(k==='D'?22:19,D+4);seaSolid(w[0],w[2],k==='D'?20:19,11,h);if(k==='N'){const u=P(-20,D+3),t=P(-31,11);seaSolid(u[0],u[2],11,4.5,h);seaSolid(t[0],t[2],9,30,h)}}}}
 
 /* --- 船の形 --- */
 function shipGeo(){const p=new Geo(),c=new Geo(),W=lin('#f2f4f3'),NV=lin('#17427e'),RD=lin('#93281f'),DK=lin('#4d6f62'),GY=lin('#c3c9cb'),OR=lin('#e8662a'),GL=[.05,.036,.018],S=[[-13,3.35,3.0],[-12,3.8,3.5],[-6,4,3.85],[3,4,3.85],[7,3.82,3.4],[10,3.2,2.4],[12,2.5,1.4],[13,2.15,.9]];
@@ -54,7 +54,7 @@ function shipGeo(){const p=new Geo(),c=new Geo(),W=lin('#f2f4f3'),NV=lin('#17427
 const shipGlow=[[2.6,8.85,3.3,5,'#ff2a1a'],[-2.6,8.85,3.3,5,'#22ff66'],[0,10.4,1.1,7,'#fff2d0'],[0,4.4,-5.8,4,'#ffffff'],[0,4.9,-4.4,7,'#ffdca0'],[0,4.9,5.4,7,'#ffdca0'],[3.4,6.5,0,8,'#ffc98a'],[-3.4,6.5,0,8,'#ffc98a']];
 const npcB=[];let npcM=null;
 function makeShip(){if(shipG||!portList.length)return;shipG=new T.Group();shipG.rotation.order='YXZ';const[c,p,n]=shipGeo(),add=(g,m,cast)=>{const o=new T.Mesh(g.build?g.build():g,m);if(cast){o.layers.enable(2);dynCast.push(o)}shipG.add(o);return o};add(c,M.car,1);add(p,M.prop,1);add(n,M.port);
-  {const g=new Geo();g.box(0,0,-1.8,5.6,.14,3.6,0,lin('#aeb5b8'),{b:1});for(let i=0;i<6;i++)g.box(0,.14,-.4-i*.56,5.2,.04,.1,0,lin('#6d7478'));for(const s of[-1,1])g.box(s*2.7,.1,-1.8,.14,.25,3.6,0,YEL);rampM=add(g,M.prop);rampM.position.set(0,2.6,-13)}
+  {const g=new Geo();g.box(0,0,-1.3,5.6,.14,2.6,0,lin('#aeb5b8'),{b:1});for(let i=0;i<5;i++)g.box(0,.14,-.3-i*.5,5.2,.04,.1,0,lin('#6d7478'));for(const s of[-1,1])g.box(s*2.7,.1,-1.3,.14,.25,2.6,0,YEL);rampM=add(g,M.prop);rampM.position.set(0,2.6,-13)}
   {const g=new T.BufferGeometry(),P=[],C=[],Z=[];for(const a of shipGlow){const k=lin(a[4]);P.push(a[0],a[1],a[2]);C.push(...k);Z.push(a[3])}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('s',new T.Float32BufferAttribute(Z,1));const o=new T.Points(g,glowM);o.frustumCulled=false;o.renderOrder=20;shipG.add(o)}
   {const o=new T.Mesh(new T.PlaneGeometry(13,33).rotateX(-PI/2),new T.MeshBasicMaterial({map:softTex(),color:0x000000,transparent:true,opacity:.55,depthWrite:false}));o.position.y=.05;o.renderOrder=6;shipG.add(o)}
   scene.add(shipG);makeWake();
@@ -83,9 +83,9 @@ function stepShips(dt){if(!shipG)return;shipT+=dt;if(npcM){let n=0;const c=camer
 
 /* --- 乗る・降りる --- */
 const horn=()=>{if(!eng||!eng.on)return;const t=AC.currentTime,g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=620;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.setValueAtTime(.22,t+1.35);g.gain.exponentialRampToValueAtTime(.001,t+2);for(const h of[116.5,147,175]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+2.05)}f.connect(g).connect(AC.destination)};
-function boardShip(k){shipK=k;setRide('ship');toast(portName(k)+'から出航','▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ',TOWN[k].sign);horn()}
-function leaveShip(k){leaveK=k;setRide('car');leaveK=null;curTown=limT=k;townUI(k);toast(portName(k)+'に着きました',TOWN[k].side<0?'左側通行です':'右側通行です',TOWN[k].sign);envT_=0;cullT=0;horn()}
-OFFER.unshift(()=>{if(!shipG)return null;
+function boardShip(k){shipK=k;shipHold=shipT+3;setRide('ship');toast(portName(k)+'から出航','▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ',TOWN[k].sign);horn()}
+function leaveShip(k){shipHold=shipT+3;leaveK=k;setRide('car');leaveK=null;curTown=limT=k;townUI(k);toast(portName(k)+'に着きました',TOWN[k].side<0?'左側通行です':'右側通行です',TOWN[k].sign);envT_=0;cullT=0;horn()}
+OFFER.unshift(()=>{if(!shipG||shipT<shipHold)return null;/* 乗った・降りた直後は出さない（2回押しても戻らないように） */
   if(ride==='ship'){if(abs(me.v)>4.2)return null;for(const k of portList){const p=PORTS[k],[a,b]=p.loc(me.x,me.z);if(abs(a)<30&&b>p.D-4&&b<p.D+p.PL+26)return{label:portName(k)+'に降りる',go(){leaveShip(k)}}}return null}
   if(abs(me.v)>1.6)return null;for(const k of portList){const p=PORTS[k];if(abs(me.x-p.x)>70||abs(me.z-p.z)>70)continue;const[a,b]=p.loc(me.x,me.z);
     if(ride==='car'?abs(a)<4.4&&b>p.D-15&&b<p.D:abs(a)<4.6&&b>p.D-7&&b<p.D+1&&hypot(me.x-carAt.x,me.z-carAt.z)>3.4)return{label:'船に乗る',go(){boardShip(k)}}}return null});
@@ -96,7 +96,7 @@ function shipPush(o,b,r){const px=me.x+me.fx*o,pz=me.z+me.fz*o,dx=px-b.x,dz=pz-b
 RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
   begin(){const q=berth(PORTS[shipK]);Object.assign(me,{x:q.x,z:q.z,h:q.h,fx:sin(q.h),fz:cos(q.h),vx:0,vz:0,v:0,st:0,yr:0,ax:0,rl:0,pt:0});seaGood={x:me.x,z:me.z,h:me.h};camH=me.h;wk.length=0;wakeM.visible=true;shipG.visible=true;seaWarn=0;envT_=0;cullT=0;shipUI(1)},
   end(){const k=leaveK||nearPort(me.x,me.z)[0],p=PORTS[k],q=p.P(0,p.D-8.2),h=p.h+PI;shipK=k;Object.assign(carAt,{x:q[0],z:q[2],h,fx:sin(h),fz:cos(h),v:0,y:.06});wakeM.visible=false;wk.length=0;me.gy=.06;townUI(k)},
-  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+14),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;toast(portName(k)+'の前です','桟橋のそばでゆっくりにすると、降りられます',TOWN[k].sign)},
+  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+14),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;shipUIT=0;toast(portName(k)+'の前です','桟橋のそばでゆっくりにすると、降りられます',TOWN[k].sign)},
   step(dt){const g=gasIn(),b=brkIn();steerInput(dt);const v=me.v;let a=0;if(g)a+=v<0?3.6*g:2.9*g*max(0,1-Math.pow(v/23.2,2));if(b&&!g)a-=v>.3?3.9*b:1.7*b*max(0,1+v/5);if(b&&g)a-=2.4;a-=v*(g?.012:.10)+(g||b?0:Math.sign(v)*.14);
     let nv=v+a*dt;if(!g&&!b&&abs(nv)<.03)nv=0;if(b&&!g&&v>.3&&nv<0)nv=0;me.ax=a;
     me.yr+=(input.steer*(.12+.24*min(1,abs(v)/8))-me.yr)*min(1,dt*1.7);me.h-=me.yr*dt;me.fx=sin(me.h);me.fz=cos(me.h);
@@ -106,12 +106,12 @@ RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
     // 海の外れ：知らせて、内がわへ向きを戻す
     const e=ringD(me.x,me.z);if(e>0){const ux=(me.x-FAR.x),uz=(me.z-FAR.z),l=hypot(ux,uz),nx=ux/l,nz=uz/l,vn=me.vx*nx+me.vz*nz;if(vn>0){me.vx-=nx*vn*min(1,dt*(1+e*.4));me.vz-=nz*vn*min(1,dt*(1+e*.4))}if(e>18){me.x-=nx*(e-18);me.z-=nz*(e-18)}me.h+=clamp(angDiff(atan2(-ux,-uz),me.h),-.55*dt,.55*dt);if(seaWarn<=0){seaWarn=6;toast('海のはずれです','船の向きを、街の方へ戻します','#0b4ea2')}}
     seaWarn-=dt;me.v=me.vx*me.fx+me.vz*me.fz},
-  draw(dt){const w=wave(),k=min(1,dt*2.2);me.rl+=(clamp(me.yr*me.v*.0105,-.07,.07)-me.rl)*k;me.pt+=(clamp(-me.ax*.006-me.v*.0009,-.03,.03)-me.pt)*k;rampA+=(1.36-rampA)*min(1,dt*1.3);
+  draw(dt){const w=wave(),k=min(1,dt*2.2);me.rl+=(clamp(me.yr*me.v*.0105,-.07,.07)-me.rl)*k;me.pt+=(clamp(-me.ax*.006-me.v*.0009,-.03,.03)-me.pt)*k;rampA+=(1.0-rampA)*min(1,dt*1.3);
     const p=w[0]+me.pt,r=w[1]+me.rl,zl=SHIP.car;poseShip(me.x,me.z,me.h,p,r,w[2]);Object.assign(carAt,{x:me.x+me.fx*zl,z:me.z+me.fz*zl,h:me.h,fx:me.fx,fz:me.fz,v:0,y:SEA+w[2]+SHIP.dk+.02-zl*p});parkHero();heroG.rotation.set(p,me.h,r,'YXZ');stepWake(dt);shipUI(dt)},
   cam(dt){camH+=angDiff(me.h,camH)*min(1,dt*(1.5+abs(me.v)*.04));const a=camH+lookY,sx=sin(a),cx=cos(a),v=abs(me.v);
     if(view===2){const p=shipG.rotation.x,z=3.75,y=SEA+8.72+shipG.position.y-SEA-z*p,A=me.h+lookY;eye.set(me.x+me.fx*z,y,me.z+me.fz*z);camera.position.copy(eye);look.set(eye.x+sin(A)*20,y-1.9-p*20-lookP*16,eye.z+cos(A)*20);camera.up.set(-me.fz*-shipG.rotation.z*.6,1,me.fx*-shipG.rotation.z*.6).normalize();camera.lookAt(look);camera.up.set(0,1,0);return}
     if(view===3){eye.set(me.x-sx*22,78+v*1.2,me.z-cx*22);camera.position.copy(eye);camera.lookAt(me.x+sx*14,0,me.z+cx*14);return}
-    const D=(view?58:31)+v*.28,H=view?23:10.4,q=max(-.32,-lookP);eye.set(me.x-sx*D,max(1.2,SEA+H+lookP*D*.8),me.z-cx*D);camera.position.copy(eye);const f=max(0,cos(lookY))*(view?12:9);look.set(me.x+me.fx*f,2.6,me.z+me.fz*f);camera.lookAt(look)}};
+    const D=(view?58:33)+v*.28,H=view?23:11.4,q=max(-.32,-lookP);eye.set(me.x-sx*D,max(1.2,SEA+H+lookP*D*.8),me.z-cx*D);camera.position.copy(eye);const f=max(0,cos(lookY))*(view?12:9);look.set(me.x+me.fx*f,view?1.5:.9,me.z+me.fz*f);camera.lookAt(look)}};
 /* 船のときの左上の表示：いちばん近い港までの距離 */
 let shipUIT=0;function shipUI(dt){if((shipUIT-=dt)>0)return;shipUIT=.4;const[k,d]=nearPort(me.x,me.z);$('pname').textContent='海の上';$('pside').textContent=portName(k)+'まで '+(d<1000?round(d/10)*10+'m':(d/1000).toFixed(1)+'km');$('place').style.background='#0b4ea2'}
 /* 船の音：低いエンジンと、水を切る音 */
