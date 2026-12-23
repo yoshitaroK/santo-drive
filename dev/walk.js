@@ -1,5 +1,5 @@
-// 車から降りて歩く、の確認： node dev/walk.js [t=指 r=でたらめ歩き c=ほかの車 p=パソコン。何も書かなければ全部]
-const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir(),only=process.argv[2]||'trcp';
+// 車から降りて歩く、の確認： node dev/walk.js [t=指 r=でたらめ歩き h=港と砂丘 c=ほかの車 p=パソコン。何も書かなければ全部]
+const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir(),only=process.argv[2]||'trhcp';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 let n=0,ng=0;const er=[],ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×',m,c?'':'→ '+JSON.stringify(x))};
 async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
@@ -49,6 +49,13 @@ if(only.includes('r')){console.log('でたらめ歩き');const{c,p}=await open({
   for(const k in R){const r=R[k];ok(`${k} めり込まない・水に出ない（24回、合計${r.tot}m）`,!r.deep&&!r.wet,r);ok(`${k} どこでも降りられて、歩き回れる`,!r.stuck&&!r.far,r);ok(`${k} カメラが建物の中に入らない（近すぎて体が見えない時間 ${r.hid}%）`,!r.cam&&r.hid<12,r)}
   // 橋の上でも降りて歩ける。川と海のふちで止まる
   const B=await p.evaluate(()=>(0,eval)(`(()=>{const out=[];for(const r of roads){if(!r.bridge)continue;const q=r.poly.at(r.poly.len/2),o=r.w/4;teleport(q.x-q.dz*o,q.z+q.dx*o,atan2(q.dx,q.dz));for(const c of cars)c.on=false;stepOffer(9);if(!offer){out.push([r.t,'降りられない']);continue}doOffer();for(const s of[1,-1]){WK.yaw=atan2(q.dx,q.dz)+s*PI/2;input.keys={w:true,Shift:true};for(let i=0;i<300;i++)walkStep(1/60);const d=min(...r.poly.p.slice(1).map((b,i)=>segD(me.x,me.z,r.poly.p[i],b)));if(d>r.w/2+r.sw+.1||!wLand(me.x,me.z))out.push([r.t,'落ちた',d])}input.keys={}}return out})()`));ok('6本の橋の上で降りられて、海に落ちない',!B.length,B);
+  await c.close()}
+
+if(only.includes('h')){const{c,p}=await open({viewport:{width:480,height:300}});await p.evaluate('start();view=0;0');
+  // 港と砂丘（ある版だけ）：岸壁で降りて、船に乗る所まで歩ける。砂丘では、足が砂の高さに合う
+  const Q=await p.evaluate(()=>(0,eval)(`(()=>{const o={port:[],np:0,sand:0,ns:0};if(typeof portList!=='undefined')for(const k of portList){o.np++;const p=PORTS[k],a=p.P(0,p.D-10),b=p.P(0,p.D-3);teleport(a[0],a[2],p.h);for(const c of cars)c.on=false;offT=0;let f=OFFER.slice(-2)[0]();if(!f){o.port.push(k+' 降りられない');continue}f.go();WK.yaw=atan2(b[0]-me.x,b[2]-me.z);input.keys={w:true};let ok=false;for(let i=0;i<900&&!ok;i++){WK.yaw=atan2(b[0]-me.x,b[2]-me.z);walkStep(1/60);if(i%6===0){offT=0;stepOffer(1);ok=!!offer&&offer.label==='船に乗る'}}input.keys={};if(!ok)o.port.push(k+' 船に乗れない '+p.loc(me.x,me.z).map(v=>v.toFixed(1)))}
+    if(typeof hB==='function'&&TOWN.B){goTown('B');stepOffer(9);if(ride==='car')setRide('walk');for(let t=0;t<40;t++){const x=rr(TOWN.B.x0+20,TOWN.B.x1-20),z=rr(TOWN.B.z0+20,TOWN.B.z1-20);if(!wFree(x,z)||hB(x,z)<.5)continue;o.ns++;wPut(x,z,rr(-3,3));input.keys={w:true};for(let i=0;i<120;i++)walkStep(1/60);input.keys={};const g=hB(me.x,me.z);if(g>.3)o.sand=max(o.sand,abs(me.y-g))}}return o})()`));
+  if(Q.np)ok(`${Q.np}つの港の岸壁で降りて、船に乗る所まで歩ける`,!Q.port.length,Q);if(Q.ns)ok(`砂丘で足が砂の高さに合う（${Q.ns}か所、ずれ${Q.sand.toFixed(2)}m）`,Q.sand<.35,Q);
   await c.close()}
 
 if(only.includes('c')){console.log('ほかの車');const{c,p}=await open({viewport:{width:480,height:300}});await p.evaluate('start();0');
