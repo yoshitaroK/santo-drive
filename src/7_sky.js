@@ -82,5 +82,5 @@ function finish(){
 const LC={r:[7,.35,.18],y:[7,3.2,.2],g:[.25,5.2,2.9]},LD={r:[.05,.008,.006],y:[.05,.03,.006],g:[.006,.04,.03]};
 function drawSignals(){let d=lensDirty;for(const n of nodes)if(n.dirty){d=true;n.dirty=false}if(!d)return;lensDirty=false;for(const h of heads){const s=h.n.ph===h.grp?h.n.st:'r',on=(s==='x'?'r':s)===h.L;lensM.instanceColor.setXYZ(h.i,...(on?LC:LD)[h.L])}lensM.instanceColor.needsUpdate=true}
 let cullT=0;
-function cull(dt){cullT-=dt;if(cullT>0)return;cullT=.35;const x=camera.position.x,z=camera.position.z,q=quality.far*(ride==='ship'?1.45:1);for(const c of chunks){const d=hypot(c.x-x,c.z-z)-c.r;let v=d<c.k*q;if(v&&c.tree){const f=(c.x-x)*camF.x+(c.z-z)*camF.z;v=f>-c.r-14}c.o.visible=v}stars.visible=U.uNight.value>.05}
+function cull(dt){cullT-=dt;if(cullT>0)return;cullT=.35;const x=camera.position.x,z=camera.position.z,q=quality.far*(PHONE?(ride==='ship'?.95:onQuay(x,z,14)?.5:1):ride==='ship'?1.45:1);/* 海ぎわは街が一度に全部見えて重いので、スマホでは細かい物の見える距離を短くする */for(const c of chunks){const d=hypot(c.x-x,c.z-z)-c.r;let v=d<c.k*q;if(v&&c.tree){const f=(c.x-x)*camF.x+(c.z-z)*camF.z;v=f>-c.r-14}c.o.visible=v}stars.visible=U.uNight.value>.05}
 
