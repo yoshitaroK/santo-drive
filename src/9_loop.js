@@ -1,6 +1,6 @@
 /* ---------- 9. くり返し処理 ---------- */
 let wrongT=0,uiT=0,mapT=0;
-function hud(dt){uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=ride==='ship'?(me.v<-.2?'うしろ':'前へ'):me.v<-.2?'R バック':'D';$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
+function hud(dt){if(ride==='fight')return battleHud(dt);uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=ride==='ship'?(me.v<-.2?'うしろ':'前へ'):me.v<-.2?'R バック':'D';$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
   $('wsvg').style.transform=`rotate(${input.steer*WMAX}rad)`;mapT-=dt;if(mapT<0){mapT=.06;drawMap()}
   const z=ride==='ship'?'':zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(TOWN[z].name+'へようこそ',TOWN[z].side<0?'左側通行です':'ここから右側通行です',TOWN[z].sign)}
   // 逆走のお知らせ
@@ -44,7 +44,7 @@ function frame(t){requestAnimationFrame(frame);const ms=t-last;last=t;const dt=m
 function tick(dt){U.uTime.value+=dt;
   // 時間帯の切り替え：いったん暗くしてから新しい光に替える
   if(timeT<1){const o=timeT;timeT=min(1,timeT+dt/.8);if(o<.42&&timeT>=.42){applyTime(timeIdx);cullT=0}fade=timeT<.42?1-timeT/.42:timeT<.5?0:(timeT-.5)/.5}else fade=1;
-  if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)RIDE[ride].step(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T')}
+  if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)RIDE[ride].step(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T');if(ride==='fight')stepBattle(dt)}
   stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);stepShips(dt);moveCam(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;

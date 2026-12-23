@@ -123,7 +123,7 @@ function poseFighter(f){const D=PI/180,q=f.ph,am=f.amp,rn=f.rn,cr=f.cr,air=f.air
   const bend=lean*.55+aim*.07+f.pit*.55*(1-fall)*(1-cht)*lerp(.35,1,aim)+(f.hurt||0)*.22,cy=-ply+tw*1.1-aim*(long?.42:.0)*1+(f.hurt||0)*.15;
   const ch=M[1]=mAbout(pel,RP[1],mEul(cy,bend-flat*.12,sin(q)*am*rn*.03));
   // 頭は、いつも前（ねらう方）を見る。構えるときは、ほおを銃につける
-  const hy=(aim*(long?.42:.0))*1-tw*.4+f.ty*0,hp=f.pit*lerp(.5,.42,aim)-lean*.9*(1-aim*.4)-flat*.62;M[2]=mAbout(ch,RP[2],mEul(hy,hp+aim*.05,aim*(long?.16:.03)));
+  const hy=(aim*(long?.42:.0))*1-tw*.4,hp=f.pit*lerp(.5,.42,aim)-lean*.9*(1-aim*.4)-flat*.62;M[2]=mAbout(ch,RP[2],mEul(hy,hp+aim*.05,aim*(long?.16:.03)));
   // --- 銃 ---
   const bob=am*(1-aim*.75),b1=sin(q*2+.6)*.012*bob*(1+rn),b2=sin(q)*.018*bob*(1+rn*.8),rl=f.rl||0,rm=rl>0?clamp(min(rl/.16,(1-rl)/.16),0,1):0,rc=f.rec||0,R3=(a,b,c)=>mEul(a,b,c);
   const sh=mPt(ch,-.150,1.405,.055),pit=f.pit,gA=long?R3(0,pit-rc*.05-rm*.12,rm*.45):R3(0,pit-rc*.14-rm*.35,rm*.3),oA=long?mDir(gA,[.035,.0,.300-rc*.030]):[0,0,0],pA=long?[sh[0]+oA[0],sh[1]+oA[1]-.012-rm*.05,sh[2]+oA[2]]:(()=>{const c=mPt(ch,0,1.42,0),o=mDir(gA,[-.012,.075-rm*.12,.50-rc*.03-rm*.14]);return[c[0]+o[0],c[1]+o[1],c[2]+o[2]]})();

@@ -37,9 +37,9 @@ function battleMap(k){if(bMaps[k])return BM=bMaps[k];const t=TOWN[k],s=.5,x0=t.x
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(G[j*nx+i]<-3)G[j*nx+i]=-.5*depthN(x0+i*s,z0+j*s);
   const m=BM={k,t,x0,z0,s,nx,nz,G,sol,hill:k==='B'||k==='N'};
   // 歩ける所（1mごと）
-  const wx=m.wx=t.x1-t.x0,wz=m.wz=t.z1-t.z0,W=m.W=new Uint8Array(wx*wz);m.X=t.x0;m.Z=t.z0;const E=edges.filter(e=>{near2(0,0);const b=e.bb;return b&&b[2]>t.x0&&b[0]<t.x1&&b[3]>t.z0&&b[1]<t.z1});
+  const wx=m.wx=t.x1-t.x0,wz=m.wz=t.z1-t.z0,W=m.W=new Uint8Array(wx*wz);m.X=t.x0;m.Z=t.z0;near2(0,0);const E=edges.filter(e=>{const b=e.bb;return b&&b[2]>t.x0&&b[0]<t.x1&&b[3]>t.z0&&b[1]<t.z1});
   for(let j=0;j<wz;j++)for(let i=0;i<wx;i++){const x=t.x0+i+.5,z=t.z0+j+.5;let ok=0;for(const q of t.slabs)if(inPoly(q,x,z)&&inPoly(q,x+.9,z)&&inPoly(q,x-.9,z)&&inPoly(q,x,z+.9)&&inPoly(q,x,z-.9)){ok=1;break}if(!ok)for(const e of E){const b=e.bb;if(x<b[0]||x>b[2]||z<b[1]||z>b[3])continue;const p=e.poly.p;for(let q=1;q<p.length;q++)if(segD(x,z,p[q-1],p[q])<e.w/2+e.sw-.5){ok=1;break}if(ok)break}W[j*wx+i]=ok&&depthN(x,z)>.3?2:ok}
-  for(const b of sol){if(b.h<.36&&!b.no)continue;const r=.46,R=hypot(b.w,b.d)+r;for(let j=max(0,floor(b.z-R-m.Z));j<=min(wz-1,b.z+R-m.Z);j++)for(let i=max(0,floor(b.x-R-m.X));i<=min(wx-1,b.x+R-m.X);i++){const dx=m.X+i+.5-b.x,dz=m.Z+j+.5-b.z;if(abs(dx*b.c-dz*b.s)<b.w+r&&abs(dx*b.s+dz*b.c)<b.d+r)W[j*wx+i]=0}}
+  const rh=m.rh=new Float32Array(wx*wz);for(const b of sol){if(b.h<.36&&!b.no)continue;const r=.46,R=hypot(b.w,b.d)+r;for(let j=max(0,floor(b.z-R-m.Z));j<=min(wz-1,b.z+R-m.Z);j++)for(let i=max(0,floor(b.x-R-m.X));i<=min(wx-1,b.x+R-m.X);i++){const dx=m.X+i+.5-b.x,dz=m.Z+j+.5-b.z;if(abs(dx*b.c-dz*b.s)<b.w+r&&abs(dx*b.s+dz*b.c)<b.d+r){W[j*wx+i]=0;if(!b.no&&b.h>rh[j*wx+i])rh[j*wx+i]=b.h}}}
   // つながっている、いちばん広い所だけを残す
   const id=new Int32Array(wx*wz),q=new Int32Array(wx*wz);let n=0,best=0,bi=0;for(let c=0;c<W.length;c++){if(!W[c]||id[c])continue;let a=0,b=0;q[b++]=c;id[c]=++n;while(a<b){const u=q[a++],i=u%wx;for(const v of[i?u-1:-1,i<wx-1?u+1:-1,u-wx,u+wx])if(v>=0&&v<W.length&&W[v]&&!id[v]){id[v]=n;q[b++]=v}}if(b>best){best=b;bi=n}}
   m.cells=[];for(let c=0;c<W.length;c++){if(id[c]!==bi)W[c]=0;else m.cells.push(c)}
@@ -77,12 +77,12 @@ const FR=.3,STEPUP=.38;
 function pushB(p,r,y){let q=0;for(const b of wNear(p.x,p.z)){if((b.h??99)<=y+STEPUP&&!b.no)continue;q=max(q,wBox(p,b,b.w,b.d,b.c,b.s,r))}return q}
 /* 足の下の高さ：地面か、乗っている物の上 */
 function floorB(x,z,y){let g=gyB(x,z);for(const b of near(x,z)){const h=b.h??99;if(b.no||h>y+STEPUP||h<=g)continue;const dx=x-b.x,dz=z-b.z;if(abs(dx*b.c-dz*b.s)<b.w+.12&&abs(dx*b.s+dz*b.c)<b.d+.12)g=h}return g}
-const inB=(x,z)=>x>BM.X+.6&&z>BM.Z+.6&&x<BM.X+BM.wx-.6&&z<BM.Z+BM.wz-.6&&wDry(x,z);
+const insideB=(x,z)=>x>BM.X+.6&&z>BM.Z+.6&&x<BM.X+BM.wx-.6&&z<BM.Z+BM.wz-.6&&wDry(x,z);
 /* (tx,tz)=出したい速さ。地面を歩く・飛ぶ・ぶつかる */
 function moveF(f,tx,tz,dt){const mud=!f.air&&BM.hill&&depthN(f.x,f.z)>.3;if(mud){tx*=.62;tz*=.62}const ax=tx-f.vx,az=tz-f.vz,al=hypot(ax,az),am=dt*(f.air?5:tx||tz?22:30),q=al>am?am/al:1;f.vx+=ax*q;f.vz+=az*q;
   const x0=f.x,z0=f.z,p={x:x0+f.vx*dt,z:z0+f.vz*dt};let i=0;for(;i<3;i++)if(!pushB(p,FR,f.y))break;if(i>2&&pushB({...p},FR,f.y)>.03&&pushB({x:x0,z:z0},FR,f.y)<.03){p.x=x0;p.z=z0}
   for(const o of BF)if(o!==f&&o.alive&&o.st==='go'){const dx=p.x-o.x,dz=p.z-o.z,d=hypot(dx,dz);if(d<.55&&d>.01&&abs(o.y-f.y)<1.5){const s=(.55-d)*.6;p.x+=dx/d*s;p.z+=dz/d*s}}
-  if(!inB(p.x,p.z)&&inB(x0,z0)){if(inB(p.x,z0))p.z=z0;else if(inB(x0,p.z))p.x=x0;else{p.x=x0;p.z=z0}}
+  if(!insideB(p.x,p.z)&&insideB(x0,z0)){if(insideB(p.x,z0))p.z=z0;else if(insideB(x0,p.z))p.x=x0;else{p.x=x0;p.z=z0}}
   f.x=p.x;f.z=p.z;const rx=(p.x-x0)/dt,rz=(p.z-z0)/dt,rv=hypot(rx,rz),wv=hypot(f.vx,f.vz);if(rv<wv-.05){f.vx=rx;f.vz=rz}f.v=min(rv,wv);
   // 高さ：段差はなめらかに上り下りし、高い所からは落ちる
   const g=floorB(f.x,f.z,f.y);if(f.air){f.vy-=13*dt;f.y+=f.vy*dt;if(f.y<=g&&f.vy<=0){const v=-f.vy;f.y=g;f.air=false;f.vy=0;stepSnd(f,1.1);if(v>12&&f.i===0)hurtF(f,(v-12)*7,null,'fall')}}
@@ -92,15 +92,16 @@ function moveF(f,tx,tz,dt){const mud=!f.air&&BM.hill&&depthN(f.x,f.z)>.3;if(mud)
   const st=floor((f.ph+.9)/PI);if(st!==f.sN){f.sN=st;if(!f.air&&f.v>.6)stepSnd(f,(.3+.5*f.rn)*(1-.55*f.cr))}
   if(f.v>.35){const a=angDiff(atan2(f.vx,f.vz),f.h),b=abs(a)>1.75;f.bk=b;const l=b?angDiff(a,PI):a;f.lg+=(clamp(l,-1.25,1.25)-f.lg)*min(1,dt*9)}else{f.lg+=(0-f.lg)*min(1,dt*7);f.bk=false}}
 const jumpF=f=>{if(f.st!=='go'||f.air||f.heal>0)return;f.air=true;f.vy=5.4;f.crT=0;stepSnd(f,.7)};
-/* 空から降りる：まっすぐ落ちる → 高さ75mでパラシュート。建物の上では、道のほうへ流れる */
+/* 空から降りる：まっすぐ落ちる → 高さ75mでパラシュート。屋根の上には降りず、道のほうへ流れる */
+/* 屋根の上にいるとき：まわり32方向のうち、もっと高い建物にじゃまされずに、いちばん早く歩ける所へ出る向き */
+function landDir(f,sx,sz){const W=BM.W,H=BM.rh;let b=null,bs=1e9;for(let i=0;i<32;i++){const a=i/32*TAU,dx=cos(a),dz=sin(a);for(let d=1;d<80;d++){const c=cellB(f.x+dx*d,f.z+dz*d);if(c<0||H[c]>f.y-.4)break;if(W[c]&&W[cellB(f.x+dx*(d+.9),f.z+dz*(d+.9))]){const s=d*(1-.4*(dx*sx+dz*sz));if(s<bs){bs=s;b=[dx,dz,d+.9]}break}}}return b}
 function fallF(f,sx,sz,dt){f.at=(f.at||0)+dt;const g=gyB(...clampB(f.x,f.z)),alt=f.y-g,op=f.ch>.01||alt<f.open;if(op&&f.ch<1){if(!f.ch&&f.i===0)chuteSnd();f.ch=min(1,f.ch+dt*2.2);f.fall=1-f.ch}else if(!op)f.fall=min(1,f.fall+dt*3);
-  const vy=lerp(-29,-8.5,f.ch),sp=lerp(15,12.5,f.ch);f.vy+=(vy-f.vy)*min(1,dt*(f.ch?2.6:3));let tx=sx*sp,tz=sz*sp;
-  // 地面が近づいたら、歩ける所の上へ寄せていく
-  const c=nearB(f.x,f.z),nx=cxB(c),nz=czB(c),dx=nx-f.x,dz=nz-f.z,d=hypot(dx,dz);if(d>.8&&alt<65){const T0=max(.5,(alt-14)/8.5),need=d/T0,k=clamp(need/5,0,1)*clamp((65-alt)/20,0,1),v=clamp(need*1.4,3,18);tx=lerp(tx,dx/d*v,k);tz=lerp(tz,dz/d*v,k)}
-  const a=min(1,dt*2.6);f.vx+=(tx-f.vx)*a;f.vz+=(tz-f.vz)*a;const[x,z]=clampB(f.x+f.vx*dt,f.z+f.vz*dt);let roof=-9;for(const b of near(x,z)){const h=b.h??0,ux=x-b.x,uz=z-b.z;if(!b.no&&h>2.2&&abs(ux*b.c-uz*b.s)<b.w+.4&&abs(ux*b.s+uz*b.c)<b.d+.4)roof=max(roof,h)}
-  let y=f.y+f.vy*dt;if(roof>0&&f.y>=roof-.5){y=max(y,roof+.7)}const p={x,z};if(roof>f.y+.5||roof<0)pushB(p,.5,y);f.x=p.x;f.z=p.z;f.y=y; // 屋根の上には降りずに、ふちまですべっていく
+  const vy=lerp(-29,-8.5,f.ch),sp=lerp(15,12.5,f.ch);f.vy+=(vy-f.vy)*min(1,dt*(f.ch?2.6:3));let tx=sx*sp,tz=sz*sp,thru=false;const c0=cellB(f.x,f.z),free=c0>=0&&BM.W[c0],top=c0<0?0:BM.rh[c0],up=f.y-max(g,top);
+  if(!free&&alt<70){if((f.lt=(f.lt||0)-dt)<=0||!f.ld){f.lt=.3;f.ld=(f.hv||0)>2.5?null:landDir(f,sx,sz);if(!f.ld){const c=nearB(f.x,f.z),dx=cxB(c)-f.x,dz=czB(c)-f.z,d=hypot(dx,dz)||1;f.ld=[dx/d,dz/d,d,1]}}const[dx,dz,d,t]=f.ld,need=d/max(.7,(up-2)/8.5),k=clamp(need/4.5,0,1),v=clamp(need*1.25,4,15);tx=lerp(tx,dx*v,k);tz=lerp(tz,dz*v,k);thru=!!t}else f.ld=null; // thru：まわりが全部高い建物なら、すり抜ける
+  const a=min(1,dt*2.8);f.vx+=(tx-f.vx)*a;f.vz+=(tz-f.vz)*a;const[x,z]=clampB(f.x+f.vx*dt,f.z+f.vz*dt);let y=f.y+f.vy*dt;const p={x,z};if(!thru)pushB(p,.5,y-.3);const c1=cellB(p.x,p.z),t1=c1<0?0:BM.rh[c1];if(t1>1&&f.y>=t1-.4&&y<t1+.6){y=t1+.6;f.hv=(f.hv||0)+dt} // hv：屋根の上で止まっている時間。長いときは、すり抜けて降りる
+  f.x=p.x;f.z=p.z;f.y=y;
   const l=hypot(f.vx,f.vz);if(l>1.5&&f.i)f.h=angDiff(f.h+angDiff(atan2(f.vx,f.vz),f.h)*min(1,dt*3),0);
-  if(roof<0&&y<=g+.05){const q=nearB(f.x,f.z);if(!walkB(f.x,f.z)&&hypot(cxB(q)-f.x,czB(q)-f.z)<6){f.x=cxB(q);f.z=czB(q)}Object.assign(f,{st:'go',y:g,vy:0,air:false,vx:f.vx*.3,vz:f.vz*.3,fall:0,crT:.6});f.landT=BT.t;stepSnd(f,1.6);puff(f.x,g,f.z,10,.9)}}
+  if(y<=g+.05){const q=nearB(f.x,f.z);if(!walkB(f.x,f.z)){f.x=cxB(q);f.z=czB(q)}Object.assign(f,{st:'go',y:gyB(f.x,f.z),vy:0,air:false,vx:f.vx*.3,vz:f.vz*.3,fall:0,crT:.6});f.landT=BT.t;stepSnd(f,1.6);puff(f.x,g,f.z,10,.9)}}
 
 /* ---- 人を作る・武器を持つ ---- */
 function newF(i){return{i,n:i?'':'あなた',x:0,y:200,z:0,h:0,yaw:0,pit:0,vx:0,vy:-10,vz:0,v:0,air:false,st:'fall',fall:0,ch:0,open:75,hp:100,ar:0,alive:true,ph:Math.random()*6,amp:0,rn:0,cr:0,crT:0,lg:0,bk:false,aim:0,aimT:0,rec:0,rl:0,heal:0,hurt:0,diss:0,blm:0,cd:0,ty:0,t:Math.random()*9,gun:[{k:'pi',m:WP.pi.mag},null],cur:0,am:36,he:1,kill:0,dmg:0,col:null,by:null,byT:-99,fireT:-99,sN:0,ox:0,oy:0}}
@@ -122,7 +123,7 @@ function shootF(f,dx,dy,dz,sp){const g=gunF(f),w=WP[g.k];if(f.cd>0||f.rl>0||f.he
   g.m--;f.cd=60/w.rpm;f.fireT=BT.t;f.rec=1;f.blm=min(f.blm+w.blm,2.2);const ox=shX(f),oy=shY(f),oz=shZ(f),mz=muzzle(f,mzO),near_=hypot(camera.position.x-f.x,camera.position.z-f.z)<170;let hitAny=0;
   for(let i=0,n=w.pel||1;i<n;i++){const a=Math.random()*TAU,r=sp*sqrt(Math.random())*(i&&w.pel?1:.8);let ux=-dz,uz=dx,l=hypot(ux,uz)||1;ux/=l;uz/=l;const vx=-uz*dy,vy=uz*dx-ux*dz,vz=ux*dy,c=cos(a)*r,s=sin(a)*r;let X=dx+ux*c+vx*s,Y=dy+vy*s,Z=dz+uz*c+vz*s;l=hypot(X,Y,Z);X/=l;Y/=l;Z/=l;
     let L=rayB(ox,oy,oz,X,Y,Z,320);const wall=L<319.9,nx=HIT.nx,ny=HIT.ny,nz=HIT.nz,sb=HIT.b,m=rayAll(f,ox,oy,oz,X,Y,Z,L,f.i?1:1.12);if(m)L=m[1];const hx=ox+X*L,hy=oy+Y*L,hz=oz+Z*L;
-    if(near_&&(!w.pel||i<4))tracer(mz[0],mz[1],mz[2],hx,hy,hz,f.i===0);if(m){hitAny=max(hitAny,m[2]);let k=lerp(1,.5,clamp((L-w.r0)/(w.r1-w.r0),0,1))*(m[2]===2?(w.pel?1.4:1.9):1);if(f.i)k*=m[0].i?.62:LV[BT.lv].dmg;hurtF(m[0],w.dmg*k,f,g.k,m[2]===2);if(near_)hitFx(hx,hy,hz,m[0])}else if(wall&&near_)wallFx(hx,hy,hz,nx,ny,nz,sb,w.pel?.5:1)}
+    if(near_&&(!w.pel||i<4))tracer(mz[0],mz[1],mz[2],hx,hy,hz,f.i===0);if(m){hitAny=max(hitAny,m[2]);let k=lerp(1,.5,clamp((L-w.r0)/(w.r1-w.r0),0,1))*(m[2]===2?(w.pel?1.4:1.9):1);if(f.i)k*=m[0].i?paceK():LV[BT.lv].dmg;hurtF(m[0],w.dmg*k,f,g.k,m[2]===2);if(near_)hitFx(hx,hy,hz,m[0])}else if(wall&&near_)wallFx(hx,hy,hz,nx,ny,nz,sb,w.pel?.5:1)}
   if(near_)flash(f,mz,w,dx,dy,dz);shotSnd(f,g.k);if(f.i===0||!BT.n||Math.random()<.5)hearShot(f);if(f.i===0&&hitAny)hitMark(hitAny);if(g.m<=0&&f.am>0)f.autoR=.35;return true}
 function hurtF(f,d,by,kind,head){if(!f.alive||BT.over&&!f.i)return;if(f.ar>0&&by){const a=min(f.ar,d*.55);f.ar-=a;d-=a}f.hp-=d;f.hurt=1;f.heal=0;if(by){f.by=by;f.byT=BT.t;by.dmg+=min(d,max(0,f.hp+d));if(f.i&&botHit)botHit(f,by)}if(f.i===0)hurtUI(d,by);if(f.hp<=0)dieF(f,by,kind)}
 function dieF(f,by,kind){f.hp=0;f.alive=false;f.rank=BT.left--;f.dieT=BT.t;f.kindD=kind;if(by){by.kill++;if(by.i===0)killUI(f)}feedUI(f,by,kind);endFx(f);dropF(f);if(BT.left<=1||f.i===0)endB(f)}
@@ -149,8 +150,10 @@ function zoneInit(){const m=BM,t=m.t,cx=(t.x0+t.x1)/2,cz=(t.z0+t.z1)/2;let c;con
   // 最後の場所を先に決めて、そこへ向かって円が入れ子になるようにする
   for(let q=0;q<80;q++){c=pickF(m.cells);const x=cxB(c),z=czB(c);if(m.W[c]===1&&x>t.x0+(t.x1-t.x0)*.2&&x<t.x1-(t.x1-t.x0)*.2&&z>t.z0+(t.z1-t.z0)*.2&&z<t.z1-(t.z1-t.z0)*.2)break}
   const ex=cxB(c),ez=czB(c),L=[{x:cx,z:cz,r:R}];ZP.forEach((p,i)=>{const a=L[i],r=R*p[2],dx=ex-a.x,dz=ez-a.z,d=hypot(dx,dz),k=min(d,(a.r-r)*(i<2?.8:1))*(i>2?1:rnf(.6,1));L.push({x:a.x+(d?dx/d:0)*k,z:a.z+(d?dz/d:0)*k,r})});BT.z={L,i:0,t:ZP[0][0],mv:false,x:cx,z:cz,r:R,dm:0}}
-function zoneStep(dt){const z=BT.z;if(z.i>=ZP.length)return;z.t-=dt;const a=z.L[z.i],b=z.L[z.i+1],p=ZP[z.i];if(!z.mv){if(z.t<=0){z.mv=true;z.t=p[1];zoneUI(1)}}else{const k=clamp(1-z.t/p[1],0,1);z.x=lerp(a.x,b.x,k);z.z=lerp(a.z,b.z,k);z.r=lerp(a.r,b.r,k);if(z.t<=0){z.i++;z.mv=false;if(z.i<ZP.length){z.t=ZP[z.i][0];zoneUI(0)}}}
-  if((z.dm-=dt)<=0){z.dm=1;const d=ZP[min(z.i,ZP.length-1)][3];for(const f of BF)if(f.alive&&f.st==='go'&&hypot(f.x-z.x,f.z-z.z)>z.r){hurtF(f,d,null,'zone');if(f.i===0)zoneHurt()}}}
+function zoneStep(dt){const z=BT.z;if(z.i<ZP.length){z.t-=dt;const a=z.L[z.i],b=z.L[z.i+1],p=ZP[z.i];if(!z.mv){if(z.t<=0){z.mv=true;z.t=p[1];zoneUI(1)}}else{const k=clamp(1-z.t/p[1],0,1);z.x=lerp(a.x,b.x,k);z.z=lerp(a.z,b.z,k);z.r=lerp(a.r,b.r,k);if(z.t<=0){z.i++;z.mv=false;if(z.i<ZP.length){z.t=ZP[z.i][0];zoneUI(0)}}}}
+  if((z.dm-=dt)<=0){z.dm=1;const d=ZP[min(z.i,ZP.length-1)][3];for(let i=NF;i--;){const f=BF[i];/* 自分は最後：同時に力つきたら、自分の勝ち */if(f.alive&&f.st==='go'&&BT.left>1&&hypot(f.x-z.x,f.z-z.z)>z.r){hurtF(f,d,null,'zone');if(f.i===0)zoneHurt()}}}}
+/* 試合の進み具合：コンピューターどうしの戦いで、人が減りすぎも残りすぎもしないようにする（1試合5分くらい） */
+const paceN=()=>BT.t<35?19:lerp(19,2,clamp((BT.t-35)/215,0,1)),paceK=()=>BT.left>paceN()?.9:.10;
 const nextZ=()=>{const z=BT.z;return z.L[min(z.i+1,z.L.length-1)]},outZ=(x,z,c=BT.z,m=0)=>hypot(x-c.x,z-c.z)>c.r-m;
 
 /* ---- 試合の始まりと進み ---- */

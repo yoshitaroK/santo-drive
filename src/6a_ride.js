@@ -9,4 +9,4 @@ function setRide(k){if(k===ride)return;if(ride==='car')Object.assign(carAt,{x:me
 function parkHero(){heroG.position.set(carAt.x,carAt.y,carAt.z);heroG.rotation.set(0,carAt.h,0,'YXZ');heroG.body.rotation.set(0,0,0);brakeM.visible=false;for(const w of wheelsM)w.rotation.y=0;U.uCar.value.set(carAt.x,carAt.y,carAt.z);U.uDir.value.set(carAt.fx,carAt.fz)}
 function goBack(){(RIDE[ride].back||backToRoad)()}
 function doOffer(){const o=offer;if(!o||menuOpen)return;offer=null;offT=.3;$('bride').hidden=true;o.go()}
-function stepOffer(dt){if((offT-=dt)>0)return;offT=.15;let o=null;for(const f of OFFER)if(o=f())break;offer=o;const b=$('bride');if(b.hidden!==!o)b.hidden=!o;if(o&&b.textContent!==o.label)b.textContent=o.label}
+function stepOffer(dt){if((offT-=dt)>0)return;offT=.15;let o=null;if(ride==='fight')o=swapOffer();else for(const f of OFFER)if(o=f())break;offer=o;const b=$('bride');if(b.hidden!==!o)b.hidden=!o;if(o&&b.textContent!==o.label)b.textContent=o.label}

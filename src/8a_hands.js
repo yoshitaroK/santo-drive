@@ -7,16 +7,16 @@
    2) 同じ側では、あとから触れた指だけが効く。その指が離れたとき、ぴくりとも動いていなかった古い指は、いないものとする（動いたら戻す） */
 const CTL=['ボタン','スティック','ハンドル'];let ctl=0,lookY=0,lookP=0,lookT=0,looking=false;
 const held=new Map(),tlog=[];let grip=null,gripA=0,gripB=0,trust=0; // held: いま触れている指とマウス {z:どこに触れたか, born:触れた時刻, seen:最後に動いた時刻, off:いないものとする}
-const zoneOf=el=>$('lz').contains(el)?'L':$('rz').contains(el)?'R':el===$('view')?'V':'';
+const zoneOf=el=>el.closest&&el.closest('[data-z]')?el.closest('[data-z]').dataset.z:$('lz').contains(el)?'L':$('rz').contains(el)?'R':el===$('view')?'V':'';
 const midOf=id=>{const r=$(id).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width/2]};
 function hands(){const live=z=>[...held.keys()].filter(i=>{const f=held.get(i);return f.z===z&&!f.off&&!f.dead}),last=z=>live(z).map(i=>held.get(i)).reduce((a,f)=>!a||f.born>=a.born?f:a,null);
-  let g=0,b=0,turn=0,sx=null,kx=0,ky=0;const wk=ride==='walk',ct=wk?1:ctl,L=ct<2?last('L'):null,R=last('R'),V=last('V');
+  let g=0,b=0,turn=0,sx=null,kx=0,ky=0;const ft=ride==='fight',wk=ride==='walk'||ft,ct=wk?1:ctl,L=ct<2?last('L'):null,R=last('R'),V=last('V');
   if(ct===0&&L){const d=L.x-(midOf('bl')[0]+midOf('br')[0])/2;if(!L.s||abs(d)>6)L.s=d<0?-1:1;turn=L.s} // 指をすべらせると、左右を持ちかえられる
   if(ct===1&&L){const[x,y,r]=midOf('stick');kx=(L.x-x)/r/.8;ky=(L.y-y)/r/.8;const n=max(1,hypot(kx,ky));kx/=n;ky/=n;if(!wk){sx=abs(kx)<.12?0:Math.sign(kx)*(abs(kx)-.12)/.88;if(ky<-.45)g=min(1,(-ky-.45)/.35);if(ky>.45)b=min(1,(ky-.45)/.35)}}
-  if(R){const[p,q]=['gas','brk'].map(id=>{const[x,y,r]=midOf(id);return hypot(R.x-x,R.y-y)/r-(R.pd===id?.15:0)});R.pd=p<=q?'gas':'brk';if(!wk){g=R.pd==='gas'?1:0;b=1-g}else if(!R.tap){R.tap=1;if(R.pd==='gas')WK.hop=true;else WK.run=!WK.run}} // 近い方を踏む。すべらせて踏みかえられる
+  if(R&&!ft){const[p,q]=['gas','brk'].map(id=>{const[x,y,r]=midOf(id);return hypot(R.x-x,R.y-y)/r-(R.pd===id?.15:0)});R.pd=p<=q?'gas':'brk';if(!wk){g=R.pd==='gas'?1:0;b=1-g}else if(!R.tap){R.tap=1;if(R.pd==='gas')WK.hop=true;else WK.run=!WK.run}} // 近い方を踏む。すべらせて踏みかえられる
   input.gas=g;input.brake=b;input.turn=turn;input.sx=sx;input.wx=wk?kx:0;input.wy=wk?-ky:0; // 歩くとき：スティックの右と前
   for(const[id,v]of[['gas',wk?R&&R.pd==='gas':g],['brk',wk?WK.run:b],['bl',turn<0],['br',turn>0],['stick',ct===1&&L]])$(id).classList.toggle('on',!!v);$('knob').style.transform=`translate(${kx*40}px,${ky*40}px)`;
-  looking=!!V;if(V){lookY=angDiff(lookY-(V.x-V.lx)*.0056,0);lookP=clamp(lookP+(V.y-V.ly)*.004,-.2,.8);V.lx=V.x;V.ly=V.y;lookT=.6}
+  looking=!!V;if(ft){if(V){aimBy(V.x-V.lx,V.y-V.ly);V.lx=V.x;V.ly=V.y}fightHands(last);return}if(V){lookY=angDiff(lookY-(V.x-V.lx)*.0056,0);lookP=clamp(lookP+(V.y-V.ly)*.004,-.2,.8);V.lx=V.x;V.ly=V.y;lookT=.6}
   // ハンドル：つかんだ所からどれだけ回したか。離すと、まん中へ戻り始める
   const W=ct===2?live('L'):[];if(!W.length){if(input.drag)input.kb=true;input.drag=false;grip=null;return}input.drag=true;
   let w=W.reduce((a,i)=>held.get(i).seen>held.get(a).seen?i:a);if(W.includes(grip)&&held.get(w).seen-held.get(grip).seen<300)w=grip; // 持っている指が止まっていて、別の指が動いていれば持ちかえる
@@ -40,7 +40,7 @@ function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=fals
       f.x=c.clientX;f.y=c.clientY}
     if(t!=='touchmove'||back)tnote(t.slice(5)+' '+who.join()+back+' ｜ '+[...held].map(([i,f])=>tname(i,f)).join(' '));if(!menuOpen)hands()},{capture:true,passive:true});
   // ここに触れた指では、拡大や「前のページに戻る」などスマホ側の動作を始めさせない
-  for(const id of['lz','rz','view'])$(id).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+  for(const id of['lz','rz','view','bz'])$(id).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
   // 2本以上の指が触れていると、ボタンをたたいても click が出ないことがある。そのときは代わりに押す（ブラウザの click は止めるので、2回にはならない）
   for(const b of document.querySelectorAll('button'))b.addEventListener('touchend',e=>{if((multi||e.touches.length)&&e.cancelable&&Array.from(e.changedTouches).some(c=>b.contains(c.target)&&b.contains(document.elementFromPoint(c.clientX,c.clientY)))){e.preventDefault();b.click()}},{passive:false});
   // マウス（と、touch の知らせが無いブラウザの指・ペン）。ボタンを押していない動きが来たら離す。新しく押したら前の分は捨てる
@@ -48,7 +48,7 @@ function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=fals
     if(touch&&e.pointerType==='touch'){ // 指は上で見ている。ここでは「離れた」だけを、もう1つの知らせとして使う
       if(t==='pointerdown'){downs.unshift({id:e.pointerId,x:e.clientX,y:e.clientY});downs.length=min(downs.length,5)}
       else if(t==='pointerup'||t==='pointercancel')for(const f of held.values())if(f.p===e.pointerId&&!f.off){done(f,now);if(t==='pointercancel')tnote('pointercancel');if(!menuOpen)hands()}return}
-    if(t==='pointerdown'){const z=zoneOf(e.target);if(e.isPrimary)for(const[j,o]of held)if(o.type===e.pointerType)held.delete(j);if(grip===i)grip=null;if(z){e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch{}held.set(i,{type:e.pointerType,z,el:e.target,born:now,seen:now,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})}}
+    if(t==='pointerdown'){const z=ride==='fight'&&e.target===$('view')?'':zoneOf(e.target);if(e.isPrimary)for(const[j,o]of held)if(o.type===e.pointerType)held.delete(j);if(grip===i)grip=null;if(z){e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch{}held.set(i,{type:e.pointerType,z,el:e.target,born:now,seen:now,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})}}
     else if(!f)return;else if(t==='pointermove'&&e.buttons){f.x=e.clientX;f.y=e.clientY;f.seen=now}else held.delete(i);if(!menuOpen)hands()},true);
   setInterval(()=>{let n=0;for(const[i,f]of held)if(f.cap&&!f.off&&!f.lost&&!f.el.hasPointerCapture(f.p)){f.lost=true;if(trust>=2){leave(f);tnote('知らせなしで離れた '+tname(i,f));n=1}}if(n&&!menuOpen)hands()},100);
   addEventListener('blur',letGo);addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo();else checkVer()});

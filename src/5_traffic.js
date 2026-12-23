@@ -13,7 +13,7 @@ let blob;const setBlob=(i,x,z,dx,dz,w,l)=>{mt.set(dz*w,0,dx*l,x,0,1,0,.1,-dx*w,0
 
 const sideE=e=>e.r.sd[0];
 /* 街ごとの車と人の数（田舎は少なく、上海風は多い） */
-let limT='T';const limZ=()=>TOWN[limT=zoneAt(me.x,me.z)||limT],carLim=()=>limZ().cars||38,pedMax=()=>limZ().peds||46;
+let limT='T';const limZ=()=>TOWN[limT=zoneAt(me.x,me.z)||limT],carLim=()=>ride==='fight'?0:limZ().cars||38,pedMax=()=>ride==='fight'?0:limZ().peds||46;
 function lane(e,dir,ln){const key=dir+'_'+ln;if(e.lanes[key])return e.lanes[key];
   const k=sideE(e),m=e.med/2,two=e.w>=13,lw=two?(e.w/2-m-.6)/2:0,o=e.oneway?0:k*(two?m+.25+lw*(ln+.5):e.w/4+.1),a=dir>0?e.tr[0]:e.len-e.tr[1],b=dir>0?e.len-e.stop[1]:e.stop[0];
   let p=e.poly.sub(min(a,b),max(a,b));if(dir<0)p=p.slice().reverse();const q=new Poly(p),r=[];
@@ -70,7 +70,7 @@ function passMine(c,mine){const H=carAt,f=(H.x-c.x)*c.dx+(H.z-c.z)*c.dz;if(c.pas
   if(c.stuck<9)for(const o of cars)if(o.on&&o!==c&&o.v>1&&o.dx*c.dx+o.dz*c.dz<-.5){const a=(o.x-c.x)*c.dx+(o.z-c.z)*c.dz,b=(o.x-c.x)*-c.dz+(o.z-c.z)*c.dx;if(a>-2&&a<26&&abs(b)<7)return}
   c.pass=lat-k*(.95+c.wid/2+.45);if(abs(c.pass)<.3)c.pass=-k*.3}
 const mt=new T.Matrix4(),vw=V3();
-function drawCars(){let nb=0;{const H=ride==='car'?me:carAt;setBlob(nb++,H.x,H.z,H.fx,H.fz,ride==='ship'?0:2.7,ride==='ship'?0:5.1)}const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
+function drawCars(){let nb=0;{const H=ride==='car'?me:carAt;const no=ride==='ship'||ride==='fight';setBlob(nb++,H.x,H.z,H.fx,H.fz,no?0:2.7,no?0:5.1)}const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
   for(const c of parked)if(nb<NC+60&&hypot(c.x-cp.x,c.z-cp.z)<150)put(c)
   blob.count=nb;blob.instanceMatrix.needsUpdate=true;
   for(const F of A3)for(const k in F){const m=F[k];m.visible=m.userData.on=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}}

@@ -58,6 +58,36 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #bride{right:calc(132px + var(--sr));bottom:calc(122px + var(--sb));min-width:104px;height:48px;padding:0 18px;border-radius:24px;background:#ffd23ef2;color:#1b1500;font-weight:900;font-size:17px;white-space:nowrap;box-shadow:0 4px 14px #0006}
 /* 歩いているとき：左はスティック、右はジャンプと走る */
 .rb b{display:none;font-weight:900;font-size:18px;pointer-events:none}#hud[data-ride=walk] .rb b{display:block}#hud[data-ride=walk] .rb svg,#hud[data-ride=walk] #speed,#hud[data-ride=walk] .st,#hud[data-ride=walk] #wheel,#hud[data-ride=walk] #bctl{display:none!important}#hud[data-ride=walk] #stick{display:grid!important}#hud[data-ride=walk] #brk.on{background:#ffd23ef2;color:#1b1500;box-shadow:0 0 0 5px #ffd23e59}#hud[data-ride=walk] #gas b{font-size:16px}
+/* バトル：左はスティック、右は撃つ・構えるなどのボタン。まん中の下に体力と銃 */
+#hud:not([data-ride=fight]) .ft{display:none!important}#hud[data-ride=fight] .st,#hud[data-ride=fight] #wheel,#hud[data-ride=fight] #rz,#hud[data-ride=fight] #speed,#hud[data-ride=fight] #warn,#hud[data-ride=fight] #tools button:not(#bsnd){display:none!important}#hud[data-ride=fight] #stick{display:grid!important}
+#hud[data-ride=fight] #place{background:#10203ad9!important;box-shadow:inset 0 0 0 2px #ffffff8c,0 2px 10px #0005}#hud[data-ride=fight] #pname{font-variant-numeric:tabular-nums}
+.ov{inset:0;overflow:hidden}.ov>*{position:absolute;left:50%;top:50%}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0007,0 0 3px #0008}#cross i:nth-child(1),#cross i:nth-child(2){width:2px;height:9px;left:-1px}#cross i:nth-child(3),#cross i:nth-child(4){width:9px;height:2px;top:-1px}
+#cross i:nth-child(1){bottom:var(--g,8px)}#cross i:nth-child(2){top:var(--g,8px)}#cross i:nth-child(3){right:var(--g,8px)}#cross i:nth-child(4){left:var(--g,8px)}#cross u{position:absolute;left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0007}
+#cross.red i,#cross.red u{background:#ff5a3c}
+#mark{opacity:0}#mark i{position:absolute;width:11px;height:2.5px;left:-5.5px;top:-1.25px;background:#fff;box-shadow:0 0 2px #000a}#mark i:nth-child(1){transform:rotate(45deg) translateX(13px)}#mark i:nth-child(2){transform:rotate(135deg) translateX(13px)}#mark i:nth-child(3){transform:rotate(225deg) translateX(13px)}#mark i:nth-child(4){transform:rotate(315deg) translateX(13px)}
+#mark.on{animation:mk .26s ease-out}#mark.hd i{background:#ffd23e;height:3.5px;width:14px}@keyframes mk{0%{opacity:1;transform:scale(1.35)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.95)}}
+#hurt{left:0!important;top:0!important;width:100%;height:100%;opacity:0;background:radial-gradient(ellipse 72% 78% at 50% 50%,#e8412c00 58%,#e8412c8c 100%)}
+#dirs{width:0;height:0}#dirs i{position:absolute;left:-46px;top:-9px;width:92px;height:18px;opacity:0;background:radial-gradient(ellipse 50% 100% at 50% 100%,#ff5a3cf2,#ff5a3c00);border-radius:50% 50% 0 0/100% 100% 0 0}
+#scope{left:0!important;top:0!important;width:100%;height:100%;background:radial-gradient(circle at 50% 50%,#0000 calc(min(46vh,46vw) - 1px),#05070a min(46vh,46vw))}#scope:before,#scope:after{content:"";position:absolute;background:#0b0e12;opacity:.9}#scope:before{left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px}#scope:after{top:50%;left:0;right:0;height:1.5px;margin-top:-.75px}
+#scope i{position:absolute;left:50%;top:50%;width:calc(2*min(46vh,46vw));height:calc(2*min(46vh,46vw));transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 26px 8px #05070ad9}#scope b{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#ff4a2c}
+#prog{top:calc(50% + 44px)!important;transform:translateX(-50%);width:128px;height:7px;border-radius:4px;background:#0b1220b3;box-shadow:0 0 0 1.5px #ffffffa6}#prog i{display:block;height:100%;width:0;border-radius:4px;background:#ffd23e}#prog b{position:absolute;left:50%;top:11px;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;text-shadow:0 1px 4px #000,0 0 2px #000}
+#kmsg,#pmsg{left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:900;opacity:0;transition:opacity .25s;text-shadow:0 1px 6px #000c,0 0 2px #000}#kmsg{top:23%;font-size:20px;color:#fff}#pmsg{bottom:calc(92px + var(--sb));font-size:15px;background:#0b1220a6;padding:3px 14px;border-radius:14px}#kmsg.on,#pmsg.on{opacity:1}
+#feed{left:calc(70px + var(--sl));top:calc(70px + var(--st));display:grid;gap:3px;justify-items:start}#feed div{font-size:12px;line-height:1.35;padding:1px 9px;border-radius:9px;background:#0b12208c;white-space:nowrap}#feed .me{background:#ffd23ee6;color:#1b1500;font-weight:700}
+#zonet{right:calc(152px + var(--sr));top:calc(14px + var(--st));padding:4px 12px;border-radius:14px;background:#0b1220a6;font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#zonet.far{background:#ffd23ee6;color:#1b1500}#zonet.out{background:#e8412cf2;animation:zb .7s infinite alternate}@keyframes zb{to{opacity:.62}}
+#hud[data-ride=fight] #mapb{border-radius:14px}#hud[data-ride=fight] #mapb.big{width:min(268px,calc(100vh - 40px));height:min(268px,calc(100vh - 40px));z-index:3}
+#bz{inset:0}#bzr{position:absolute;right:var(--sr);bottom:var(--sb);width:240px;height:176px}#bzr .rb{position:absolute;pointer-events:auto;touch-action:none;width:54px;height:54px;align-content:center;-webkit-touch-callout:none}#bzr .rb svg{width:24px;height:24px;margin:auto}#bzr .rb b{display:block!important;font-size:10px;line-height:1;font-weight:700;margin-top:1px;white-space:nowrap}
+#bzr .rb .ln{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}#bzr .rb.on{transform:none;background:#ffd23ef2;color:#1b1500;box-shadow:0 0 0 3px #ffd23e59}#bzr .rb.dn{transform:scale(.92);background:#fffffff0;color:#10203a}
+#bzr #b_fire{width:86px;height:86px;right:80px;bottom:44px;background:#c23a24b3}#bzr #b_fire svg{width:44px;height:44px}#bzr #b_fire.on{background:#ff5a3cf2;color:#fff;box-shadow:0 0 0 5px #ff5a3c59;transform:scale(.95)}
+#b_aim{right:14px;bottom:100px}#b_jump{right:14px;bottom:36px}#bzr #b_crouch,#bzr #b_reload,#bzr #b_heal{width:48px;height:48px;right:178px}#b_crouch{bottom:12px}#b_reload{bottom:67px}#b_heal{bottom:122px}#b_heal.no{opacity:.45}#bzr #b_heal.want{background:#1f9a57f2;box-shadow:0 0 0 4px #1f9a5766}#b_heal em{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;border-radius:9px;background:#fff;color:#10203a;font:900 12px/18px "Zen Kaku Gothic New",sans-serif;text-align:center}
+#bst{position:absolute;left:calc(168px + var(--sl));right:calc(236px + var(--sr));bottom:calc(8px + var(--sb));display:grid;gap:4px;justify-items:center}#bst>*{width:100%;max-width:250px}
+#guns{display:flex;gap:8px}.gb{flex:1 1 0;min-width:0;height:42px;border-radius:10px;padding:3px 9px;background:#0b12208c;box-shadow:inset 0 0 0 1.5px #ffffff59;overflow:hidden;pointer-events:auto;touch-action:none;white-space:nowrap;line-height:1.25;opacity:.8;cursor:pointer}.gb small{display:block;font-size:11px;letter-spacing:-.03em}.gb b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}.gb.sel{opacity:1;background:#10203ae0;box-shadow:inset 0 0 0 2.5px #ffd23e}.gb.sel.low b{color:#ff9a86}.gb.no{opacity:.4}
+#hpb{position:relative;height:14px;border-radius:7px;background:#0b1220b3;box-shadow:0 0 0 1.5px #ffffff80;overflow:hidden}#hpb i{display:block;height:100%;width:100%;background:#f4f6f7;transition:width .15s}#hpb.low i{background:#ff6a50}#hpb b{position:absolute;inset:0;text-align:center;font-size:11px;line-height:14px;font-weight:900;color:#10203a}#hpb.low b{color:#fff}
+#arb{height:5px;border-radius:3px;background:#0b122080;overflow:hidden}#arb i{display:block;height:100%;width:0;background:#5fb4ff;transition:width .15s}
+#hud[data-ride=fight] #bride{right:auto;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sb));height:42px;font-size:15px;z-index:2}
+#res{inset:0;display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;pointer-events:auto;background:radial-gradient(ellipse at 50% 45%,#0a162acc,#0a162a8c);z-index:5}#res b{font-weight:900;line-height:1.1}#rtitle{font-size:24px}#rrank{font-size:62px;color:#fff;font-variant-numeric:tabular-nums}#res.win #rrank,#res.win #rtitle{color:#ffd23e}#res.win #rtitle{font-size:40px}#rrank small{font-size:22px;font-weight:700;opacity:.85}#res span{font-size:15px}#rbest{opacity:.85}#res .gos{margin-top:12px}#res .gos button{min-width:150px;min-height:50px;border-radius:12px;font-weight:900;font-size:18px;background:#ffd23e;color:#1b1500;box-shadow:0 4px 14px #0006}#res .gos button+button{background:#fff}
+#hud.rs>*:not(#res){visibility:hidden}
+.gos{display:flex;gap:10px}
 #toast{left:50%;top:22%;transform:translate(-50%,-12px);background:var(--sign);box-shadow:inset 0 0 0 3px #fff,0 6px 24px #0006;border-radius:12px;padding:14px 26px;text-align:center;opacity:0;transition:opacity .35s,transform .35s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast b{display:block;font-weight:900;font-size:24px;line-height:1.2}
@@ -78,27 +108,33 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0b1220b8;border-radius:12px;padding:4px}
 .seg button{min-height:44px;border-radius:9px;font-weight:700}
 .seg button[aria-pressed=true]{background:#fff;color:#10203a}
-#go{min-height:60px;border-radius:12px;background:#ffd23e;color:#1b1500;font-weight:900;font-size:21px;box-shadow:0 5px 18px #0006}
+#restart{min-height:60px;border-radius:12px;background:#fff;color:#10203a;font-weight:900;font-size:17px;flex:0 0 32%}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-right:96px}#segm{width:216px;flex:none}#segm button{font-size:16px}#segm button[aria-pressed=true]{background:#ffd23e;color:#1b1500}
+.opts{display:grid;gap:12px}#menu[data-m=d] #segl{display:none}#menu[data-m=b] .town small{display:none}
+#go{flex:1;min-height:60px;border-radius:12px;background:#ffd23e;color:#1b1500;font-weight:900;font-size:21px;box-shadow:0 5px 18px #0006}
 #ver{position:absolute;top:calc(8px + var(--st));right:calc(12px + var(--sr));min-height:34px;padding:0 10px;font-size:12px;opacity:.75;border-radius:9px}#ver.new{opacity:1;background:#ffd23e;color:#1b1500;font-weight:900;font-size:14px;min-height:44px}
 #tlog{position:absolute;inset:calc(48px + var(--st)) calc(12px + var(--sr)) auto calc(12px + var(--sl));margin:0;padding:10px;background:#0b1220f2;border-radius:10px;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;z-index:2}
 .how{font-size:14px;text-align:center;margin:0!important;max-width:none!important}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#0b4ea2;gap:14px;padding:24px}
 #load b{font-weight:900;font-size:34px}#bar{width:min(260px,70vw);height:12px;border-radius:6px;box-shadow:inset 0 0 0 2px #fff;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:#fff}
+@media(orientation:portrait) and (max-width:560px){#bzr{bottom:calc(56px + var(--sb))}#bst{right:calc(12px + var(--sr))}#hud[data-ride=fight] #lz{bottom:52px}#zonet{right:calc(12px + var(--sr));top:calc(148px + var(--st))}#pmsg{bottom:calc(258px + var(--sb))}#hud[data-ride=fight] #bride{bottom:calc(290px + var(--sb))}#kmsg{font-size:16px}.mh{padding-right:0;margin-top:26px}#res .gos button{min-width:130px}}
 @media(max-height:720px){.town{min-height:82px;padding:7px 6px}.town svg{width:28px;height:28px}.panel{gap:9px}}
 @media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(6,minmax(0,1fr))}.town{grid-column:auto}.town b,.town.B b{font-size:clamp(14px,2.05vw,20px)}}
-@media(max-height:520px){#menu h1{font-size:34px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
+@media(max-height:520px) and (min-width:480px){.opts{grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.opts .seg button{font-size:13px;white-space:nowrap}}
+@media(max-height:520px){#zonet{right:calc(132px + var(--sr))}#menu h1{font-size:34px}#restart{min-height:48px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
  #tools{flex-direction:row;left:calc(12px + var(--sl))}#mapb{width:108px;height:108px}#warn{top:calc(16px + var(--st))}}
 @media(max-width:380px){#speed{width:88px;height:88px;bottom:calc(178px + var(--sb))}#speed b{font-size:32px;top:22px}#speed i{top:54px}}
 @media(max-width:560px) and (orientation:portrait){#rz{width:calc(126px + var(--sr));height:calc(226px + var(--sb))}#gas{bottom:calc(116px + var(--sb))}#brk{right:calc(24px + var(--sr));bottom:calc(24px + var(--sb))}#bride{right:calc(14px + var(--sr));bottom:calc(240px + var(--sb))}}
 @media(min-width:381px) and (max-width:560px) and (orientation:portrait){#speed{bottom:calc(178px + var(--sb))}}
-@media(hover:hover) and (pointer:fine){#lz,#rz{transform:scale(.78);transform-origin:0 100%}#rz{transform-origin:100% 100%}}
+@media(hover:hover) and (pointer:fine){#hud[data-ride=fight] #lz,#bzr{display:none!important}#bst{left:0;right:0;bottom:14px}#bst>*{max-width:320px}.gb{height:48px}.gb small{font-size:13px}.gb b{font-size:18px}#lz,#rz{transform:scale(.78);transform-origin:0 100%}#rz{transform-origin:100% 100%}}
 @media(max-height:370px){#speed{width:92px;height:92px;bottom:calc(6px + var(--sb))}#speed b{font-size:33px;top:22px}#speed i{top:56px}}
 @media(max-height:290px){#lz,#rz{transform:scale(.8);transform-origin:0 100%}#rz{transform-origin:100% 100%}#mapb{width:92px;height:92px}}
 @media(max-width:350px){#menu h1{font-size:29px}#mapb{width:84px;height:84px}#tools{top:calc(104px + var(--st))}#place b{font-size:15px}}
 @media(max-height:370px){#menu{padding-top:calc(10px + var(--st));padding-bottom:calc(6px + var(--sb))}#menu h1{font-size:25px}.seg button{min-height:38px}.panel{gap:6px}.town{min-height:64px}.how{font-size:12px}}
 @media(max-height:520px) and (max-width:479px){.town{min-height:52px;padding:3px}}
-@media(max-height:290px){#menu h1{font-size:18px}.town{min-height:44px;padding:2px}.town b{font-size:15px;white-space:nowrap}.seg button{min-height:32px}#go{min-height:42px;font-size:17px}.how{display:none}}
+@media(max-height:300px){#bzr,#hud[data-ride=fight] #lz{transform:scale(.84);transform-origin:100% 100%}#hud[data-ride=fight] #lz{transform-origin:0 100%}#kmsg{font-size:16px;top:19%}#rrank{font-size:46px}#res .gos button{min-height:42px}}
+@media(max-height:290px){#menu h1{font-size:18px}#restart{min-height:42px;font-size:14px}.town{min-height:44px;padding:2px}.town b{font-size:15px;white-space:nowrap}.seg button{min-height:32px}#go{min-height:42px;font-size:17px}.how{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -106,6 +142,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 <canvas id="view" aria-label="3Dドライブ画面"></canvas>
 
 <div id="hud" data-ride="car" hidden>
+  <div class="ov ft"><div id="scope" hidden><i></i><b></b></div><div id="hurt"></div><div id="dirs"><i></i><i></i><i></i><i></i></div><div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="mark"><i></i><i></i><i></i><i></i></div><div id="prog" hidden><i></i><b id="progt"></b></div></div>
   <button id="place" aria-label="街を選ぶ"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg><span><b id="pname">東京風の街</b><small id="pside">左側通行</small></span></button>
   <div id="tools">
     <button id="bview" aria-label="視点を切り替える"><div><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="lview">後ろ</span></div></button>
@@ -125,13 +162,26 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
     <div id="brk" class="rb" role="button" aria-label="ブレーキ。止まってからはバック"><svg viewBox="0 0 40 40"><path d="M6 12h28L20 34z"/></svg><b>走る</b></div>
     <div id="gas" class="rb" role="button" aria-label="アクセル"><svg viewBox="0 0 40 40"><path d="M6 28h28L20 6z"/></svg><b>ジャンプ</b></div>
   </div>
+  <div id="bz" class="ft">
+    <div id="bst"><div id="arb"><i></i></div><div id="hpb"><i></i><b id="hpn">100</b></div><div id="guns"><div id="b_g0" class="gb" data-z="B:g0" role="button" aria-label="1つ目の銃を持つ"><small id="gn0"></small><b id="ga0"></b></div><div id="b_g1" class="gb" data-z="B:g1" role="button" aria-label="2つ目の銃を持つ"><small id="gn1"></small><b id="ga1"></b></div></div></div>
+    <div id="bzr">
+      <div id="b_heal" class="rb" data-z="B:heal" role="button" aria-label="回復キットを使う"><svg viewBox="0 0 40 40"><path d="M15 5h10v10h10v10H25v10H15V25H5V15h10z"/></svg><b>回復</b><em id="hen">1</em></div>
+      <div id="b_reload" class="rb" data-z="B:reload" role="button" aria-label="弾を入れる"><svg class="ln" viewBox="0 0 40 40"><path d="M33 13A15 15 0 1 0 35 22M34 5v9h-9"/></svg><b>弾こめ</b></div>
+      <div id="b_crouch" class="rb" data-z="B:crouch" role="button" aria-label="しゃがむ"><svg class="ln" viewBox="0 0 40 40"><path d="M7 11l13 11 13-11M8 32h24"/></svg><b>しゃがむ</b></div>
+      <div id="b_jump" class="rb" data-z="B:jump" role="button" aria-label="ジャンプ"><svg class="ln" viewBox="0 0 40 40"><path d="M7 21L20 8l13 13M20 9v23"/></svg><b>ジャンプ</b></div>
+      <div id="b_aim" class="rb" data-z="B:aim" role="button" aria-label="銃を構えてねらう"><svg class="ln" viewBox="0 0 40 40"><circle cx="20" cy="20" r="11"/><path d="M20 3v9M20 28v9M3 20h9M28 20h9"/></svg><b>構える</b></div>
+      <div id="b_fire" class="rb" data-z="B:fire" role="button" aria-label="撃つ"><svg viewBox="0 0 40 40"><g transform="rotate(45 20 20)"><path d="M14 17q0-10 6-15 6 5 6 15v10H14z"/><path d="M13 30h14v7H13z"/></g></svg></div>
+    </div>
+  </div>
+  <div id="feed" class="ft" aria-live="off"></div><div id="zonet" class="ft"></div><div id="kmsg" class="ft" role="status"></div><div id="pmsg" class="ft"></div>
   <button id="bride" hidden></button>
   <div id="toast" role="status"><b></b><span></span></div>
   <div id="warn" hidden></div>
+  <div id="res" class="ft" hidden><b id="rtitle"></b><b id="rrank"></b><span id="rinfo"></span><span id="rbest"></span><div class="gos"><button id="ragain">もう1回</button><button id="rmenu">メニュー</button></div></div>
 </div>
 
 <div id="menu" hidden>
-  <div><h1>三都ドライブ</h1><p class="lead">橋でつながった6つの場所を、好きな道で。</p></div>
+  <div><div class="mh"><h1>三都ドライブ</h1><div class="seg" id="segm" role="group" aria-label="遊び方"><button data-m="d" aria-pressed="true">ドライブ</button><button data-m="b" aria-pressed="false">バトル</button></div></div><p class="lead" id="lead">橋でつながった6つの場所を、好きな道で。</p></div>
   <div class="panel">
     <div class="towns">
       <button class="town T" data-t="T" aria-pressed="true"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"><path d="M17 2v8M17 10L8 32M17 10l9 22M13 20h8M10.500 27h13"/></svg><b>東京風</b><small>左側通行</small></button>
@@ -141,9 +191,12 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
       <button class="town S" data-t="S" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M17 1.500v6M17 12v4M13.500 24L10 32M20.500 24L24 32M4 32h26"/><circle cx="17" cy="9.800" r="2.300"/><circle cx="17" cy="20" r="4.400"/></svg><b>上海風</b><small>右側通行</small></button>
       <button class="town B" data-t="B" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="9" r="4.200"/><path d="M2 25Q9 13 16 21T32 22M2 31Q12 24 20 28T32 29"/></svg><b>バルカ<wbr>共和国</b><small>右側通行</small></button>
     </div>
+ <div class="opts">
+    <div class="seg" id="segl" role="group" aria-label="敵の強さ"><button data-l="0" aria-pressed="false">やさしい</button><button data-l="1" aria-pressed="true">ふつう</button><button data-l="2" aria-pressed="false">むずかしい</button></div>
     <div class="seg" id="segt" role="group" aria-label="時間"><button data-k="0" aria-pressed="true">朝</button><button data-k="1" aria-pressed="false">夕方</button><button data-k="2" aria-pressed="false">夜</button></div>
     <div class="seg" id="segq" role="group" aria-label="画質"><button data-q="auto" aria-pressed="true">画質 自動</button><button data-q="high" aria-pressed="false">きれい</button><button data-q="low" aria-pressed="false">軽い</button></div>
-    <button id="go">この街を走る</button>
+ </div>
+    <div class="gos"><button id="go">この街を走る</button><button id="restart" hidden>はじめから</button></div>
     <p class="how" id="how"></p>
   </div>
   <button id="ver"></button><pre id="tlog" hidden></pre>
