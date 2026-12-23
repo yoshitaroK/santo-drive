@@ -10,13 +10,13 @@ TOWN.B.slabs=[ringB(1,90)];LANDMARK.push([POND.x,POND.z],[60,-590],[-112,-702],[
 Object.assign(SURF,{
 /* 砂：向きのゆらぐ さざ波もよう。vM=踏み固めた所（さざ波なし）。波打ちぎわはぬれて暗い */
 sand:`{vec2 w=vP.xz;float n1=texture2D(uNoise,w*.013).r,n2=texture2D(uNoise,w*.057+.37).r,n3=texture2D(uNoise,w*.0037+.7).r,g1=texture2D(uDet,w*.9).r;float L=dot(g2l(texture2D(tA,w*.30).rgb),vec3(.4,.4,.2)),wt=smoothstep(-2.0,-2.7,vP.y),k=(1.-vM)*(1.-wt);
-alb=vC*(.78+.44*n1)*(.88+.24*n3)*(.90+.2*g1);alb=mix(alb,alb*(.45+3.6*L),.16+.55*vM);
+alb=vC*(.78+.44*n1)*(.88+.24*n3)*(.90+.2*g1);alb=mix(alb,alb*(.30+1.42*L),.25+.65*vM);
 vec2 d1=normalize(vec2(.80,.60)+vec2(n1-.5,.5-n2)*1.1);float p1=dot(w,d1)*14.+n2*13.+n1*30.,a1=1.-smoothstep(.6,2.2,fwidth(p1)),r1=sin(p1+.6*sin(p1)),p2=dot(w,vec2(.74,.67))*1.9+n1*20.+n2*5.,a2=1.-smoothstep(.6,2.2,fwidth(p2)),pt=.35+.65*smoothstep(.35,.6,n2);
 N=normalize(Ng+vec3(d1.x,0.,d1.y)*r1*.34*a1*k*pt+vec3(.74,0.,.67)*sin(p2)*.10*a2*k+vec3(g1-.5,0.,n2-.5)*.12);alb*=1.-(.5-.5*r1)*.17*a1*k*pt;alb*=mix(1.,.40,wt);ro=mix(.95,.28,wt);spK=mix(.35,1.,wt);}`,
 /* 土の道：ふちは砂にまぎれてぎざぎざ、わだち2本ずつ */
 dirt:`{vec2 w=vP.xz;float n1=texture2D(uNoise,w*.013).r,n2=texture2D(uNoise,w*.057+.37).r,q=texture2D(uNoise,w*.10).r*.6+texture2D(uNoise,w*.37).r*.4;if(vM>0.&&abs(vU.x)>vM+.35-(q-.22)*3.4)discard;
-vec3 c1=g2l(texture2D(tA,w*.30).rgb),c2=g2l(texture2D(tA,mat2(.8,.6,-.6,.8)*w*.19+.31).rgb);alb=mix(c1,c2,smoothstep(.42,.6,n2))*vC*vec3(2.75,2.05,1.42)*(.74+.52*n1);vec4 b=texture2D(tB,w*.30);vec2 nn=(b.rg*2.-1.)*.8*exp(-D*.018);
-if(vM>0.){float o=abs(vU.x),c=vM>3.?vM*.5:0.,l=abs(abs(o-c)-.78),tr=exp(-l*l*6.);alb*=1.-.30*tr*(.45+n1);alb*=1.+.10*exp(-pow((o-c)*1.8,2.));alb=mix(alb,vec3(.50,.33,.18)*(.8+.4*n1),.65*smoothstep(vM-1.9,vM+.1,o+(q-.5)*2.4));}
+vec3 c1=g2l(texture2D(tA,w*.30).rgb),c2=g2l(texture2D(tA,mat2(.8,.6,-.6,.8)*w*.19+.31).rgb);alb=mix(c1,c2,smoothstep(.42,.6,n2))*vC*vec3(3.9,2.75,1.75)*(.74+.52*n1);vec4 b=texture2D(tB,w*.30);vec2 nn=(b.rg*2.-1.)*.8*exp(-D*.018);
+if(vM>0.){float o=abs(vU.x),c=vM>3.?vM*.5:0.,l=abs(abs(o-c)-.78),tr=exp(-l*l*6.);alb*=1.-.22*tr*(.45+n1);alb*=1.+.10*exp(-pow((o-c)*1.8,2.));alb=mix(alb,vec3(.50,.33,.18)*(.8+.4*n1),.65*smoothstep(vM-1.9,vM+.1,o+(q-.5)*2.4));}
 ro=.95;spK=.35;N=normalize(vec3(nn.x,1.,nn.y));}`,
 /* 岩：横のしまもよう（地層）と、たての割れ目、上の面には砂がつもる */
 rock:`{vec3 an=abs(Ng);vec2 du=an.y>.7?vP.xz:an.x>an.z?vP.zy:vP.xy;float n=texture2D(uNoise,vP.xz*.021+vP.y*.004).r,g1=texture2D(uDet,du*.22).r,g2=texture2D(uDet,du*vec2(.9,.55)).r,q=vP.y+n*7.,b=texture2D(uNoise,vec2(q*.047,.37)).r,b2=texture2D(uNoise,vec2(q*.19,.71)).r,cr=texture2D(uNoise,vec2(du.x*.11,vP.y*.013)).r;
@@ -25,7 +25,7 @@ ao=mix(.62,1.,smoothstep(0.,3.5,vP.y));N=normalize(Ng+vec3(g1-.5,b2-.5,g2-.5)*ve
 /* 舗装：砂がふちと所々にたまる */
 roadS:'{'+SURF.ground+'\n#ifdef PATTERN\nalb*=vec3(1.12,.88,.62);\n#endif\nfloat q9=texture2D(uNoise,w*.10).r*.6+texture2D(uNoise,w*.37).r*.4,s9=clamp((vM>0.?smoothstep(vM-2.5,vM-.1,abs(vU.x)+(q9-.5)*4.2):0.)*.92+.5*smoothstep(.53,.68,q9),0.,.95);alb=mix(alb,vec3(.50,.33,.18)*(.8+.4*n1),s9);ro=mix(ro,.95,s9);spK=mix(spK,.35,s9);}'
 });
-function matsB(G,po){M.soilB=mat('sand',G.soil);M.dirtB=mat('dirt',G.soil,{},po(1));M.roadB=mat('roadS',G.asph,{SCL:'vec2(.263)',ROAD:1,PUD:'.0',DMP:'.0',NK:'.8',ROU:'.9'},po(1));M.paveB=mat('roadS',G.slab,{SCL:'vec2(.24,.268)',PATTERN:1,PUD:'.0',DMP:'.0',NK:'.55',ROU:'.9'},po(1));M.rockB=mat('rock')}
+function matsB(G,po){M.soilB=mat('sand',G.conc);M.dirtB=mat('dirt',G.asph,{},po(1));M.roadB=mat('roadS',G.asph,{SCL:'vec2(.263)',ROAD:1,PUD:'.0',DMP:'.0',NK:'.8',ROU:'.9'},po(1));M.paveB=mat('roadS',G.slab,{SCL:'vec2(.24,.268)',PATTERN:1,PUD:'.0',DMP:'.0',NK:'.55',ROU:'.9'},po(1));M.rockB=mat('rock')}
 
 /* ----- 砂丘の高さ ----- */
 const flatB=(x,z)=>{const q=(x0,z0,x1,z1,w)=>sm01(hypot(max(x0-x,0,x-x1),max(z0-z,0,z-z1))/w);
@@ -41,7 +41,7 @@ const depthB=(x,z)=>x<-160||x>240?0:-2*max(hB(x,z),-.13);                       
 let camBy=0;function camB(){const g=me.z<-470?max(me.gy||0,0):0;let y=g>.3?g-.06:0;if(me.z<-470&&view!==2)y=max(y,hB(camera.position.x,camera.position.z)+.9-camera.position.y);camBy=abs(y-camBy)>12?y:lerp(camBy,y,.35);if(camBy>.01)camera.position.y+=view===2?0:camBy}
 
 /* ----- 部品 ----- */
-function tubeB(g,P,R,k,n=6,e=0){let p=null;for(let i=0;i<P.length;i++){const a=V3(...P[max(0,i-1)]),d=V3(...P[min(P.length-1,i+1)]).sub(a).normalize(),X=(abs(d.y)>.9?V3(1,0,0):V3(0,1,0)).cross(d).normalize(),Y=d.clone().cross(X),s=g.n,c=typeof k==='function'?k(i):k;
+function tubeB(g,P,R,k,n=6,e=0,ref=null){let p=null;for(let i=0;i<P.length;i++){const a=V3(...P[max(0,i-1)]),d=V3(...P[min(P.length-1,i+1)]).sub(a).normalize(),X=(ref?V3(...ref):abs(d.y)>.9?V3(1,0,0):V3(0,1,0)).cross(d).normalize(),Y=d.clone().cross(X),s=g.n,c=typeof k==='function'?k(i):k;
   for(let j=0;j<n;j++){const t=j/n*TAU,C=cos(t),S=sin(t),N=[X.x*C+Y.x*S,X.y*C+Y.y*S,X.z*C+Y.z*S];g.v(P[i][0]+N[0]*R[i],P[i][1]+N[1]*R[i],P[i][2]+N[2]*R[i],...N,0,0,c,e,0)}if(p!==null)for(let j=0;j<n;j++){const u=(j+1)%n;g.I.push(p+j,p+u,s+u,p+j,s+u,s+j)}p=s}}
 /* ヤシ：曲がった幹と、小さな葉のならんだ長い葉 */
 function palmB(x,z,h,s=1){const y=hB(x,z)-.1,g=B('leaf',x,z),a=rnd()*TAU,l=rr(.3,1.9),P=[],R=[];for(let i=0;i<=7;i++){const t=i/7;P.push([x+cos(a)*l*t*t,y+h*t,z+sin(a)*l*t*t]);R.push((i?lerp(.21,.13,t):.34)*s)}tubeB(g,P,R,i=>tint('#7d6140',i%2?.75:1.15),7);const T0=P[7],n=13;
@@ -51,12 +51,12 @@ function palmB(x,z,h,s=1){const y=hB(x,z)-.1,g=B('leaf',x,z),a=rnd()*TAU,l=rr(.3
 /* 草むら */
 function tuftB(x,z,s=1,k='#8a8248'){const g=B('leaf',x,z),y=hB(x,z)-.05;for(let i=0;i<9;i++){const a=rnd()*TAU,h=rr(.35,.95)*s,o=rr(.1,.55)*s,w=.045*s,c=tint(k,rr(.7,1.2)),v=g.v(x-sin(a)*w,y,z+cos(a)*w,0,1,0,0,0,tint(k,.5),0,0);g.v(x+sin(a)*w,y,z-cos(a)*w,0,1,0,0,0,tint(k,.5),0,0);g.v(x+cos(a)*o,y+h,z+sin(a)*o,0,1,0,0,0,c,0,0);g.I.push(v,v+1,v+2)}}
 /* 岩山：段のある台地。sx,sz=横の広がり */
-function mesaB(x,z,sx,sz,h,r=0,mt='rockB',o={}){const n=o.n||26,g=B(mt,x,z),a0=rnd()*TAU,a1=rnd()*TAU,y0=o.y??hB(x,z)-1.2,LV=o.lv||[[0,1.34],[.13,1.12],[.19,1.02],[.50,.95],[.53,.86],[.92,.78],[1,.66]],c=cos(r),s=sin(r),K=lin(o.k||'#b4633a');
+function mesaB(x,z,sx,sz,h,r=0,mt='rockB',o={}){const n=o.n||26,g=B(mt,x,z),a0=rnd()*TAU,a1=rnd()*TAU,y0=o.y??hB(x,z)-1.2,LV=o.lv||[[0,1.34],[.13,1.12],[.19,1.02],[.50,.95],[.53,.86],[.92,.78],[1,.66]],c=cos(r),s=sin(r),K=lin(o.k||'#ab684a');
   const pt=(i,l)=>{const a=i/n*TAU,[f,q]=LV[l],R=q*(1+.13*sin(a*2+a0)+.09*sin(a*5+a1+l*.35)+.06*sin(a*11+a0*3+l*.6)),u=cos(a)*sx*R,v=sin(a)*sz*R;return[x+u*c+v*s,y0+h*(f+(l?.035*sin(a*3+a1+l):0)),z-u*s+v*c]};
   const cv=Array.from({length:n},()=>rr(.90,1.08));for(let l=1;l<LV.length;l++)for(let i=0;i<n;i++){const v=cv[i]*rr(.985,1.015),k=[K[0]*v,K[1]*v,K[2]*v];g.quad(pt(i+1,l-1),pt(i,l-1),pt(i,l),pt(i+1,l),k)}
   const L=LV.length-1,q=[];for(let i=0;i<n;i++)q.push(pt(i,L));const m=[x,y0+h*1.02,z];for(let i=0;i<n;i++)g.tri(q[(i+1)%n],q[i],m,K);
   if(!o.free)for(let i=0;i<4;i++){const a=i*PI/4,C=abs(cos(a)),S=abs(sin(a)),w=sx*2.2*C+sz*2.2*S;solid(x,z,sx*2.16*(i%2?.74:i?.42:1),sz*2.16*(i%2?.74:i?1:.42),r)}}
-function rockB(x,z,s){const y=hB(x,z),g=B('rockB',x,z),k=tint(pick(['#b4633a','#a85a36','#c07848']),rr(.85,1.1));g.geom(pick(ROCKG),new T.Matrix4().makeRotationFromEuler(new T.Euler(rr(-.4,.4),rnd()*TAU,rr(-.4,.4))).scale(V3(s*rr(.8,1.3),s*rr(.6,.95),s*rr(.8,1.2))).setPosition(x,y+s*.25,z),k);if(s>.7)solid(x,z,s*1.7,s*1.7)}
+function rockB(x,z,s){const y=hB(x,z),g=B('rockB',x,z),k=tint(pick(['#ab684a','#a06042','#b87c54']),rr(.85,1.1));g.geom(pick(ROCKG),new T.Matrix4().makeRotationFromEuler(new T.Euler(rr(-.4,.4),rnd()*TAU,rr(-.4,.4))).scale(V3(s*rr(.8,1.3),s*rr(.6,.95),s*rr(.8,1.2))).setPosition(x,y+s*.25,z),k);if(s>.7)solid(x,z,s*1.7,s*1.7)}
 
 const ADO=['#c49765','#d2ab78','#b98753','#dcbf90','#caa06c','#d4b080'],WOODB=['#1f7f86','#2f6fa0','#7a4a2a','#3f8a5a','#8a3a2a','#6a4a30'];
 const CLOTHB=[['#c23a26','#f0dfbe'],['#1b7782','#f0dfbe'],['#dd9a22','#8a2f2a'],['#2b5b96','#f0d9a8'],['#7a2f6a','#e8b04a'],['#3a8246','#f0dfbe'],['#d55e26','#f4cf86'],['#b8285a','#f6d6a0']];
@@ -79,7 +79,7 @@ function adobeB(o){const{x,z,r,w,d}=o,h=o.h,P=locP(x,z,r),g=B('solid',x,z),k=lin
   if(rnd()<.45){const c=P(rr(-.25,.25)*w,-D*.4,0);g.cyl(c[0],y0+h-.6,c[2],.5,.5,1.1,lin('#8f9698'),10)}
   solid(x,z,w,d,r)}
 /* つぼ */
-function potB(x,y,z,s=1,k){const g=B('prop',x,z);k=k||lin(pick(['#a8522e','#b9683a','#8a3f26','#2f6f8a','#c99a5a','#3a7a6a']));tubeB(g,[[x,y,z],[x,y+.22*s,z],[x,y+.44*s,z],[x,y+.60*s,z],[x,y+.70*s,z],[x,y+.78*s,z]],[.12*s,.25*s,.27*s,.15*s,.11*s,.16*s],i=>i===2?[k[0]*1.5,k[1]*1.5,k[2]*1.4]:k,8)}
+function potB(x,y,z,s=1,k){const g=B('prop',x,z);k=k||lin(pick(['#a8522e','#b9683a','#8a3f26','#2f6f8a','#c99a5a','#5f8078']));tubeB(g,[[x,y,z],[x,y+.22*s,z],[x,y+.44*s,z],[x,y+.60*s,z],[x,y+.70*s,z],[x,y+.78*s,z]],[.12*s,.25*s,.27*s,.15*s,.11*s,.16*s],i=>i===2?[k[0]*1.5,k[1]*1.5,k[2]*1.4]:k,8)}
 /* じゅうたん（a,b=横、c=上と下の点の関数 q(u,v)） */
 function carpetB(g,q,c){const[a,b,d]=c.map(lin),r=(u0,v0,u1,v1,k)=>{g.quad(q(u0,v0),q(u1,v0),q(u1,v1),q(u0,v1),k)};r(0,0,1,1,a);const E=(u0,v0,u1,v1,k,o)=>{const Q=(u,v)=>{const p=q(u,v);return[p[0]+o[0],p[1]+o[1],p[2]+o[2]]};g.quad(Q(u0,v0),Q(u1,v0),Q(u1,v1),Q(u0,v1),k)};
   const A=q(0,0),C=q(1,0),Dd=q(0,1),n=V3(C[0]-A[0],C[1]-A[1],C[2]-A[2]).cross(V3(Dd[0]-A[0],Dd[1]-A[1],Dd[2]-A[2])).normalize(),o=m=>[n.x*m,n.y*m,n.z*m];E(.08,.06,.92,.94,b,o(.012));E(.15,.11,.85,.89,a,o(.02));for(let i=0;i<4;i++){const v=.2+i*.2;const Q=(u,w)=>{const p=q(u,w);return[p[0]+n.x*.028,p[1]+n.y*.028,p[2]+n.z*.028]};g.quad(Q(.5,v-.08),Q(.76,v),Q(.5,v+.08),Q(.24,v),i%2?b:d)}}
@@ -126,7 +126,7 @@ let ICOB,ROCKG;
 function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1],a[2],[-372,-298],[-376,-346])<7.4||segD(a[1],a[2],[400,-342],[400,-370])<8.4)trees.splice(i,1)}   // 橋の通り道の木をどける
   cur='B';const t=TOWN.B;SPHB=new T.SphereGeometry(1,10,7);ICOB=new T.IcosahedronGeometry(1,0);
   ROCKG=[0,1,2].map(()=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,m={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join(),f=m[k]||(m[k]=rr(.72,1.12));p.setXYZ(i,p.getX(i)*f,p.getY(i)*f,p.getZ(i)*f)}g.computeVertexNormals();return g});
-  makeH();const sand=lin('#d0a878'),red=lin('#c88a58'),far=lin('#d3ab7a');
+  makeH();const sand=lin('#d3ad70'),red=lin('#c88a58'),far=lin('#d3ab7a');
   // 砂の地面（4mの網目）
   const C=20,H=(i,j)=>BH[clamp(j,0,BG.nz-1)*BG.nx+clamp(i,0,BG.nx-1)];
   for(let J=0;J<BG.nz-1;J+=C)for(let I=0;I<BG.nx-1;I+=C){const i1=min(I+C,BG.nx-1),j1=min(J+C,BG.nz-1),w=i1-I+1,g=B('soilB',BG.x0+(I+i1)*2,BG.z0+(J+j1)*2),b=g.n;
@@ -153,11 +153,14 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   for(let i=0;i<5;i++){const x=-34+i*5.4,z=-652-i*1.5;if(roadDist(x,z)>1.5)camelB(x,z,PI/2+.27,rr(.95,1.05),0,pick(['#b0814e','#c49a68','#9a6c40']))}
   // 赤い岩山と石のアーチ
   mesaB(203,-708,13,21,31,.2);mesaB(199,-662,9,11,19,.6);mesaB(196,-764,15,12,24,-.3);mesaB(212,-628,5,7,12,.2);mesaB(-128,-764,10,8,15,.5);mesaB(103,-692,8,6,12,.8);mesaB(212,-585,5,6,8,1);
-  {const x=-34,z=-686,g=B('rockB',x,z),P=[],R=[],y=hB(x,z);for(let i=0;i<=16;i++){const a=PI*i/16;P.push([x+cos(a)*(8.6+rr(-.4,.4)),y-1+sin(a)*11.5,z+sin(a*2+.6)*1.1+cos(a)*3]);R.push(lerp(3.3,1.7,Math.pow(sin(a),.7))*rr(.88,1.12))}tubeB(g,P,R,()=>tint('#b4633a',rr(.9,1.1)),11);for(const s of[-1,1]){solid(x+s*8.6,z+s*3,6,6,.3);for(let i=0;i<4;i++)rockB(x+s*rr(9,14),z+rr(-5,5),rr(.7,1.9))}}
+  {const x=-34,z=-686,g=B('rockB',x,z),P=[],R=[],y=hB(x,z);for(let i=0;i<=16;i++){const a=PI*i/16;P.push([x+cos(a)*(8.6+rr(-.4,.4)),y-1+sin(a)*11.5,z+sin(a*2+.6)*1.1+cos(a)*3]);R.push(lerp(3.3,1.7,Math.pow(sin(a),.7))*rr(.88,1.12))}tubeB(g,P,R,()=>tint('#ab684a',rr(.94,1.06)),11,0,[0,0,1]);for(const s of[-1,1]){solid(x+s*8.6,z+s*3,6,6,.3);for(let i=0;i<4;i++)rockB(x+s*rr(9,14),z+rr(-5,5),rr(.7,1.9))}}
   // 岩と草をちらす
   for(let i=0,n=0;i<900&&n<150;i++){const x=rr(-140,216),z=rr(-786,-504);if(inB(x,z)<14||roadDist(x,z)<2.5||hypot(x-46,z+589)<34||hypot(x+112,z+702)<17||(x<-108&&z>-655&&z<-565))continue;if(freeAt(t,x,z)<0||near(x,z).some(b=>hypot(b.x-x,b.z-z)<max(b.w,b.d)+1.5))continue;n++;if(rnd()<(x>130?.62:.26))rockB(x,z,pick([.3,.4,.5,.6,.9,1.3]));else for(let j=0;j<3;j++)tuftB(x+rr(-1.4,1.4),z+rr(-1.4,1.4),rr(.7,1.3))}
   // 砂浜の上のはし：くいとロープの柵（海へ落ちない）。PORTB の所は、港ができたら open=1 で外せる
-  {const R=ringB(12.6,170),n=R.length;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(-(b[1]-a[1]),b[0]-a[0]);if(roadDist(x,z)<1.6||(PORTB.open&&x<-128&&z>PORTB.z0&&z<PORTB.z1))continue;solid(x,z,L+.5,.9,r);const g=B('prop',x,z),y=hB(a[0],a[1]),y1=hB(b[0],b[1]),k=lin('#8a6a48');g.cyl(a[0],y-.2,a[1],.09,.08,1.25,k,6);const ym=(y+y1)/2;for(const h of[.52,.92]){g.beam([a[0],y+h,a[1]],[x,ym+h-.13,z],.045,lin('#cdb88e'));g.beam([x,ym+h-.13,z],[b[0],y1+h,b[1]],.045,lin('#cdb88e'))}}}
+  {const R=ringB(12.6,170),n=R.length;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(-(b[1]-a[1]),b[0]-a[0]);if(PORTB.open&&x<-128&&z>PORTB.z0&&z<PORTB.z1)continue;if(roadDist(x,z)<8){let ok=0;for(let j=0;j<8;j++){const f=(j+.5)/8,X=lerp(a[0],b[0],f),Z=lerp(a[1],b[1],f);if(roadDist(X,Z)>=1.5){solid(X,Z,L/8+.3,.9,r);ok++}}if(ok<8)continue}else solid(x,z,L+.5,.9,r);const g=B('prop',x,z),y=hB(a[0],a[1]),y1=hB(b[0],b[1]),k=lin('#8a6a48');g.cyl(a[0],y-.2,a[1],.09,.08,1.25,k,6);const ym=(y+y1)/2;for(const h of[.52,.92]){g.beam([a[0],y+h,a[1]],[x,ym+h-.13,z],.045,lin('#cdb88e'));g.beam([x,ym+h-.13,z],[b[0],y1+h,b[1]],.045,lin('#cdb88e'))}}}
+  // 街道が浜をわたる所（島の東と西の入口）の両側にも柵
+  const railB=(e,s0,s1,o)=>{for(const k of[1,-1]){let p=null;const n=max(1,round(abs(s1-s0)/3));for(let i=0;i<=n;i++){const q=offs(e.poly.at(lerp(s0,s1,i/n)),k*o),g=B('prop',q[0],q[1]);g.box(q[0],-1.4,q[1],.22,2.35,.22,0,lin('#8a6a48'));if(p){for(const h of[.45,.85])g.beam([p[0],h,p[1]],[q[0],h,q[1]],.12,lin('#b08c5e'));solid((p[0]+q[0])/2,(p[1]+q[1])/2,hypot(q[0]-p[0],q[1]-p[1])+.4,.7,atan2(-(q[1]-p[1]),q[0]-p[0]))}p=q}}};
+  for(const e of t.edges)if(e.cls===3&&!e.sw){if(abs(e.a.x+160)<2)railB(e,0,20,6.3);if(abs(e.b.x-240)<2)railB(e,e.len-24,e.len,7.7)}for(const e of by(7))railB(e,e.len-7,e.len,6.4);for(const e of by(8))railB(e,e.len-7,e.len,7.8);
   // 北の高い砂丘と岩のふもとは、登れないところで止まる
   {let p=null;for(let x=-108;x<=166;x+=6){let z=-738;while(z>-775&&hB(x,z)<2.6)z-=1;if(z<=-775){p=null;continue}if(p)solid((p[0]+x)/2,(p[1]+z)/2-1,hypot(x-p[0],z-p[1])+1.2,2,atan2(-(z-p[1]),x-p[0]));p=[x,z]}}
   // 国境の門（西と東）
@@ -169,6 +172,8 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   for(const e of by(8)){deck(e,19,e.len-5,'#e4dcc8','#c9b795',30);lamps2(e);gantry(e,e.len*.5,['gB','gD'],'#6a4a2e')}
   // 東京から来る高架道路は、島の手前の海の上で終わる（工事中の先端）
   {const g=B('solid',75,-400);g.box(75,9.4,-399.6,11.4,1.3,.3,0,lin('#e8e2d2'),{b:1});for(let i=0;i<6;i++)g.box(70.3+i*1.9,9.5,-399.8,.95,1.1,.3,0,lin('#d8502a'));for(const o of[-5,5]){B('prop',75+o,-399).cyl(75+o,9.4,-399,.08,.06,2.2,lin('#5a5e62'),6);glow(75+o,11.8,-399,5,'#ff3a22')}}
+  // 前からの街の橋のたもと：壁と手すりのあいだの細いすき間をふさぐ（見た目は変えない）
+  for(const e of edges)if(e.bridge)for(const k in TOWN)if(TOWN[k].slabs[0]&&k!=='B'&&k!=='N'){let p=null;for(let s=0;s<=e.len;s+=.5){const q=e.poly.at(s),i=TOWN[k].slabs.some(v=>inPoly(v,q.x,q.z));if(p!==null&&i!==p)for(const m of[1,-1]){const c=offs(q,m*(e.w/2+e.sw+1.55));solid(c[0],c[1],4.4,2.4,atan2(-q.dz,q.dx))}p=i}}
   farB()}
 /* 海の向こう（北）の大砂漠と台地 */
 function farB(){cur='F';const zr=x=>290-sqrt(1285*1285-(x-150)*(x-150))+10*sin(x/60),X0=-430,NX=31,NZ=17,g=B('soilB',150,-1200),b=g.n,k=lin('#cfa574'),P=[];
