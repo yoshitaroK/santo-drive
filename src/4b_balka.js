@@ -121,12 +121,18 @@ function pumpB(x,z){const g=B('prop',x,z),k=lin('#8f8578'),H=9.5;for(let i=0;i<4
 /* 通りにわたした布の旗と電球 */
 function buntB(a,b,y,n=16){const g=B('prop',(a[0]+b[0])/2,(a[1]+b[1])/2);let p=null;for(let i=0;i<=n;i++){const t=i/n,q=[lerp(a[0],b[0],t),y-1.0*4*t*(1-t),lerp(a[1],b[1],t)];if(p){g.beam(p,q,.025,[.03,.025,.02]);const m=[(p[0]+q[0])/2,(p[1]+q[1])/2-.5,(p[2]+q[2])/2],k=lin(CLOTHB[i%8][0]);g.tri(p,m,q,k);g.tri(q,m,p,k);if(i%2){g.ball(q[0],q[1]-.12,q[2],.07,lin('#ffe2b0'),1.3,1,0);glow(q[0],q[1]-.12,q[2],1.8,'#ffcf8a')}}p=q}pool((a[0]+b[0])/2,(a[1]+b[1])/2,6,'#ffb871',.45)}
 
+/* 橋：deck() より軽い作り（遠くからは床と低い壁だけ、手すりは近くだけ描く） */
+function deckB(e,a,b,rail,body,pier){const n=max(2,round((b-a)/7)),W=e.w/2+e.sw+.35,c=lin(body),cd=tint(body,.55),rl=lin(rail);let p=null;
+  for(let i=0;i<=n;i++){const q=e.poly.at(lerp(a,b,i/n)),L=offs(q,-W),R=offs(q,W);if(p){const g=B('land',q.x,q.z),h=B('prop',q.x,q.z),Y=(u,y)=>[u[0],y,u[1]];g.quad(Y(R,-1.7),Y(p[1],-1.7),Y(p[1],.02),Y(R,.02),cd,0,0,0,c);g.quad(Y(p[0],-1.7),Y(L,-1.7),Y(L,.02),Y(p[0],.02),cd,0,0,0,c);g.quad(Y(p[1],-1.7),Y(R,-1.7),Y(L,-1.7),Y(p[0],-1.7),cd);
+      for(const[u,v]of[[p[0],L],[p[1],R]]){const x=(u[0]+v[0])/2,z=(u[1]+v[1])/2,l=hypot(v[0]-u[0],v[1]-u[1]),r=atan2(-(v[1]-u[1]),v[0]-u[0]);g.box(x,0,z,l+.12,.46,.4,r,c,{ao:.8});for(const[y,t]of[[.98,.2],[.70,.09]])h.box(x,y,z,l+.12,.10,t,r,rl,{b:1});for(let j=0;j<4;j++){const t=(j+.5)/4;h.box(lerp(u[0],v[0],t),.44,lerp(u[1],v[1],t),.1,.58,.1,r,rl)}solid(x,z,l+.5,.7,r)}}p=[L,R]}
+  for(let s=a+pier/2;s<b;s+=pier){const q=e.poly.at(s);B('land',q.x,q.z).box(q.x,-6,q.z,2.4,4.6,W*1.7,atan2(q.dx,q.dz)+PI/2,tint(body,.7),{})}}
+
 /* ----- 組み立て ----- */
 let ICOB,ROCKG;
 function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1],a[2],[-372,-298],[-376,-346])<7.4||segD(a[1],a[2],[400,-342],[400,-370])<8.4)trees.splice(i,1)}   // 橋の通り道の木をどける
   cur='B';const t=TOWN.B;SPHB=new T.SphereGeometry(1,10,7);ICOB=new T.IcosahedronGeometry(1,0);
   ROCKG=[0,1,2].map(()=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,m={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join(),f=m[k]||(m[k]=rr(.72,1.12));p.setXYZ(i,p.getX(i)*f,p.getY(i)*f,p.getZ(i)*f)}g.computeVertexNormals();return g});
-  makeH();const sand=lin('#d3ad70'),red=lin('#c88a58'),far=lin('#d3ab7a');
+  makeH();const sand=lin('#d6ab74'),red=lin('#c88a58'),far=lin('#d3ab7a');
   // 砂の地面（4mの網目）
   const C=20,H=(i,j)=>BH[clamp(j,0,BG.nz-1)*BG.nx+clamp(i,0,BG.nx-1)];
   for(let J=0;J<BG.nz-1;J+=C)for(let I=0;I<BG.nx-1;I+=C){const i1=min(I+C,BG.nx-1),j1=min(J+C,BG.nz-1),w=i1-I+1,g=B('roadSand',BG.x0+(I+i1)*2,BG.z0+(J+j1)*2),b=g.n;   // 近くだけ描く（遠くからは下の粗い網目）
@@ -169,8 +175,8 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   // 止まっている古い車
   for(const[x,z,h,ty,c]of[[27.5,-622.5,PI/2,'truck','#8d7f5c'],[29,-560,.15,'ktruck','#7f8f86'],[70,-586,3.0,'truck','#a0673c'],[-96,-690,.9,'suv','#a39468'],[-92,-721,2.2,'ktruck','#8a7a5a'],[57,-712,2.3,'suv','#6f7a5a'],[-128,-535.5,1.9,'suv','#b0a074'],[-20,-562,2.6,'truck','#6d7f8a'],[122,-566,.5,'suv','#8a5a3a'],[188,-549,1.8,'truck','#9a8a5a']])if(roadDist(x,z)>1.1)parkCar(x,z,h,ty,'B',c,hB(x,z)+.02);
   // 橋（島の手前までは地面の上なので、橋げたは海の上だけ）
-  cur='X';for(const e of by(7)){deck(e,33,e.len-5,'#d6bf98','#c4a67c',28);for(let s=44;s<e.len-12;s+=28)for(const k of[1,-1]){const p=side(e,s,k,1.9);lampOld(p.x,p.z,'#ffcf95',4.2)}gantry(e,e.len*.5-34,['gC','gC'],'#6a4a2e');gantry(e,e.len*.5,['gB','gL'],'#6a4a2e');gantry(e,e.len*.5+34,['gC','gC'],'#6a4a2e')}
-  for(const e of by(8)){deck(e,19,e.len-5,'#e4dcc8','#c9b795',30);lamps2(e);gantry(e,e.len*.5,['gB','gD'],'#6a4a2e')}
+  cur='X';for(const e of by(7)){deckB(e,33,e.len-5,'#d6bf98','#c4a67c',28);for(let s=44;s<e.len-12;s+=28)for(const k of[1,-1]){const p=side(e,s,k,1.9);lampOld(p.x,p.z,'#ffcf95',4.2)}gantry(e,e.len*.5-34,['gC','gC'],'#6a4a2e');gantry(e,e.len*.5,['gB','gL'],'#6a4a2e');gantry(e,e.len*.5+34,['gC','gC'],'#6a4a2e')}
+  for(const e of by(8)){deckB(e,19,e.len-5,'#e4dcc8','#c9b795',30);lamps2(e);gantry(e,e.len*.5,['gB','gD'],'#6a4a2e')}
   // 東京から来る高架道路は、島の手前の海の上で終わる（工事中の先端）
   {const g=B('solid',75,-400);g.box(75,9.4,-399.6,11.4,1.3,.3,0,lin('#e8e2d2'),{b:1});for(let i=0;i<6;i++)g.box(70.3+i*1.9,9.5,-399.8,.95,1.1,.3,0,lin('#d8502a'));for(const o of[-5,5]){B('prop',75+o,-399).cyl(75+o,9.4,-399,.08,.06,2.2,lin('#5a5e62'),6);glow(75+o,11.8,-399,5,'#ff3a22')}}
   // 前からの街の橋のたもと：壁と手すりのあいだの細いすき間をふさぐ（見た目は変えない）
@@ -182,4 +188,4 @@ function farB(){cur='F';const zr=x=>290-sqrt(1285*1285-(x-150)*(x-150))+10*sin(x
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const x=X0+i*38,d=j?Math.pow(j-1,1.45)*13+14:0,z=zr(x)-d;P.push([x,hF(x,j?d:0),z])}
   P.forEach((p,n)=>{const i=n%(NX+1),j=(n-i)/(NX+1),q=(a,c)=>P[clamp(c,0,NZ)*(NX+1)+clamp(a,0,NX)],A=q(i-1,j),C=q(i+1,j),E=q(i,j-1),F=q(i,j+1),v=V3(C[0]-A[0],C[1]-A[1],C[2]-A[2]).cross(V3(F[0]-E[0],F[1]-E[1],F[2]-E[2])).normalize();if(v.y<0)v.negate();g.v(...p,v.x,v.y,v.z,p[0],p[2],k,0,0)});
   for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const a=b+j*(NX+1)+i;g.up(a,a+1,a+NX+2);g.up(a,a+NX+2,a+NX+1)}
-  for(const[x,d,sx,sz,h]of[[-250,190,52,40,62],[-120,330,80,50,104],[30,250,40,34,58],[120,420,96,60,132],[262,210,46,40,70],[380,340,74,56,112],[498,230,54,44,76],[596,320,50,40,60],[-330,300,40,36,44]])mesaB(x,zr(x)-d,sx,sz,h,rr(-.5,.5),'rockB',{free:1,y:2,n:20})}
+  for(const[x,d,sx,sz,h]of[[-250,190,52,40,62],[-120,330,80,50,104],[30,250,40,34,58],[120,420,96,60,132],[262,210,46,40,70],[380,340,74,56,112],[498,230,54,44,76],[596,320,50,40,60],[-330,300,40,36,44]])mesaB(x,zr(x)-d,sx,sz,h,rr(-.5,.5),'rockB',{free:1,y:2,n:14})}
