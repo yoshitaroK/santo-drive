@@ -1,7 +1,7 @@
 /* ---------- 4b. バルカ共和国（砂漠の国）：砂丘・赤い岩山・日干しレンガの町と市場・丸いテント・オアシス ----------
    国名のほかはすべて架空。地面は4mごとの高さの表 BH でできていて、車も hB(x,z) の高さに乗る */
 const sm01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-const BG={x0:-176,z0:-824,s:4,nx:109,nz:89},BH=new Float32Array(BG.nx*BG.nz),POND={x:30,z:-682,r:17},PORTB={x:-141,z0:-642,z1:-578,open:0};   // PORTB：港のために空けてある西の海岸（open=1で柵を外す）
+const BG={x0:-176,z0:-824,s:4,nx:109,nz:89},BH=new Float32Array(BG.nx*BG.nz),POND={x:30,z:-682,r:17},PORTB={x:-141,z0:-640,z1:-580,open:1};   // PORTB：バルカ港の岸壁の所（open=1で、岸壁の角から角まで柵を外す）
 const NORB=[[-380,-880],[600,-880],[760,-1900],[-560,-1900]];                    // 遠くの街のかわりに、遠くの砂漠を置く所
 /* 波打ちぎわから内側への距離（0=波打ちぎわ、12=砂浜の上のはし） */
 const inB=(x,z)=>{const k=sm01((abs(z+610)-44)/30),w=-153+5*sin(z/31)*k,e=231+5*sin(z/29+1),n=-801+5*sin(x/34),s=-489+4*sin(x/27),a=min(x-w,e-x),b=min(z-n,s-z),R=40;return a>R&&b>R?min(a,b):R-hypot(max(R-a,0),max(R-b,0))};
@@ -37,7 +37,7 @@ function makeH(){for(let j=0;j<BG.nz;j++)for(let i=0;i<BG.nx;i++){const x=BG.x0+
   if(d>12)h+=(duneB(x,z)*flatB(x,z)+bigB(x,z))*sm01((g-5)/24)*sm01((d-13)/18);if(g<6.5&&x>-163&&x<243)h=max(h,0);
   const p=hypot(x-POND.x,(z-POND.z)*1.15)+2.2*sin(atan2(z-POND.z,x-POND.x)*3+1);if(p<POND.r+3)h=-1.7*sm01((POND.r+3-p)/7);BH[j*BG.nx+i]=h}}
 function hB(x,z){const u=(x-BG.x0)/BG.s,v=(z-BG.z0)/BG.s,i=floor(u),j=floor(v);if(i<0||j<0||i>=BG.nx-1||j>=BG.nz-1)return-5;const p=u-i,q=v-j,k=j*BG.nx+i,a=BH[k],b=BH[k+1],c=BH[k+BG.nx+1],d=BH[k+BG.nx];return p>=q?a+(b-a)*p+(c-b)*q:a+(c-d)*p+(d-a)*q}
-const depthB=(x,z)=>x<-160||x>240?0:-2*max(hB(x,z),-.13);                       // drawMe が車を地面の高さと傾きに合わせる
+const depthB=(x,z)=>x<-160||x>240||onQuay(x,z)?0:-2*max(hB(x,z),-.13);                       // drawMe が車を地面の高さと傾きに合わせる
 let camBy=0;function camB(){const g=me.z<-470?max(me.gy||0,0):0;let y=g>.3?g-.06:0;if(me.z<-470&&view!==2)y=max(y,hB(camera.position.x,camera.position.z)+.9-camera.position.y);camBy=abs(y-camBy)>12?y:lerp(camBy,y,.35);if(camBy>.01)camera.position.y+=view===2?0:camBy}
 
 /* ----- 部品 ----- */
@@ -163,8 +163,8 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   {const x=-34,z=-686,g=B('rockB',x,z),P=[],R=[],y=hB(x,z);for(let i=0;i<=16;i++){const a=PI*i/16;P.push([x+cos(a)*(8.6+rr(-.4,.4)),y-1+sin(a)*11.5,z+sin(a*2+.6)*1.1+cos(a)*3]);R.push(lerp(3.3,1.7,Math.pow(sin(a),.7))*rr(.88,1.12))}tubeB(g,P,R,()=>tint('#ab684a',rr(.94,1.06)),11,0,[0,0,1]);for(const s of[-1,1]){solid(x+s*8.6,z+s*3,6,6,.3);for(let i=0;i<4;i++)rockB(x+s*rr(9,14),z+rr(-5,5),rr(.7,1.9))}}
   // 岩と草をちらす
   for(let i=0,n=0;i<900&&n<150;i++){const x=rr(-140,216),z=rr(-786,-504);if(inB(x,z)<14||roadDist(x,z)<2.5||hypot(x-46,z+589)<34||hypot(x+112,z+702)<17||(x<-108&&z>-655&&z<-565))continue;if(freeAt(t,x,z)<0||near(x,z).some(b=>hypot(b.x-x,b.z-z)<max(b.w,b.d)+1.5))continue;n++;if(rnd()<(x>130?.62:.26))rockB(x,z,pick([.3,.4,.5,.6,.9,1.3]));else for(let j=0;j<3;j++)tuftB(x+rr(-1.4,1.4),z+rr(-1.4,1.4),rr(.7,1.3))}
-  // 砂浜の上のはし：くいとロープの柵（海へ落ちない）。PORTB の所は、港ができたら open=1 で外せる
-  {const R=ringB(12.6,170),n=R.length;for(let i=0;i<n;i++){const a=R[i],b=R[(i+1)%n],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(-(b[1]-a[1]),b[0]-a[0]);if(PORTB.open&&x<-128&&z>PORTB.z0&&z<PORTB.z1)continue;if(roadDist(x,z)<8){let ok=0;for(let j=0;j<8;j++){const f=(j+.5)/8,X=lerp(a[0],b[0],f),Z=lerp(a[1],b[1],f);if(roadDist(X,Z)>=1.5){solid(X,Z,L/8+.3,.9,r);ok++}}if(ok<8)continue}else solid(x,z,L+.5,.9,r);const g=B('prop',x,z),y=hB(a[0],a[1]),y1=hB(b[0],b[1]),k=lin('#8a6a48');g.cyl(a[0],y-.2,a[1],.09,.08,1.25,k,6);const ym=(y+y1)/2;for(const h of[.52,.92]){g.beam([a[0],y+h,a[1]],[x,ym+h-.13,z],.045,lin('#cdb88e'));g.beam([x,ym+h-.13,z],[b[0],y1+h,b[1]],.045,lin('#cdb88e'))}}}
+  // 砂浜の上のはし：くいとロープの柵（海へ落ちない）。PORTB の所は柵がなく、柵のはしは岸壁の角につなぐ
+  {const R=ringB(12.6,170),n=R.length,G=q=>PORTB.open&&q[0]<-128&&q[1]>PORTB.z0&&q[1]<PORTB.z1,K=q=>[PORTB.x-.7,q[1]<(PORTB.z0+PORTB.z1)/2?PORTB.z0+.3:PORTB.z1-.3];for(let i=0;i<n;i++){let a=R[i],b=R[(i+1)%n];const ga=G(a),gb=G(b);if(ga&&gb)continue;if(ga)a=K(b);else if(gb)b=K(a);const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,L=hypot(b[0]-a[0],b[1]-a[1]),r=atan2(-(b[1]-a[1]),b[0]-a[0]);if(roadDist(x,z)<8){let ok=0;for(let j=0;j<8;j++){const f=(j+.5)/8,X=lerp(a[0],b[0],f),Z=lerp(a[1],b[1],f);if(roadDist(X,Z)>=1.5){solid(X,Z,L/8+.3,.9,r);ok++}}if(ok<8)continue}else solid(x,z,L+.5,.9,r);const g=B('prop',x,z),y=hB(a[0],a[1]),y1=hB(b[0],b[1]),k=lin('#8a6a48');g.cyl(a[0],y-.2,a[1],.09,.08,1.25,k,6);const ym=(y+y1)/2;for(const h of[.52,.92]){g.beam([a[0],y+h,a[1]],[x,ym+h-.13,z],.045,lin('#cdb88e'));g.beam([x,ym+h-.13,z],[b[0],y1+h,b[1]],.045,lin('#cdb88e'))}}}
   // 街道が浜をわたる所（島の東と西の入口）の両側にも柵
   const railB=(e,s0,s1,o)=>{for(const k of[1,-1]){let p=null;const n=max(1,round(abs(s1-s0)/3));for(let i=0;i<=n;i++){const q=offs(e.poly.at(lerp(s0,s1,i/n)),k*o),g=B('prop',q[0],q[1]);g.box(q[0],-1.4,q[1],.22,2.35,.22,0,lin('#8a6a48'));if(p){for(const h of[.45,.85])g.beam([p[0],h,p[1]],[q[0],h,q[1]],.12,lin('#b08c5e'));solid((p[0]+q[0])/2,(p[1]+q[1])/2,hypot(q[0]-p[0],q[1]-p[1])+.4,.7,atan2(-(q[1]-p[1]),q[0]-p[0]))}p=q}}};
   for(const e of t.edges)if(e.cls===3&&!e.sw){if(abs(e.a.x+160)<2)railB(e,0,20,6.3);if(abs(e.b.x-240)<2)railB(e,e.len-24,e.len,7.7)}for(const e of by(7))railB(e,e.len-7,e.len,6.4);for(const e of by(8))railB(e,e.len-7,e.len,7.8);

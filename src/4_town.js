@@ -3,9 +3,9 @@ const M={},bins=new Map(),trees=[],glows=[],lamps=[],wires={T:[],L:[],D:[],N:[],
 let cur='X',MUTE=0,trash=null,OLD=0;            // MUTE=1 のあいだは、形を作っても捨てる（あとから橋を通した所の建物）
 /* バルカ共和国への橋の通り道（OLD=1：前からある街を、並びを変えずに作っているあいだ） */
 const onNew=(x,z)=>OLD&&z<-290&&z>-372&&(segD(x,z,[-372,-298],[-376,-346])<7.4||segD(x,z,[400,-342],[400,-370])<8.4);
-const B=(m,x,z)=>{if(MUTE||onNew(x,z))return trash=new Geo();const S=cur==='F'?640:160,k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
-const glow=(x,y,z,s,c)=>{if(MUTE||onNew(x,z))return;const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
-const pls=[],pool=(x,z,s,c,a=1)=>{if(MUTE||onNew(x,z))return;const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
+const B=(m,x,z)=>{if(MUTE||onNew(x,z)||inPort(x,z))return trash=new Geo();const S=cur==='F'?640:160,k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
+const glow=(x,y,z,s,c)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
+const pls=[],pool=(x,z,s,c,a=1)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
 const WHITE=lin('#e9e9e4'),YEL=lin('#e2a61c');
 const roadDist=(x,z)=>{let m=60;for(const e of edges){if(OLD&&e.bridge>6)continue;const b=e.bx||(e.bx=[min(...e.poly.p.map(q=>q[0])),min(...e.poly.p.map(q=>q[1])),max(...e.poly.p.map(q=>q[0])),max(...e.poly.p.map(q=>q[1]))]),h=m+e.w/2;if(x<b[0]-h||x>b[2]+h||z<b[1]-h||z>b[3]+h)continue;const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(x,z,p[i-1],p[i])-e.w/2;if(d<m)m=d}}return m};
 /* 道の横の点：s=道のり、k=右(+1)左(-1)、o=車道のふちからの距離 */
@@ -20,7 +20,7 @@ function groundAndRoads(){
       const s=B('solid',(t.x0+t.x1)/2,(t.z0+t.z1)/2),w=lin(k==='T'?'#8e9296':k==='L'?'#8c8271':k==='S'?'#a09a8e':'#b7ae9b'),w2=tint(k==='L'?'#4c463d':'#4b5357',1),n=sl.length;let ar=0;for(let i=0;i<n;i++){const a=sl[i],q=sl[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
       for(let i=0;i<n;i++){let a=sl[i],q=sl[(i+1)%n];if(ar>0)[a,q]=[q,a];const L=hypot(q[0]-a[0],q[1]-a[1]),m=max(1,round(L/3));
         s.quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
-        for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3)continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}}}}
+        for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3||inPort(x,z))continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}}}}
   // 一段高い歩道・縁石・車道
   const PY=.17,offP=(e,s0,s1,o)=>{const q=new Poly(e.poly.sub(s0,s1)),r=[];for(let i=0;i<q.p.length;i++){const A=q.at(max(0,q.c[i]-.02)),C=q.at(min(q.len,q.c[i]+.02));let dx=A.dx+C.dx,dz=A.dz+C.dz;const l=hypot(dx,dz)||1;r.push([q.p[i][0]-dz/l*o,q.p[i][1]+dx/l*o])}return r};
   for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=TOWN[e.t]?e.t:{TL:'T',TN:'T',NS:'S',LB:'L'}[e.t]||'D';cur=k;e.st=st;
