@@ -24,7 +24,7 @@ function bindUI(){
   $('go').onclick=start;$('place').onclick=$('mapb').onclick=openMenu;$('bview').onclick=()=>setView((view+1)%4);$('btime').onclick=()=>setTime((timeIdx+1)%3);$('bfix').onclick=goBack;$('bride').onclick=doOffer;$('bsnd').onclick=toggleSound;
   $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　C 視点　T 時間　R 道に戻る　M メニュー':'左の◀▶で曲がり、右の▲で進みます。▼はブレーキ、止まってから押すとバック。画面をなぞると、まわりを見られます';
   bindHands();
-  addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')goBack();if(k==='e')doOffer();if(k==='m'||k==='Escape')openMenu()});
+  addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k===' ')WK.hop=true;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')goBack();if(k==='e')doOffer();if(k==='m'||k==='Escape')openMenu()});
   addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});
   for(const t of['contextmenu','gesturestart','dblclick'])document.addEventListener(t,e=>e.preventDefault());
   addEventListener('resize',()=>{resize();steerM.parent.visible=innerWidth>innerHeight})}

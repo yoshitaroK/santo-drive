@@ -2,7 +2,7 @@
    歩く人の体は、街の歩行者と同じ本物の人体の動き（PEDS）。近くで見るので、立つ・歩く・走るを毎コマ混ぜて形を作る。
    足がすべって見えないように、進んだ長さの分だけ足を動かす（WSTR = 1まわり（2歩）で進む長さ。体のデータから測った）
    歩けるのは、島の上（TOWN[k].slabs）と、道・橋の上だけ。海と川には出られない */
-const WK={yaw:0,pit:.1,run:false,far:false,hop:false,sp:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,t:0,step:0,seen:false};
+const WK={yaw:0,pit:.1,run:false,far:false,hop:false,ph:0,amp:0,rn:0,y:.06,cy:.06,jy:0,vy:0,air:false,vx:0,vz:0,cd:3,t:0,step:0,seen:false};
 const WKIND=2,WSTR=1.456,WRSTR=2.55,WPH=.157;let wkM=null,wkD=null; // WPH: 足が体の真下を通るときの、動きの番号
 function makeWalker(){const K=pedM[WKIND];if(!K)return;const u=K.m.material.uniforms,v=u.uVat.value.x,f=u.uVat.value.z,P=u.tPos.value.image.data,N=u.tNor.value.image.data,G=K.m.geometry,uv=G.attributes.uv.array,F=n=>new Float32Array(n),S=F(v*3),SN=F(v*3),W=F(v*f*3),WN=F(v*f*3),Q=F(v*f*3),QN=F(v*f*3),C=F(v*3);
   for(let i=0;i<v;i++)for(let j=0;j<3;j++){S[i*3+j]=P[(f*v+i)*4+j];SN[i*3+j]=N[(f*v+i)*4+j];for(let k=0;k<f;k++){W[(k*v+i)*3+j]=P[(k*v+i)*4+j];WN[(k*v+i)*3+j]=N[(k*v+i)*4+j]}}
@@ -43,7 +43,7 @@ function walkStep(dt){const k=input.keys,w=WK;w.yaw=angDiff(w.yaw+lookY,0);w.pit
   me.x=p.x;me.z=p.z;const rx=(p.x-x0)/dt,rz=(p.z-z0)/dt,rv=hypot(rx,rz),wv=hypot(w.vx,w.vz);if(rv<wv-.05){w.vx=rx;w.vz=rz}me.v=min(rv,wv);me.vx=w.vx;me.vz=w.vz;
   if(m&&wv>.05)me.h=angDiff(me.h+angDiff(atan2(tx,tz),me.h)*min(1,dt*11),0);me.fx=sin(me.h);me.fz=cos(me.h);
   // ジャンプ
-  if((w.hop||(k[' ']&&!w.sp))&&!w.air&&!mud){w.air=true;w.vy=4.4;footSnd(.6)}w.hop=false;w.sp=!!k[' '];if(w.air){w.vy-=12*dt;w.jy+=w.vy*dt;if(w.jy<=0&&w.vy<0){w.jy=0;w.air=false;footSnd(1)}}
+  if(w.hop&&!w.air&&!mud){w.air=true;w.vy=4.4;footSnd(.6)}w.hop=false;if(w.air){w.vy-=12*dt;w.jy+=w.vy*dt;if(w.jy<=0&&w.vy<0){w.jy=0;w.air=false;footSnd(1)}}
   w.y+=(groundY(me.x,me.z)-w.y)*min(1,dt*13);me.y=w.y+w.jy;
   // 足の運び
   w.amp+=((w.air?1:min(1,me.v/.55))-w.amp)*min(1,dt*9);w.rn+=((w.air?1:clamp((me.v-2.3)/1.7,0,1))-w.rn)*min(1,dt*8);w.ph+=w.air?dt*1.2:me.v*dt/lerp(WSTR,WRSTR,w.rn)*TAU*(1+.3*w.rn*cos(2*(w.ph-WPH)));

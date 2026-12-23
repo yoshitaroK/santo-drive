@@ -48,14 +48,14 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     // 前方の車・人・自分の車を避ける
     const n=min(8,2+floor((c.v*c.v/6+3)/2.4));
     for(let i=0;i<n;i++){const ah=c.len/2+1+i*2.4;let s=c.s+ah,p;if(s<=L.len)p=L.at(s,q1);else{s-=L.len;const N=L.kind==='lane'?c.turn:c.next;p=s<=N.len?N.at(s,q1):L.kind==='lane'?c.next.at(min(s-N.len,c.next.len),q1):N.at(N.len,q1)}
-      let hit=false;
+      let hit=false;const sh=c.pass||c.po||0;if(sh){p.x-=p.dz*sh;p.z+=p.dx*sh} // よけて通るときは、ずらした先を見る
       if(c.ghost<=0)for(const o of cars){if(!o.on||o===c)continue;const ox=o.x-p.x,oz=o.z-p.z;if(ox*ox+oz*oz>64)continue;const f=ox*o.dx+oz*o.dz,l=ox*o.dz-oz*o.dx;if(abs(f)<o.len/2+.6&&abs(l)<o.wid/2+.95){hit=npc=true;break}}
       if(!hit){const H=ride==='car'?me:carAt,ox=p.x-H.x,oz=p.z-H.z,f=ox*H.fx+oz*H.fz,l=ox*H.fz-oz*H.fx;if(abs(f)<2.7&&abs(l)<1.95&&!(ride!=='car'&&c.pass))hit=mine=true}if(!hit&&ride==='walk'&&(me.x-p.x)**2+(me.z-p.z)**2<3.4)hit=true;
       if(!hit)for(const w of crossing)if((w.x-p.x)**2+(w.z-p.z)**2<3.4){hit=true;break}
       if(hit){gap=min(gap,i*2.4);break}}
     // 曲がった先で同じ車線に入る車どうしは、先に着くほうへゆずる
     if(L.kind==='turn'&&c.ghost<=0)for(const o of cars)if(o.on&&o!==c&&o.path.kind==='turn'&&o.next===c.next){const a=L.len-c.s,b=o.path.len-o.s;if(b<a||(b===a&&o.i<c.i)){const g=a-b-(o.len+c.len)/2;if(g<gap){gap=max(0,g);npc=true}}}
-    if(ride!=='car'||c.po)passMine(c,mine&&gap<9);if(c.pass)vt=min(vt,4.5);
+    if(ride!=='car'||c.po)passMine(c,mine&&gap<9);if(c.pass)vt=min(vt,abs(c.pass-c.po)>.7?2.6:5);
     if(c.hit>0){c.hit-=dt;gap=0}
     vt=min(vt,sqrt(2*3.2*max(0,gap-1.2)));if(gap<1.3)vt=0;
     c.v+=clamp(vt-c.v,-9*dt,2.6*dt);if(c.v<.05)c.v=0;
@@ -63,7 +63,7 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     c.s+=c.v*dt;while(c.s>=c.path.len){c.s-=c.path.len;if(c.path.kind==='lane')c.path=c.turn;else{c.path=c.next;c.wait=0;chooseNext(c)}}
     // 前輪・後輪の2点から向きを出す
     const p=c.path.at(c.s,q1);let bx,bz;if(c.s>1.6){const b=c.path.at(c.s-1.6,q2);bx=b.x;bz=b.z}else{bx=c.x-c.dx*1.6;bz=c.z-c.dz*1.6}
-    let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}{const g=(c.pass||0)-(c.po||0),o=c.off+(c.po=(c.po||0)+clamp(g,-dt*(.25+c.v*.4),dt*(.25+c.v*.4)));c.x=p.x-c.dz*o;c.z=p.z+c.dx*o}}}
+    let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}{const g=(c.pass||0)-(c.po||0),o=c.off+(c.po=(c.po||0)+clamp(g,-dt*(.4+c.v*.55),dt*(.4+c.v*.55)));c.x=p.x-c.dz*o;c.z=p.z+c.dx*o}}}
 /* 道に置いたままの自分の車を、後ろの車がよけて通る（少し待って、向こうから車が来ていなければ、道のまん中の側へふくらむ） */
 function passMine(c,mine){const H=carAt,f=(H.x-c.x)*c.dx+(H.z-c.z)*c.dz;if(c.pass){if(ride==='car'||f<-(c.len/2+2.6)||f>30)c.pass=0;return}
   if(ride==='car'||!mine||c.v>.6||c.stuck<1.5)return;const L=c.path,k=sideE(L.e||c.next.e),lat=(H.x-c.x)*-c.dz+(H.z-c.z)*c.dx+(c.po||0);
