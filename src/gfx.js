@@ -147,7 +147,9 @@ solid:DETAIL+`alb*=mix(.72,1.,smoothstep(0.,.9,vP.y));em=vC*vE*mix(.0,
 .9
 #endif
 ,uNight);`,
-prop:`float d2=texture2D(uNoise,vP.xz*.31+vP.y*.23).r;alb*=.82+.36*d2;ro=.42+.3*d2;me=.0;ao=mix(.6,1.,smoothstep(0.,.5,vP.y));em=vC*vE*mix(.35,5.,uNight);`,
+prop:`float d2=texture2D(uNoise,vP.xz*.31+vP.y*.23).r;alb*=.82+.36*d2;ro=.42+.3*d2;me=.0;ao=mix(.6,1.,smoothstep(0.,.5,vP.y));em=vC*vE*mix(.35,5.,uNight);
+if(vM>1.5){/* ちょうちん：中の電球に近い所ほど明るく、ふちと骨は暗い */float q=vM<2.5?vU.y*11.:vU.x*14.,w=fwidth(q),e=abs(fract(q)-.5)*2.,ln=smoothstep(.80-w*1.5,1.-w*.5,e)*clamp(1.5-w*1.4,0.,1.),f=max(dot(Ng,V),0.),t=vU.y*2.-1.,hot=pow(f,2.2)*exp(-t*t*2.6);
+alb*=1.-.5*ln;ro=.6;em=mix(vec3(.80,.040,.010)*(.30+.70*f),vec3(1.30,.27,.045),hot)*(1.-.60*ln)*vE*mix(.12,2.1,uNight);}`,
 facade:`vec4 A=texture2D(tA,vU),Bb=texture2D(tB,vU);alb=g2l(A.rgb)*vC;ro=A.a;vec2 nn=(Bb.rg*2.-1.)*1.05;gM=smoothstep(.35,.65,Bb.a);
 vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));N=normalize(Tn*nn.x+vec3(0.,1.,0.)*nn.y+Ng*sqrt(max(.05,1.-dot(nn,nn))));
 float dt=texture2D(uDet,vec2(dot(vP,Tn),vP.y)*.6).r,lo=texture2D(uNoise,vec2(dot(vP,Tn)*.02,vP.y*.031)+vM).r;alb*=mix(1.,(.66+.68*dt),.65*(1.-gM))*(.78+.44*lo);alb*=mix(.66,1.,smoothstep(0.,2.2,vP.y+lo));
@@ -277,7 +279,7 @@ let envA,envB_,envCam,envI=0,envFace=0,reflRT,mirCam=new T.PerspectiveCamera();
 mirCam.layers.set(1);
 function initEnv(){const mk=()=>new T.WebGLCubeRenderTarget(GQ.env,{type:T.HalfFloatType,format:T.RGBAFormat,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});envA=mk();envB_=mk();envCam=new T.CubeCamera(.5,1500,envA);for(const c of envCam.children)c.layers.set(1);U.uEnv.value=envB_.texture}
 const pedLim=n=>{for(const k of pedM)k.m.count=(n?k.n1:k.n2)|0};
-function envStep(x,y,z,all){const n=all?6:1,hid=(GQ.fast?dynCast.concat(heroG,chunks.filter(c=>c.tree&&hypot(c.x-x,c.z-z)-c.r>100).map(c=>c.o)):[heroG]).filter(o=>o.visible);/* スマホでは、映り込みの中の遠い木をはぶく */for(const o of hid)o.visible=false;for(let i=0;i<n;i++){const rt=envI?envB_:envA,f=envFace;if(f===0){envCam.position.set(x,y,z);envCam.updateMatrixWorld(true)}const g=rt.texture.generateMipmaps;rt.texture.generateMipmaps=f===5;U.uPass.value=1;renderer.setRenderTarget(rt,f);renderer.render(scene,envCam.children[f]);rt.texture.generateMipmaps=true;U.uPass.value=0;envFace=(f+1)%6;if(envFace===0){U.uEnv.value=rt.texture;envI^=1}}for(const o of hid)o.visible=true}
+function envStep(x,y,z,all){const gh=glowM&&glowM.uniforms.h,gv=gh&&gh.value;if(gh)gh.value=GQ.env;/* 光のにじみの大きさを、映り込み用の絵の大きさに合わせる */const n=all?6:1,hid=(GQ.fast?dynCast.concat(heroG,chunks.filter(c=>c.tree&&hypot(c.x-x,c.z-z)-c.r>100).map(c=>c.o)):[heroG]).filter(o=>o.visible);/* スマホでは、映り込みの中の遠い木をはぶく */for(const o of hid)o.visible=false;for(let i=0;i<n;i++){const rt=envI?envB_:envA,f=envFace;if(f===0){envCam.position.set(x,y,z);envCam.updateMatrixWorld(true)}const g=rt.texture.generateMipmaps;rt.texture.generateMipmaps=f===5;U.uPass.value=1;renderer.setRenderTarget(rt,f);renderer.render(scene,envCam.children[f]);rt.texture.generateMipmaps=true;U.uPass.value=0;envFace=(f+1)%6;if(envFace===0){U.uEnv.value=rt.texture;envI^=1}}for(const o of hid)o.visible=true;if(gh)gh.value=gv}
 const _bias=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
 function drawMirror(){const c=camera,Y=U.uMirY.value;mirCam.matrixAutoUpdate=false;const m=new T.Matrix4().set(1,0,0,0,0,-1,0,2*Y,0,0,1,0,0,0,0,1);mirCam.matrixWorld.multiplyMatrices(m,c.matrixWorld);
   // 上下をひっくり返した分、画面の上下も入れ替えて面の表裏を保つ

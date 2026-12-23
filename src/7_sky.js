@@ -13,7 +13,7 @@ function noiseTex(){const S=256,d=new Uint8Array(S*S*4),lay=[];for(const n of[8,
   const t=new T.DataTexture(d,S,S,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const SKYF=`uniform sampler2D sA;uniform float sAz,sNight;uniform vec3 sMul,sDisk;
 vec3 skyC(vec3 d,float lod){float el=asin(clamp(d.y,0.,1.))/1.5708;vec2 u=vec2((atan(d.x,-d.z)-sAz)/6.28318+.5,clamp(el,.004,.996));vec3 t=pow(textureLod(sA,u,lod).rgb,vec3(2.2));vec3 c=4.*t/(1.-min(t,vec3(.985)))*sMul;if(sNight>.5)c=mix(vec3(dot(c,vec3(.33))),c,.55);
-float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*step(.16,d.y));}`+MTNF;
+float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*smoothstep(.05,.30,d.y));}`+MTNF;
 const skyT={};
 function makeSky(im){for(const q of TIMES){const t=new T.Texture(im['sky_'+q.k]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;skyT[q.k]=t}
   const mt_=n=>{const t=new T.Texture(im[n]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return{value:t}};
@@ -38,8 +38,8 @@ function applyTime(i){const q=TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el
 /* 遠くの海岸に見えるかすんだ街並み（5つの街を囲む輪）。新潟風の街の南と西は、海ではなく田んぼの平野にする */
 const FAR={x:150,z:290,r:1290};
 const PLAIN=[[190,960],[190,590],[-190,590],[-430,606],[-760,664],[-1180,640],[-1500,690],[-1900,900],[-1900,2300],[1500,2300],[1120,1690],[800,1340],[470,1100]];
-function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01),R=FAR.r+rr(30,470),x=FAR.x+cos(a)*R,z=FAR.z+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2,fac=pick(['ribbon','glass','punch','stone']),tint=pick(['#fff','#dfe6ea','#e9dfd0']),d=rr(20,40);if(inPoly(PLAIN,x,z-60)||inPoly(PLAIN,x-90,z)||(z>470&&x>-200))continue;/* 山のながめをじゃましない */bld({x,z,r,w,d,h:round(h/3.2)*3.2,fac,tint,nosolid:1,y:-1})}
-  const g=B('soilT',0,0),n=100;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<FAR.r+100?40*sin(a*7)+25*sin(a*17):0);return[FAR.x+cos(a)*q,FAR.z+sin(a)*q]},A=p(i,FAR.r-10),C=p(i+1,FAR.r-10),D=p(i+1,FAR.r+680),E=p(i,FAR.r+680);if(inPoly(PLAIN,A[0],A[1])&&inPoly(PLAIN,C[0],C[1]))continue;const v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
+function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01),R=FAR.r+rr(30,470),x=FAR.x+cos(a)*R,z=FAR.z+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2,fac=pick(['ribbon','glass','punch','stone']),tint=pick(['#fff','#dfe6ea','#e9dfd0']),d=rr(20,40);if(inPoly(PLAIN,x,z-60)||inPoly(PLAIN,x-90,z)||(z>470&&x>-200))continue;/* 山のながめをじゃましない */MUTE=inPoly(NORB,x,z)?1:0;bld({x,z,r,w,d,h:round(h/3.2)*3.2,fac,tint,nosolid:1,y:-1});MUTE=0}
+  const g=B('soilT',0,0),n=100;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<FAR.r+100?40*sin(a*7)+25*sin(a*17):0);return[FAR.x+cos(a)*q,FAR.z+sin(a)*q]},A=p(i,FAR.r-10),C=p(i+1,FAR.r-10),D=p(i+1,FAR.r+680),E=p(i,FAR.r+680);if((inPoly(PLAIN,A[0],A[1])&&inPoly(PLAIN,C[0],C[1]))||(inPoly(NORB,A[0],A[1])&&inPoly(NORB,C[0],C[1])))continue;const v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
 
 /* ---------- 木：幹・枝と、葉の絵を貼った面 ---------- */
 function leafTex(){const S=512,c=canvas(S,S),g=c.getContext('2d');g.clearRect(0,0,S,S);const rad=S*.47;

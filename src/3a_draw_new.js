@@ -45,6 +45,8 @@ function sign2Tex(){const S=2048,c=canvas(S,S),g=c.getContext('2d');g.fillStyle=
   /* 案内標識 */
   const guide=(id,x,b,rows)=>put(id,x,1536,512,256,(w,h)=>{bg(b,w,h);fr('#fff',7,9,w,h);g.fillStyle='#fff';for(const[t,f,y]of rows){fit(t,f,w-50,JP);g.fillText(t,w/2,y)}});
   guide('gN',0,'#3f7327',[['↑ 新潟',84,92],['NIIGATA ・ 左側通行',42,186]]);guide('gS',512,'#a3213a',[['↑ 上海 SHANGHAI',62,92],['KEEP RIGHT 右側通行',42,186]]);
+  put('gB',0,1886,320,160,(w,h)=>{bg('#9a5a1c',w,h);fr('#fff',5,6,w,h);g.fillStyle='#fff';fit('↑ バルカ共和国',46,w-36,JP);g.fillText('↑ バルカ共和国',w/2,58);fit('KEEP RIGHT 右側通行',26,w-40,JP);g.fillText('KEEP RIGHT 右側通行',w/2,114)});
+  put('sB',330,1886,640,160,(w,h)=>{bg('#5a2f16',w,h);fr('#e8c178',7,8,w,h);g.fillStyle='#f8e2b0';fit('バルカ共和国',88,w-90,JP);g.fillText('バルカ共和国',w/2,66);fit('ようこそ 砂と星の国へ',30,w-120,JP);g.fillText('ようこそ 砂と星の国へ',w/2,128)});
   put('rice',1024,1536,512,110,(w,h)=>{bg('#f4f1e6',w,h);disc(58,55,34,'#c23a2a');fit('米',44,60,JP);g.fillStyle='#fff';g.fillText('米',58,57);fit('穂波ライスセンター',46,w-130,JP);g.fillStyle='#1f4a56';g.fillText('穂波ライスセンター',w/2+42,57)});
   put('sake',1024,1650,284,142,(w,h)=>{bg('#1d1915',w,h);fr('#b98d3e',5,7,w,h);fit('清酒 つるばみ',44,w-40,JP);g.fillStyle='#e9d9a8';g.fillText('清酒 つるばみ',w/2,52);fit('つるばみ酒造場',26,w-60,JP);g.fillText('つるばみ酒造場',w/2,104)});
   put('noren',1312,1650,224,142,(w,h)=>{g.fillStyle='#14161a';g.fillRect(0,0,w,h);for(let k=0;k<4;k++){g.fillStyle='#27406b';g.fillRect(k*56+1,0,54,h-(k%2?6:2));g.fillStyle='rgba(255,255,255,.10)';g.fillRect(k*56+1,0,10,h)}g.fillStyle='#f3ead8';fit('つるばみ',44,w,JP);'つるばみ'.split('').forEach((t,k)=>g.fillText(t,k*56+28,66))});

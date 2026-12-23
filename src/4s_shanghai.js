@@ -136,7 +136,7 @@ function shopS(x,z,r,w,d,fl,kd){const P=locP(x,z,r),W=w/2,D=d/2,H=4+fl*3.2,k=lin
   // 横の看板、縦のネオン、ちょうちん、室外機
   sign('sh'+floor(rnd()*16),P,-w*.40,w*.40,4.12,4.12+w*.2,D+.16,NE);{const q=P(0,D+1.2),v=P(0,D+3.4);const c=pick(SN);glow(q[0],4.12+w*.1,q[2],w*.7,c);pool(v[0],v[2],w*.42,c,.09)}
   if(rnd()<.85){const s=rnd()<.5?1:-1,hh=min(4.4,H-5.4),y=5.1,c=pick(SN),q=P(s*(W-.3),D+.85),v=P(s*(W-.3),D+1.5),v2=P(s*(W-.6),D+4.6),e=P(s*(W-.3),D,y+hh*.8);if(hh>2){board('sv'+floor(rnd()*16),q[0],y,q[2],r+PI/2,hh*.27,hh,1,undefined,NE);p.box(q[0],y-.08,q[2],hh*.27+.14,hh+.16,.1,r+PI/2,lin('#1d2024'));p.beam(e,[q[0],y+hh*.8,q[2]],.06,lin('#33373b'));glow(v[0],y+hh/2,v[2],hh*1.2,c);pool(v2[0],v2[2],2.4,c,.17)}}
-  if(rnd()<.55)for(const a of[-.42,.42]){const q=P(a*w,D+.5);p.ball(q[0],3.35,q[2],.30,lin('#d8261c'),.62,1.15);p.cyl(q[0],2.72,q[2],.035,.05,.32,lin('#e0a030'),5);glow(q[0],3.3,q[2],2.4,'#ff5a34')}
+  if(rnd()<.55)for(const a of[-.42,.42]){const q=P(a*w,D+.5);p.lantern(q[0],3.35,q[2],.30,.62,0);p.cyl(q[0],2.72,q[2],.035,.05,.32,lin('#e0a030'),5);glow(q[0],3.3,q[2],2.4,'#ff5a34')}
   for(let i=0;i<fl;i++)if(rnd()<(kd?.85:.35)){const q=P(rr(-.4,.4)*w,D+.32);p.box(q[0],5.0+i*3.2,q[2],.85,.62,.42,r,lin('#d5d7d3'))}
   solid(x,z,w,d,r)}
 /* 路地の家並み（石の門がついた2階建て）。z=正面、s=1で南向き */
@@ -146,7 +146,7 @@ function laneRow(x0,x1,z,s,d=8.6){const n=max(1,round((x1-x0)/6.4)),w=(x1-x0)/n,
   solid(x,zc,x1-x0,d)}
 /* 物干しざおと洗濯物、ちょうちんのひも */
 function laundry(x,z0,z1,y){const p=B('prop',x,(z0+z1)/2);p.beam([x,y,z0],[x,y,z1],.05,lin('#b99a5a'));for(let z=z0+.4;z<z1-.8;){const w=rr(.35,.8),h=rr(.6,1.15);p.box(x,y-h,z+w/2,.03,h,w,0,lin(pick(['#e8edf0','#7f9cc0','#c8746a','#e6d9ae','#4d5f78','#a9c4a0','#c33f4a','#f1efe6'])),{b:1});z+=w+rr(.08,.3)}}
-function lanterns(x0,z0,x1,z1,y,n){const p=B('prop',(x0+x1)/2,(z0+z1)/2);let q=null;for(let i=0;i<=n;i++){const t=i/n,X=lerp(x0,x1,t),Z=lerp(z0,z1,t),Y=y-.5*4*t*(1-t);if(q)p.beam(q,[X,Y,Z],.02,lin('#2a2a2c'));q=[X,Y,Z];if(i&&i<n){p.ball(X,Y-.3,Z,.21,lin('#e02c1e'),.7,1.12);glow(X,Y-.3,Z,1.7,'#ff5a34')}}pool((x0+x1)/2,(z0+z1)/2,3.2,'#ff6a3c',.22)}
+function lanterns(x0,z0,x1,z1,y,n){const p=B('prop',(x0+x1)/2,(z0+z1)/2);let q=null;for(let i=0;i<=n;i++){const t=i/n,X=lerp(x0,x1,t),Z=lerp(z0,z1,t),Y=y-.5*4*t*(1-t);if(q)p.beam(q,[X,Y,Z],.02,lin('#2a2a2c'));q=[X,Y,Z];if(i&&i<n){p.lantern(X,Y-.3,Z,.21,.42,0);glow(X,Y-.3,Z,1.7,'#ff5a34')}}pool((x0+x1)/2,(z0+z1)/2,3.2,'#ff6a3c',.22)}
 function oldTown(){const seg=[[207.4,237.4],[242.6,272.4],[287.6,317.4],[322.6,347.4],[372.6,397.4],[402.6,426.4],[453.6,477.4],[482.6,512.4]],blk=[[207.4,272.4],[287.6,347.4],[372.6,426.4],[453.6,512.4]];
   for(const[a,b]of seg){const n=max(2,round((b-a)/7.6)),w=(b-a)/n;for(let j=0;j<n;j++)shopS(495.2,a+(j+.5)*w,PI/2,w-.06,10,pick([2,2,3,3]),rnd()<.42?1:0)}
   for(const[a,b]of blk){const n=round((b-a)/8.1),w=(b-a)/n;for(let j=0;j<n;j++)shopS(521.2,a+(j+.5)*w,-PI/2,w-.06,10.8,pick([2,3,3,4]),rnd()<.5?1:0);laneRow(472.6,489.6,a,-1,8.2);laneRow(472.6,489.6,b,1,8.2)}

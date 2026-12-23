@@ -66,12 +66,12 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #menu h1{font-weight:900;font-size:clamp(38px,11vw,64px);line-height:1.05;margin:0;text-shadow:0 2px 16px #0008}
 #menu p{margin:8px 0 0;max-width:26em;text-shadow:0 1px 8px #000a}
 .panel{width:100%;max-width:760px;margin:auto auto 0;display:grid;gap:12px}
-.towns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.town{grid-column:span 2}.town:nth-child(n+4){grid-column:span 3}
+.towns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.town{grid-column:span 2}
 .town{border-radius:10px;padding:12px 6px 10px;min-height:104px;box-shadow:inset 0 0 0 3px #fff,0 4px 16px #0006;text-align:center;display:grid;align-content:center;gap:2px;opacity:.82}
 .town svg{width:34px;height:34px;margin:auto}
 .town b{font-weight:900;font-size:clamp(15px,4.2vw,20px);line-height:1.2}.town small{font-size:13px}
 .town[aria-pressed=true]{opacity:1;outline:4px solid #ffd23e;outline-offset:2px}
-.town.T{background:#0b4ea2}.town.L{background:#00603a}.town.D{background:#6b3a1e}.town.N{background:#3f7327}.town.S{background:#a3213a}
+.town.T{background:#0b4ea2}.town.L{background:#00603a}.town.D{background:#6b3a1e}.town.N{background:#3f7327}.town.S{background:#a3213a}.town.B{background:#9a5a1c}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#0b1220b8;border-radius:12px;padding:4px}
 .seg button{min-height:44px;border-radius:9px;font-weight:700}
 .seg button[aria-pressed=true]{background:#fff;color:#10203a}
@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
 #load b{font-weight:900;font-size:34px}#bar{width:min(260px,70vw);height:12px;border-radius:6px;box-shadow:inset 0 0 0 2px #fff;overflow:hidden;margin:auto}
 #bar i{display:block;height:100%;width:4%;background:#fff}
 @media(max-height:720px){.town{min-height:82px;padding:7px 6px}.town svg{width:28px;height:28px}.panel{gap:9px}}
-@media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(5,minmax(0,1fr))}.town,.town:nth-child(n+4){grid-column:auto}}
+@media(min-width:620px),(max-height:520px) and (min-width:480px){.towns{grid-template-columns:repeat(6,minmax(0,1fr))}.town{grid-column:auto}}
 @media(max-height:520px){#menu h1{font-size:34px}#menu p.lead{display:none}.town{min-height:76px;padding:6px}.town svg{display:none}#go{min-height:48px}.panel{gap:8px}
  #tools{flex-direction:row;left:calc(12px + var(--sl))}#mapb{width:108px;height:108px}#warn{top:calc(16px + var(--st))}}
 @media(max-width:380px){#speed{width:88px;height:88px;bottom:calc(178px + var(--sb))}#speed b{font-size:32px;top:22px}#speed i{top:54px}}
@@ -135,6 +135,7 @@ button:focus-visible{outline:3px solid #ffd23e;outline-offset:2px}
       <button class="town D" data-t="D" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"><path d="M17 3v5M9 18a8 9 0 0 1 16 0M4 31V22h26v9M2 31h30M11 22v9M17 22v9M23 22v9"/></svg><b>DC風</b><small>右側通行</small></button>
       <button class="town N" data-t="N" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M2 17L11 5l5 7 5-5 11 10M2 22h30M6 27h22M11 32h12"/></svg><b>新潟風</b><small>左側通行</small></button>
       <button class="town S" data-t="S" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path d="M17 1.500v6M17 12v4M13.500 24L10 32M20.500 24L24 32M4 32h26"/><circle cx="17" cy="9.800" r="2.300"/><circle cx="17" cy="20" r="4.400"/></svg><b>上海風</b><small>右側通行</small></button>
+      <button class="town B" data-t="B" aria-pressed="false"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="9" r="4.200"/><path d="M2 25Q9 13 16 21T32 22M2 31Q12 24 20 28T32 29"/></svg><b>バルカ<wbr>共和国</b><small>右側通行</small></button>
     </div>
     <div class="seg" id="segt" role="group" aria-label="時間"><button data-k="0" aria-pressed="true">朝</button><button data-k="1" aria-pressed="false">夕方</button><button data-k="2" aria-pressed="false">夜</button></div>
     <div class="seg" id="segq" role="group" aria-label="画質"><button data-q="auto" aria-pressed="true">画質 自動</button><button data-q="high" aria-pressed="false">きれい</button><button data-q="low" aria-pressed="false">軽い</button></div>
