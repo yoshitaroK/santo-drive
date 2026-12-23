@@ -75,7 +75,7 @@ async function boot(saved){
   newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
   await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();
-  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeHero();makeMap();
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();
