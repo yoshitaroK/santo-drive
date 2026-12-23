@@ -83,7 +83,7 @@ function stepShips(dt){if(!shipG)return;shipT+=dt;if(npcM){let n=0;const c=camer
 
 /* --- 乗る・降りる --- */
 const horn=()=>{if(!eng||!eng.on)return;const t=AC.currentTime,g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=620;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.setValueAtTime(.22,t+1.35);g.gain.exponentialRampToValueAtTime(.001,t+2);for(const h of[116.5,147,175]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+2.05)}f.connect(g).connect(AC.destination)};
-function boardShip(k){shipK=k;shipHold=shipT+3;setRide('ship');toast(portName(k)+'から出航','▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ',TOWN[k].sign);horn()}
+function boardShip(k){const w=ride==='walk';shipK=k;shipHold=shipT+3;setRide('ship');toast(portName(k)+'から出航',(w?'車も乗せました　':'')+'▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ',TOWN[k].sign);horn()}
 function leaveShip(k){shipHold=shipT+3;leaveK=k;setRide('car');leaveK=null;curTown=limT=k;townUI(k);toast(portName(k)+'に着きました',TOWN[k].side<0?'左側通行です':'右側通行です',TOWN[k].sign);envT_=0;cullT=0;horn()}
 OFFER.unshift(()=>{if(!shipG||shipT<shipHold)return null;/* 乗った・降りた直後は出さない（2回押しても戻らないように） */
   if(ride==='ship'){if(abs(me.v)>4.2)return null;for(const k of portList){const p=PORTS[k],[a,b]=p.loc(me.x,me.z);if(abs(a)<30&&b>p.D-4&&b<p.D+p.PL+26)return{label:portName(k)+'に降りる',go(){leaveShip(k)}}}return null}

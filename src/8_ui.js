@@ -22,7 +22,7 @@ function townUI(k){const t=TOWN[k];$('pname').textContent=t.name;$('pside').text
 function bindUI(){
   for(const b of document.querySelectorAll('.town'))b.onclick=()=>{selectTown(b.dataset.t)};for(const b of $('segt').children)b.onclick=()=>setTime(+b.dataset.k);for(const b of $('segq').children)b.onclick=()=>{perfOff=false;prevF=noGain=0;setQuality(b.dataset.q)};
   $('go').onclick=start;$('place').onclick=$('mapb').onclick=openMenu;$('bview').onclick=()=>setView((view+1)%4);$('btime').onclick=()=>setTime((timeIdx+1)%3);$('bfix').onclick=goBack;$('bride').onclick=doOffer;$('bsnd').onclick=toggleSound;
-  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　E 降りる・乗る　C 視点　T 時間　R 道に戻る　M メニュー':'◀▶で曲がり、▲で進み、▼でブレーキとバック。なぞると見回せます。止まって「降りる」を押すと歩けます';
+  $('how').textContent=matchMedia('(hover:hover) and (pointer:fine)').matches?'矢印キーで運転　E 降りる・乗る（車・船）　C 視点　T 時間　R 道に戻る　M メニュー':'◀▶で曲がる　▲進む　▼ブレーキとバック　なぞると見回す　止まって「降りる」で歩く　地図の⚓で船に乗る';
   bindHands();
   addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(menuOpen){if(k==='Escape'&&playing)start();return}if(k.startsWith('Arrow')||k===' '){e.preventDefault()}input.keys[k]=true;if(e.repeat)return;if(k===' ')WK.hop=true;if(k==='c')setView((view+1)%4);if(k==='t')setTime((timeIdx+1)%3);if(k==='r')goBack();if(k==='e')doOffer();if(k==='m'||k==='Escape')openMenu()});
   addEventListener('keyup',e=>{delete input.keys[e.key.length===1?e.key.toLowerCase():e.key]});

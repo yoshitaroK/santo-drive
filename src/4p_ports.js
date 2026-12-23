@@ -52,7 +52,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
   const pv={T:'curb',L:'paveL',D:'paveD',N:'curb',S:'paveS',B:'curb'}[st],pc=st==='N'?[.92,.92,.88]:st==='B'?[1,.84,.6]:[1,1,1];
   const R=6.5;fl(pv,a0,0,-R,D,.045,pc);fl(pv,R,0,a1,D,.045,pc);fl('road',-R,0,R,D,.06,lin('#f0f1f4'));for(const w of p.way)fl('road',w[0],w[1],w[2],w[3],w[1]<-9||st==='N'?.062:.062,lin('#f0f1f4'));
   // 歩道をこえる所は、ゆるい坂の板
-  {const w=p.way[0];if(st!=='N')fl('road',w[0],w[1]+.1,w[2],w[1]+7.5,.185,lin('#e4e6ea'))}
+  {const w=p.way[0];if(st!=='N'&&st!=='B')fl('road',w[0],w[1]+.1,w[2],w[1]+7.5,.185,lin('#e4e6ea'))}
   // 白い線、のりばの枠と文字
   const ln=(A0,B0,A1,B1,k=WHITE)=>fl('mark',min(A0,A1)-.07,min(B0,B1)-.07,max(A0,A1)+.07,max(B0,B1)+.07,.085,k);
   const n0=D-13,n1=D-3.4;for(const[a,b,c,d]of[[-2.3,n0,-2.3,n1],[2.3,n0,2.3,n1],[-2.3,n0,2.3,n0],[-2.3,n1,2.3,n1]])ln(a,b,c,d,YEL);for(let b=n0+.8;b<n1;b+=1.6)for(const s of[-1,1])fl('mark',s*2.3-.45,b-.14,s*2.3+.45,b+.14,.086,YEL);
