@@ -39,6 +39,8 @@ if(only.includes('t')){const{c,p,until,wait,mid,st}=await open({viewport:{width:
   await c.close()}
 
 if(only.includes('r')){console.log('でたらめ歩き');const{c,p}=await open({viewport:{width:480,height:300}});await p.evaluate('start();0');
+  // 走る形・歩く形で、体の面が変に伸びていない（立つ形とくらべて、辺が12cmより伸びない）
+  const G=await p.evaluate(()=>(0,eval)(`(()=>{const{v,f,S,W,Q}=wkD,ix=wkM.geometry.index.array,L=(A,o,a,b)=>hypot(A[o+a*3]-A[o+b*3],A[o+a*3+1]-A[o+b*3+1],A[o+a*3+2]-A[o+b*3+2]);let m=0;for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const a=ix[t+e],b=ix[t+(e+1)%3],l=L(S,0,a,b);for(let k=0;k<f;k++)for(const A of[W,Q])m=max(m,L(A,k*v*3,a,b)-l)}return+m.toFixed(3)})()`));ok('歩く形と走る形で、体の面が伸びていない',G<.12,G);
   // 5つの街の道ばたから、向きを変えながら60秒ずつ。建物・柵・車にめり込まない、海や川に出ない、動けなくならない
   const R=await p.evaluate(()=>(0,eval)(`(()=>{const out={};for(const k in TOWN){let deep=0,wet=0,stuck=0,far=0,tot=0,worst='';for(let t=0;t<24;t++){goTown(k);let e;do e=pick(edges.filter(e=>e.t===k&&e.len>24));while(!e);const q=e.poly.at(rr(e.tr[0]+3,e.len-e.tr[1]-3)),o=e.w/4*(rnd()<.5?1:-1);teleport(q.x-q.dz*o,q.z+q.dx*o,atan2(q.dx,q.dz));for(const c of cars)c.on=false;stepOffer(9);if(!offer){stuck++;continue}doOffer();if(ride!=='walk'){stuck++;continue}
       const x0=me.x,z0=me.z;let mx=0,still=0;WK.run=rnd()<.7;for(let i=0;i<1100;i++){if(i%45===0){WK.yaw=rr(-PI,PI);input.keys={w:true};if(rnd()<.2)WK.hop=true}const a=me.x,b=me.z;walkStep(1/60);walkStep(1/60);const p={x:me.x,z:me.z},d=wPush(p,.3)+wMine({x:me.x,z:me.z},.3);if(d>.06){deep++;worst=[me.x.toFixed(1),me.z.toFixed(1),d.toFixed(2)].join()}if(!wLand(me.x,me.z)){wet++;worst='水 '+[me.x.toFixed(1),me.z.toFixed(1)].join()}mx=max(mx,hypot(me.x-x0,me.z-z0));tot+=hypot(me.x-a,me.z-b)}
