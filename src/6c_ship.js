@@ -41,7 +41,7 @@ function shipGeo(){const p=new Geo(),c=new Geo(),W=lin('#f2f4f3'),NV=lin('#17427
   // 操舵室
   c.box(0,7.6,1.9,4.7,1.85,3,0,W,{m:1});p.box(0,8.15,1.9,4.76,.86,2.7,0,GL,{e:2.6});p.box(0,8.1,1.92,4.3,.95,3.05,0,GL,{e:2.6});for(let i=0;i<=4;i++)p.box(-2.15+i*1.075,8.08,1.92,.1,1,3.1,0,W);for(let i=0;i<=2;i++)p.box(0,8.08,.55+i*1.35,4.8,1,.12,0,W);p.box(0,9.4,1.95,5.2,.13,3.5,0,NV,{b:1});
   // マスト、レーダー、えんとつ
-  p.cyl(0,9.5,1.1,.07,.05,.85,GY,6);p.box(0,9.75,1.1,1.5,.1,.16,0,W);p.box(0,10.2,1.1,.2,.18,.2,0,lin('#fff4d8'),{e:2.4});for(const s of[-1,1]){p.box(s*1.75,7.6,-2.6,1,1.5,1.3,0,NV);p.box(s*1.75,8.5,-2.6,1.04,.3,1.34,0,W);p.box(s*1.75,9.1,-2.6,.6,.2,.8,0,lin('#1b1f22'))}
+  p.cyl(0,9.5,1.1,.07,.05,.35,GY,6);p.box(0,9.62,1.1,1.5,.1,.16,0,W);p.box(0,9.77,1.1,.2,.18,.2,0,lin('#fff4d8'),{e:2.4});for(const s of[-1,1]){p.box(s*1.75,7.6,-2.6,1,1.5,1.3,0,NV);p.box(s*1.75,8.5,-2.6,1.04,.3,1.34,0,W);p.box(s*1.75,9.1,-2.6,.6,.2,.8,0,lin('#1b1f22'))}
   // 上の甲板の手すり、うきわ、いかだ、いす
   for(const s of[-1,1]){for(const y of[5.85,6.3])p.beam([s*3.95,y,-6],[s*3.95,y,6.8],.05,GY);for(let i=0;i<=8;i++)p.box(s*3.95,5.4,-6+i*1.6,.05,.92,.05,0,GY);for(const z of[-4.8,5.4])p.cyl(s*3.55,5.4,z,.3,.3,.9,W,10);for(const z of[-3.2,3])p.geom(new T.TorusGeometry(.36,.1,6,12),new T.Matrix4().makeRotationY(PI/2).setPosition(s*4.0,5.95,z),OR)}
   for(const z of[-6,6.8]){for(const y of[5.85,6.3])p.beam([-3.95,y,z],[3.95,y,z],.05,GY);for(let i=1;i<5;i++)p.box(-3.95+i*1.58,5.4,z,.05,.92,.05,0,GY)}for(const x of[-1.6,1.6])p.box(x,5.4,-5,2,.42,.5,0,lin('#3a78a8'));p.box(0,5.4,5.4,3,.42,.5,0,lin('#3a78a8'));
@@ -51,7 +51,7 @@ function shipGeo(){const p=new Geo(),c=new Geo(),W=lin('#f2f4f3'),NV=lin('#17427
   for(const s of[-1,1]){p.box(s*3.0,1.9,10.2,.1,.7,.5,.4*s,lin('#23272a'));for(const z of[-11.6,8.6])p.cyl(s*3.2,2.72,z,.13,.13,.5,lin('#2d3236'),8)}
   const n=new Geo();for(const s of[1,-1]){const z0=s>0?9.6:6.2,z1=s>0?6.2:9.6,x=z=>(z>7?lerp(3.82,3.2,(z-7)/3):3.95)+.03;n.quad([s*x(z0),2.75,z0],[s*x(z1),2.75,z1],[s*x(z1),3.4,z1],[s*x(z0),3.4,z0],[.13,.13,.13],SG.maru)}n.quad([1.7,1.75,-13.03],[-1.7,1.75,-13.03],[-1.7,2.4,-13.03],[1.7,2.4,-13.03],[.13,.13,.13],SG.maru);
   return[c,p,n]}
-const shipGlow=[[2.6,8.85,3.3,5,'#ff2a1a'],[-2.6,8.85,3.3,5,'#22ff66'],[0,10.4,1.1,7,'#fff2d0'],[0,4.4,-5.8,4,'#ffffff'],[0,4.9,-4.4,7,'#ffdca0'],[0,4.9,5.4,7,'#ffdca0'],[3.4,6.5,0,8,'#ffc98a'],[-3.4,6.5,0,8,'#ffc98a']];
+const shipGlow=[[2.6,8.85,3.3,5,'#ff2a1a'],[-2.6,8.85,3.3,5,'#22ff66'],[0,9.95,1.1,7,'#fff2d0'],[0,4.4,-5.8,4,'#ffffff'],[0,4.9,-4.4,7,'#ffdca0'],[0,4.9,5.4,7,'#ffdca0'],[3.4,6.5,0,8,'#ffc98a'],[-3.4,6.5,0,8,'#ffc98a']];
 const npcB=[];let npcM=null;
 function makeShip(){if(shipG||!portList.length)return;shipG=new T.Group();shipG.rotation.order='YXZ';const[c,p,n]=shipGeo(),add=(g,m,cast)=>{const o=new T.Mesh(g.build?g.build():g,m);if(cast){o.layers.enable(2);dynCast.push(o)}shipG.add(o);return o};add(c,M.car,1);add(p,M.prop,1);add(n,M.port);
   {const g=new Geo();g.box(0,0,-1.3,5.6,.14,2.6,0,lin('#aeb5b8'),{b:1});for(let i=0;i<5;i++)g.box(0,.14,-.3-i*.5,5.2,.04,.1,0,lin('#6d7478'));for(const s of[-1,1])g.box(s*2.7,.1,-1.3,.14,.25,2.6,0,YEL);rampM=add(g,M.prop);rampM.position.set(0,2.6,-13)}
@@ -60,7 +60,7 @@ function makeShip(){if(shipG||!portList.length)return;shipG=new T.Group();shipG.
   scene.add(shipG);makeWake();
   // 沖を行く小さな漁船（1回の描画でまとめて）
   {const g=new Geo();boatGeo(g,(x,y,z)=>[x,y,z],11,'#2a6f9e',0);npcM=new T.InstancedMesh(g.build(),M.prop,9);npcM.frustumCulled=false;npcM.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(npcM);
-    for(const[x,z,a,b,s]of[[-420,300,120,60,3],[-700,60,60,170,4],[-690,-380,130,60,3.5],[-150,-520,260,50,4.5],[380,-560,190,60,4],[800,-330,90,150,4],[960,60,70,130,3.5],[1020,430,60,150,4],[860,760,150,70,3]])npcB.push({x,z,a,b,s,p:x*.7+z})}}
+    for(const[x,z,a,b,s]of[[-420,300,120,60,3],[-700,60,60,170,4],[-690,-380,130,60,3.5],[-430,-560,90,50,4.5],[480,-560,110,60,4],[800,-330,90,150,4],[960,60,70,130,3.5],[1020,430,60,150,4],[860,760,150,70,3]])npcB.push({x,z,a,b,s,p:x*.7+z})}}
 /* --- 航跡と船首の波：うしろへ流れて広がり、消えていく帯 --- */
 const WN=54,wk=[];
 function makeWake(){const g=new T.BufferGeometry(),I=[];g.setAttribute('position',new T.BufferAttribute(new Float32Array(WN*6*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('q',new T.BufferAttribute(new Float32Array(WN*6*2),2).setUsage(T.DynamicDrawUsage));for(let r=0;r<3;r++)for(let i=1;i<WN;i++){const a=(r*WN+i-1)*2,b=a+2;I.push(a,a+1,b+1,a,b+1,b)}g.setIndex(I);
