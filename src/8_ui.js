@@ -38,9 +38,9 @@ let rpm=0;function engine(dt){if(!eng)return;const v=abs(me.v)*3.6,G=[0,22,42,66
 function thud(k){if(!eng||!eng.on)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(35,t+.2);g.gain.setValueAtTime(.35*k,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(AC.destination);o.start();o.stop(t+.26)}
 
 /* ミニマップ */
-const MS=1.1,MX=-570,MZ=-400;let mapC;
-function makeMap(){mapC=canvas(1500*MS,1400*MS);const g=mapC.getContext('2d');g.scale(MS,MS);g.translate(-MX,-MZ);const P=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));f?(g.closePath(),g.fill()):g.stroke()};
-  const land={T:'#d9d4ca',L:'#d3d9c2',D:'#dcdcc6',N:'#c3d59a',S:'#dcd6d0'};mapExtra(g,P,0);for(const k in TOWN)for(const s of TOWN[k].slabs){g.fillStyle=land[k];P(s,1)}mapExtra(g,P,1);g.fillStyle='#a5c983';g.fillRect(222,-191,171,82);g.fillRect(407,-191,130,82);g.fillStyle='#7fb7d6';g.fillRect(266,-158,56,16);
+const MS=1.1,MX=-570,MZ=-850;let mapC;
+function makeMap(){mapC=canvas(1500*MS,1850*MS);const g=mapC.getContext('2d');g.scale(MS,MS);g.translate(-MX,-MZ);const P=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));f?(g.closePath(),g.fill()):g.stroke()};
+  const land={T:'#d9d4ca',L:'#d3d9c2',D:'#dcdcc6',N:'#c3d59a',S:'#dcd6d0',B:'#e6cc98'};mapExtra(g,P,0);for(const k in TOWN)for(const s of TOWN[k].slabs){g.fillStyle=land[k];P(s,1)}mapExtra(g,P,1);g.fillStyle='#a5c983';g.fillRect(222,-191,171,82);g.fillRect(407,-191,130,82);g.fillStyle='#7fb7d6';g.fillRect(266,-158,56,16);
   g.lineCap='round';g.lineJoin='round';for(const[c,x]of[['#8b8f96',2.5],['#fff',0]])for(const r of roads){g.strokeStyle=c;g.lineWidth=max(4,r.w*.8)+x;P(r.poly.p)}
   g.fillStyle='#e8472c';for(const[x,z]of[[-62,395],[-337,-140],[556,-150],[345,-150],...LANDMARK]){g.beginPath();g.arc(x,z,7,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
 const mctx=$('mini').getContext('2d');

@@ -1,3 +1,3 @@
 #!/bin/bash
 # まとめて文法チェック＋組み立て
-cd "$(dirname "$0")/.."; T=$(mktemp --suffix=.js); cat src/{1_base,gfx,gfx_new,3_draw,3a_draw_new,4_town,4n_niigata,4s_shanghai,5a_cars,5b_cars_new,5_traffic,6_drive,7_sky,8_ui,8a_hands,9_loop}.js > $T; node --check $T && python3 build.py
+cd "$(dirname "$0")/.."; T=$(mktemp --suffix=.js); cat src/{1_base,gfx,gfx_new,3_draw,3a_draw_new,4_town,4n_niigata,4s_shanghai,4b_balka,5a_cars,5b_cars_new,5_traffic,6_drive,7_sky,8_ui,8a_hands,9_loop}.js > $T; node --check $T && python3 build.py

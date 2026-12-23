@@ -234,7 +234,7 @@ function farPlain(){const old=cur;cur='F';const gx=54,gz=98,W=2.2,ins=(x,z)=>inP
   cur=old}
 
 /* 車が田んぼに入ったときの高さ */
-function depthN(x,z){if(x<-190||x>190||z<590||z>960)return 0;for(const b of blocksN)if(b.up&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return 0;for(const b of blocksN){if(b.up||x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;const u=min(x-b.x0,b.x1-x),v=min(z-b.z0,b.z1-z),d=min(u,v,(u+v-b.ch)*.707);return clamp(d/b.sl,0,1)}return 0}
+function depthN(x,z){if(z<-470)return depthB(x,z);if(x<-190||x>190||z<590||z>960)return 0;for(const b of blocksN)if(b.up&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return 0;for(const b of blocksN){if(b.up||x<b.x0||x>b.x1||z<b.z0||z>b.z1)continue;const u=min(x-b.x0,b.x1-x),v=min(z-b.z0,b.z1-z),d=min(u,v,(u+v-b.ch)*.707);return clamp(d/b.sl,0,1)}return 0}
 
 function mapExtra(g,P,i){if(!i)return;for(const p of pads){if((p.x1-p.x0)*(p.z1-p.z0)<60)continue;g.fillStyle=p.ty===1?'#9cc75f':'#a8cfdd';g.fillRect(p.x0+.8,p.z0+.8,p.x1-p.x0-1.6,p.z1-p.z0-1.6)}}
 /* --- 新しい3本の橋 --- */

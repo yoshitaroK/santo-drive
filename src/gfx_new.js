@@ -87,4 +87,4 @@ function drawRice(){if(!riceI)return;const x=camera.position.x,z=camera.position
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const X=(i+.5)*S,Z=(j+.5)*S,dx=X-x,dz=Z-z;if(dx*dx+dz*dz>(RICE_R+1.4)**2||dx*camF.x+dz*camF.z<-2.5)continue;const p=padAt(X,Z)||padAt(X-S/2,Z-S/2)||padAt(X+S/2,Z+S/2)||padAt(X-S/2,Z+S/2)||padAt(X+S/2,Z-S/2);if(!p||p.ty>1.6||n>=220)continue;const r=p.dr?1:0;_rm.set(r?0:1,0,r?1:0,X,0,1,0,PADY,r?-1:0,0,r?0:1,Z,0,0,0,1);riceI.setMatrixAt(n++,_rm)}
   riceI.count=n;riceI.visible=n>0;riceI.instanceMatrix.needsUpdate=true}
 /* 街ごとの鏡の高さと、遠くの山の見え方 */
-function townLight(){const x=camera.position.x,z=camera.position.z,N=TOWN.N,d=hypot(max(N.x0-x,0,x-N.x1),max(N.z0-z,0,z-N.z1));U.uMtn.value=1-clamp((d-12)/82,0,1);const n=d<6?1:0;U.uMirS.value=n;U.uMirY.value=n?PADY:.06;if(sky.river)sky.river.visible=x>120&&z>-330}
+function townLight(){const x=camera.position.x,z=camera.position.z,N=TOWN.N,d=hypot(max(N.x0-x,0,x-N.x1),max(N.z0-z,0,z-N.z1));U.uMtn.value=1-clamp((d-12)/82,0,1);const n=d<6||hypot(x-POND.x,z-POND.z)<75?1:0;U.uMirS.value=n;U.uMirY.value=n?PADY:.06;if(sky.river)sky.river.visible=x>120&&z>-330}

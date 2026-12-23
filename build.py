@@ -10,7 +10,7 @@ out=[R('src/page_top.html').rstrip('\n'),'\n<script>window.ASSET='+json.dumps(A)
 if os.path.exists(D+'/assets/peds.json'):
     m=json.loads(R('assets/peds.json'));m['data']=base64.b64encode(open(D+'/assets/peds.bin','rb').read()).decode();out.append('window.PEDS='+json.dumps(m)+';')
 out.append('window.SKYJ='+json.dumps(json.loads(R('assets/sky.json')))+';</script>\n<script>\n')
-for f in ['1_base.js','gfx.js','gfx_new.js','3_draw.js','3a_draw_new.js','4_town.js','4n_niigata.js','4s_shanghai.js','5a_cars.js','5b_cars_new.js','5_traffic.js','6_drive.js','7_sky.js','8_ui.js','8a_hands.js','9_loop.js']:out.append(R('src/'+f))
+for f in ['1_base.js','gfx.js','gfx_new.js','3_draw.js','3a_draw_new.js','4_town.js','4n_niigata.js','4s_shanghai.js','4b_balka.js','5a_cars.js','5b_cars_new.js','5_traffic.js','6_drive.js','7_sky.js','8_ui.js','8a_hands.js','9_loop.js']:out.append(R('src/'+f))
 out.append(R('src/page_end.html'))
 s=''.join(out);V+='-'+hashlib.sha1(s.encode()).hexdigest()[:5];s=s.replace('<script>window.ASSET=','<script>window.VERSION='+json.dumps(V)+';window.ASSET=',1)
 open(D+'/index.html','w',encoding='utf8').write(s);open(D+'/version.txt','w').write(V+'\n') # version.txt: 遊んでいる人に、新しい版が出たことを知らせるため
