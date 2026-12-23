@@ -98,7 +98,7 @@ let shipR0=0;function shipDeep(){let m=0;for(const o of SHIP.off){const x=me.x+m
 RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
   begin(){const q=berth(PORTS[shipK]);Object.assign(me,{x:q.x,z:q.z,h:q.h,fx:sin(q.h),fz:cos(q.h),vx:0,vz:0,v:0,st:0,yr:0,ax:0,rl:0,pt:0});seaGood={x:me.x,z:me.z,h:me.h};camH=me.h;wk.length=0;wakeM.visible=true;shipG.visible=true;seaWarn=0;envT_=0;cullT=0;shipUI(1)},
   end(){const k=leaveK||nearPort(me.x,me.z)[0],p=PORTS[k],q=p.P(0,p.D-8.2),h=p.h+PI;shipK=k;Object.assign(carAt,{x:q[0],z:q[2],h,fx:sin(h),fz:cos(h),v:0,y:.06});wakeM.visible=false;wk.length=0;me.gy=.06;townUI(k)},
-  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+14),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;shipUIT=0;toast(portName(k)+'の前です','桟橋のそばでゆっくりにすると、降りられます',TOWN[k].sign)},
+  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+8),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;shipUIT=0;toast(portName(k)+'の前です','黄色いボタンで、港に降りられます',TOWN[k].sign)},
   step(dt){const g=gasIn(),b=brkIn(),X0=me.x,Z0=me.z,H0=me.h;steerInput(dt);const v=me.v;let a=0;if(g)a+=v<0?3.6*g:2.9*g*max(0,1-Math.pow(v/23.2,2));if(b&&!g)a-=v>.3?3.9*b:1.7*b*max(0,1+v/5);if(b&&g)a-=2.4;a-=v*(g?.012:.10)+(g||b?0:Math.sign(v)*.14);
     let nv=v+a*dt;if(!g&&!b&&abs(nv)<.03)nv=0;if(b&&!g&&v>.3&&nv<0)nv=0;me.ax=a;
     me.yr+=(input.steer*(.12+.24*min(1,abs(v)/8))-me.yr)*min(1,dt*1.7);me.h-=me.yr*dt;me.fx=sin(me.h);me.fz=cos(me.h);
