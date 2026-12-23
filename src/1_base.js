@@ -99,7 +99,7 @@ const TOWN={
   S:{id:'S',name:'上海風の街',side:1,x0:450,x1:905,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[.42,.40,.60],cars:46,peds:60}
 };
 /* 街を足しても元の3つの街の並びが変わらないように、段階ごとに乱数を決まった値から始める */
-const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,misc:51966};
+const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,misc:51966,port:20261223};
 const reseed=k=>{seed=SEED[k]};
 const bankW=z=>592+4*sin((z-170)/58), bankE=z=>660+4*sin((z-140)/64);      // 上海風の川（南北に流れる）の西岸と東岸
 const bankN=x=>-97+5*sin((x+360)/62), bankS=x=>-47+5*sin((x+345)/70);
@@ -228,7 +228,7 @@ const occupy=(t,x,z,r,w,d)=>footprint(t,x,z,r,w,d,(a,b)=>{const c=cell(t,a,b);if
 
 /* 当たり判定の壁（回転した長方形） */
 const HC=16,hash=new Map();
-function solid(x,z,w,d,r=0){if(MUTE)return;const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
+function solid(x,z,w,d,r=0){if(MUTE||inPort(x,z))return;const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
   for(let i=floor((x-R)/HC);i<=floor((x+R)/HC);i++)for(let j=floor((z-R)/HC);j<=floor((z+R)/HC);j++){const k=i*4096+j;let l=hash.get(k);if(!l)hash.set(k,l=[]);l.push(o)}return o}
 const near=(x,z)=>hash.get(floor(x/HC)*4096+floor(z/HC))||[];
 
