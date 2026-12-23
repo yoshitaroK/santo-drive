@@ -109,7 +109,7 @@ vP=w.xyz;vN=mat3(m)*n;vC=color;vE=aEm;vM=aTint;vU=uv;
 #ifndef LEAF
 if(aTint>.5&&aTint<1.5)vC*=instanceColor;
 #ifdef FIG
-if(aTint>1.5&&aTint<2.5)vC*=mix(vec3(dot(instanceColor,vec3(.3,.5,.2))),instanceColor,.40)*.55+.014;
+if(aTint>1.5&&aTint<2.5)vC*=mix(vec3(.105,.098,.078),instanceColor,.16)*.62+.006;
 #endif
 #else
 if(aTint>.5)vC*=instanceColor;
@@ -242,8 +242,8 @@ gear:`float id=floor(vM+.5),d1=texture2D(uDet,vec2(vL.x+vL.z*.7,vL.y+vL.z*.2)*2.
 #ifdef FIG
 float n0=texture2D(uNoise,vec2(vL.x+vL.z*.8,vL.y)*1.15).r,n1=texture2D(uNoise,vec2(vL.z-vL.x*.7,vL.y)*1.9+.37).r;
 if(vF>0.){float e=n1*.5+n0*.35+.30*(1.-vL.y*.5),c=vF*1.18-.10;if(e<c)discard;em=vec3(.55,.85,1.)*mix(22.,5.,uNight)*(1.-smoothstep(c,c+.10,e));}
-if(id==1.||id==2.){float k=id==1.?1.:.6;alb*=mix(1.,.50,smoothstep(.485,.515,n0)*k);alb*=mix(1.,1.45,smoothstep(.555,.585,n1)*k);}
-ao=.55+.45*smoothstep(0.,1.0,vL.y);
+if(id==1.)alb=mix(alb,mix(vec3(.050,.048,.044),alb,.14),1.-smoothstep(.93,.95,vL.y));/* ズボンは暗い色 */if(id==1.||id==2.){float k=id==1.?1.:.6;alb*=mix(1.,.50,smoothstep(.485,.515,n0)*k);alb*=mix(1.,1.45,smoothstep(.555,.585,n1)*k);}
+ao=.55+.45*smoothstep(0.,1.0,vL.y);{float r=1.-clamp(dot(Ng,V),0.,1.);em+=(vec3(.40,.52,.80)*r*r*r*.10+alb*.05)*uNight;}/* 夜でも形がわかるように、ふちを少し明るくする */
 #endif
 alb*=.70+.60*d1;spK=.8;if(id<=3.){ro=.86;spK=.5;}else if(id==4.){ro=.42+.2*d1;}else if(id==5.){ro=.06;cc=1.;}else if(id==6.){ro=.6;}else{ro=.30+.22*d1;me=.65;}if(vE>0.)em+=vC*vE*mix(.4,3.,uNight);`,
 ped:`vec4 A=texture2D(tA,vU);if(A.a<.4)discard;alb=g2l(A.rgb)*vC;ro=.78;ao=.55+.45*smoothstep(0.,1.2,vL.y);spK=.6;`

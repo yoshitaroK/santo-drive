@@ -95,16 +95,16 @@ const jumpF=f=>{if(f.st!=='go'||f.air||f.heal>0)return;f.air=true;f.vy=5.4;f.crT
 /* 空から降りる：まっすぐ落ちる → 高さ75mでパラシュート。屋根の上には降りず、道のほうへ流れる */
 /* 屋根の上にいるとき：まわり32方向のうち、もっと高い建物にじゃまされずに、いちばん早く歩ける所へ出る向き */
 function landDir(f,sx,sz){const W=BM.W,H=BM.rh;let b=null,bs=1e9;for(let i=0;i<32;i++){const a=i/32*TAU,dx=cos(a),dz=sin(a);for(let d=1;d<80;d++){const c=cellB(f.x+dx*d,f.z+dz*d);if(c<0||H[c]>f.y-.4)break;if(W[c]&&W[cellB(f.x+dx*(d+.9),f.z+dz*(d+.9))]){const s=d*(1-.4*(dx*sx+dz*sz));if(s<bs){bs=s;b=[dx,dz,d+.9]}break}}}return b}
-function fallF(f,sx,sz,dt){f.at=(f.at||0)+dt;const g=gyB(...clampB(f.x,f.z)),alt=f.y-g,op=f.ch>.01||alt<f.open;if(op&&f.ch<1){if(!f.ch&&f.i===0)chuteSnd();f.ch=min(1,f.ch+dt*2.2);f.fall=1-f.ch}else if(!op)f.fall=min(1,f.fall+dt*3);
-  const vy=lerp(-29,-8.5,f.ch),sp=lerp(15,12.5,f.ch);f.vy+=(vy-f.vy)*min(1,dt*(f.ch?2.6:3));let tx=sx*sp,tz=sz*sp,thru=false;const c0=cellB(f.x,f.z),free=c0>=0&&BM.W[c0],top=c0<0?0:BM.rh[c0],up=f.y-max(g,top);
-  if(!free&&alt<70){if((f.lt=(f.lt||0)-dt)<=0||!f.ld){f.lt=.3;f.ld=(f.hv||0)>2.5?null:landDir(f,sx,sz);if(!f.ld){const c=nearB(f.x,f.z),dx=cxB(c)-f.x,dz=czB(c)-f.z,d=hypot(dx,dz)||1;f.ld=[dx/d,dz/d,d,1]}}const[dx,dz,d,t]=f.ld,need=d/max(.7,(up-2)/8.5),k=clamp(need/4.5,0,1),v=clamp(need*1.25,4,15);tx=lerp(tx,dx*v,k);tz=lerp(tz,dz*v,k);thru=!!t}else f.ld=null; // thru：まわりが全部高い建物なら、すり抜ける
+function fallF(f,sx,sz,dt){f.at=(f.at||0)+dt;const g=gyB(...clampB(f.x,f.z)),c0=cellB(f.x,f.z),free=c0>=0&&BM.W[c0],top=c0<0?0:BM.rh[c0],up=f.y-max(g,top),op=f.ch>.01||up<f.open;if(op&&f.ch<1){if(!f.ch&&f.i===0)chuteSnd();f.ch=min(1,f.ch+dt*2.2);f.fall=1-f.ch}else if(!op)f.fall=min(1,f.fall+dt*3);
+  const vy=lerp(-29,-8.5,f.ch),sp=lerp(15,12.5,f.ch);f.vy+=(vy-f.vy)*min(1,dt*(f.ch?2.6:3));let tx=sx*sp,tz=sz*sp,thru=false;
+  if(!free&&up<70){if((f.lt=(f.lt||0)-dt)<=0||!f.ld){f.lt=.3;f.ld=(f.hv||0)>2.5?null:landDir(f,sx,sz);if(!f.ld){const c=nearB(f.x,f.z),dx=cxB(c)-f.x,dz=czB(c)-f.z,d=hypot(dx,dz)||1;f.ld=[dx/d,dz/d,d,1]}}const[dx,dz,d,t]=f.ld,need=d/max(.7,(up-2)/8.5),k=clamp(need/4.5,0,1),v=clamp(need*1.25,4,15);tx=lerp(tx,dx*v,k);tz=lerp(tz,dz*v,k);thru=!!t}else f.ld=null; // thru：まわりが全部高い建物なら、すり抜ける
   const a=min(1,dt*2.8);f.vx+=(tx-f.vx)*a;f.vz+=(tz-f.vz)*a;const[x,z]=clampB(f.x+f.vx*dt,f.z+f.vz*dt);let y=f.y+f.vy*dt;const p={x,z};if(!thru)pushB(p,.5,y-.3);const c1=cellB(p.x,p.z),t1=c1<0?0:BM.rh[c1];if(t1>1&&f.y>=t1-.4&&y<t1+.6){y=t1+.6;f.hv=(f.hv||0)+dt} // hv：屋根の上で止まっている時間。長いときは、すり抜けて降りる
   f.x=p.x;f.z=p.z;f.y=y;
   const l=hypot(f.vx,f.vz);if(l>1.5&&f.i)f.h=angDiff(f.h+angDiff(atan2(f.vx,f.vz),f.h)*min(1,dt*3),0);
   if(y<=g+.05){const q=nearB(f.x,f.z);if(!walkB(f.x,f.z)){f.x=cxB(q);f.z=czB(q)}Object.assign(f,{st:'go',y:gyB(f.x,f.z),vy:0,air:false,vx:f.vx*.3,vz:f.vz*.3,fall:0,crT:.6});f.landT=BT.t;stepSnd(f,1.6);puff(f.x,g,f.z,10,.9)}}
 
 /* ---- 人を作る・武器を持つ ---- */
-function newF(i){return{i,n:i?'':'あなた',x:0,y:200,z:0,h:0,yaw:0,pit:0,vx:0,vy:-10,vz:0,v:0,air:false,st:'fall',fall:0,ch:0,open:75,hp:100,ar:0,alive:true,ph:Math.random()*6,amp:0,rn:0,cr:0,crT:0,lg:0,bk:false,aim:0,aimT:0,rec:0,rl:0,heal:0,hurt:0,diss:0,blm:0,cd:0,ty:0,t:Math.random()*9,gun:[{k:'pi',m:WP.pi.mag},null],cur:0,am:36,he:1,kill:0,dmg:0,col:null,by:null,byT:-99,fireT:-99,sN:0,ox:0,oy:0}}
+function newF(i){return{i,n:i?'':'あなた',x:0,y:200,z:0,h:0,yaw:0,pit:0,vx:0,vy:-10,vz:0,v:0,air:false,st:'fall',fall:0,ch:0,open:75,hp:100,ar:0,alive:true,ph:Math.random()*6,amp:0,rn:0,cr:0,crT:0,lg:0,bk:false,aim:0,aimT:0,rec:0,rl:0,heal:0,hurt:0,diss:0,blm:0,cd:0,ty:0,t:Math.random()*9,gun:[{k:'pi',m:WP.pi.mag},null],cur:0,am:48,he:1,kill:0,dmg:0,col:null,by:null,byT:-99,fireT:-99,sN:0,ox:0,oy:0}}
 const gunF=f=>f.gun[f.cur],wpF=f=>WP[gunF(f).k];
 function swapF(f,i){if(i===f.cur||!f.gun[i]||!f.alive)return false;f.cur=i;f.rl=0;f.heal=0;f.cd=max(f.cd,.35);f.sw=.35;f.blm=0;return true}
 function reloadF(f){const g=gunF(f);if(f.rl>0||f.am<=0||g.m>=wpF(f).mag||f.st!=='go'||!f.alive)return false;f.rl=1e-3;f.heal=0;clickSnd(f,1);return true}
@@ -141,7 +141,7 @@ const gapB=(x,z)=>gapAt(BM.t,x,z); // 車道のふちからの長さ
 function wantB(f,o){if(o.t==='am')return f.am<240?1:0;if(o.t==='he')return f.he<5?1:0;if(o.t==='ve')return o.n>f.ar+8?1:0;const h=f.gun.some(g=>g&&g.k===o.k);if(h)return o.taken===f.i?0:f.am<240?1:0;return f.gun.some(g=>!g||g.k==='pi')?1:2}
 function takeB(f,o){const w=wantB(f,o);if(!w||!o.on)return'';o.on=false;const see=f.i===0;let s='';if(o.t==='am'){f.am+=o.n;s='弾 +'+o.n}else if(o.t==='he'){f.he+=o.n;s='回復キット'}else if(o.t==='ve'){f.ar=o.n;s='ベスト'}
   else if(f.gun.some(g=>g&&g.k===o.k)){f.am+=o.n||10;s='弾 +'+(o.n||10)}
-  else{let i=f.gun.findIndex(g=>!g);if(i<0)i=f.gun.findIndex(g=>g.k==='pi');if(i<0){i=f.cur;const q=gunF(f);addItem('gun',q.k,q.m,o.x+.3,o.z+.2,1).wait=BT.t+2.5}f.gun[i]={k:o.k,m:o.n};f.rl=0;f.heal=0;if(f.i===0||gunF(f).k==='pi'||w===2)f.cur=i;f.sw=.3;s=WP[o.k].n;f.am+=o.dead?0:10}
+  else{let i=f.gun.findIndex(g=>!g);if(i<0)i=f.gun.findIndex(g=>g.k==='pi');if(i<0){i=f.cur;const q=gunF(f);addItem('gun',q.k,q.m,o.x+.3,o.z+.2,1).wait=BT.t+2.5}f.gun[i]={k:o.k,m:o.n};f.rl=0;f.heal=0;if(f.i===0||gunF(f).k==='pi'||w===2)f.cur=i;f.sw=.3;s=WP[o.k].n;f.am+=o.dead?0:20}
   if(see)pickSnd();return s}
 
 /* ---- 安全な円 ---- */
@@ -151,14 +151,14 @@ function zoneInit(){const m=BM,t=m.t,cx=(t.x0+t.x1)/2,cz=(t.z0+t.z1)/2;let c;con
   for(let q=0;q<80;q++){c=pickF(m.cells);const x=cxB(c),z=czB(c);if(m.W[c]===1&&x>t.x0+(t.x1-t.x0)*.2&&x<t.x1-(t.x1-t.x0)*.2&&z>t.z0+(t.z1-t.z0)*.2&&z<t.z1-(t.z1-t.z0)*.2)break}
   const ex=cxB(c),ez=czB(c),L=[{x:cx,z:cz,r:R}];ZP.forEach((p,i)=>{const a=L[i],r=R*p[2],dx=ex-a.x,dz=ez-a.z,d=hypot(dx,dz),k=min(d,(a.r-r)*(i<2?.8:1))*(i>2?1:rnf(.6,1));L.push({x:a.x+(d?dx/d:0)*k,z:a.z+(d?dz/d:0)*k,r})});BT.z={L,i:0,t:ZP[0][0],mv:false,x:cx,z:cz,r:R,dm:0}}
 function zoneStep(dt){const z=BT.z;if(z.i<ZP.length){z.t-=dt;const a=z.L[z.i],b=z.L[z.i+1],p=ZP[z.i];if(!z.mv){if(z.t<=0){z.mv=true;z.t=p[1];zoneUI(1)}}else{const k=clamp(1-z.t/p[1],0,1);z.x=lerp(a.x,b.x,k);z.z=lerp(a.z,b.z,k);z.r=lerp(a.r,b.r,k);if(z.t<=0){z.i++;z.mv=false;if(z.i<ZP.length){z.t=ZP[z.i][0];zoneUI(0)}}}}
-  if((z.dm-=dt)<=0){z.dm=1;const d=ZP[min(z.i,ZP.length-1)][3];for(let i=NF;i--;){const f=BF[i];/* 自分は最後：同時に力つきたら、自分の勝ち */if(f.alive&&f.st==='go'&&BT.left>1&&hypot(f.x-z.x,f.z-z.z)>z.r){hurtF(f,d,null,'zone');if(f.i===0)zoneHurt()}}}}
+  if((z.dm-=dt)<=0){z.dm=1;const d=ZP[min(z.i,ZP.length-1)][3];for(let i=NF;i--;){const f=BF[i];/* 自分は最後：同時に力つきたら、自分の勝ち */if(f.alive&&(f.st==='go'||BT.t>40)&&BT.left>1&&hypot(f.x-z.x,f.z-z.z)>z.r){hurtF(f,d,null,'zone');if(f.i===0)zoneHurt()}}}}
 /* 試合の進み具合：コンピューターどうしの戦いで、人が減りすぎも残りすぎもしないようにする（1試合5分くらい） */
 const paceN=()=>BT.t<35?19:lerp(19,2,clamp((BT.t-35)/215,0,1)),paceK=()=>BT.left>paceN()?.9:.10;
 const nextZ=()=>{const z=BT.z;return z.L[min(z.i+1,z.L.length-1)]},outZ=(x,z,c=BT.z,m=0)=>hypot(x-c.x,z-c.z)>c.r-m;
 
 /* ---- 試合の始まりと進み ---- */
 function startB(k,lv){battleMap(k);Object.assign(BT,{on:true,k,lv,t:0,n:0,left:NF,over:0,res:null});BF.length=0;const m=BM,nm=BNAME.slice().sort(()=>Math.random()-.5);spawnItems();zoneInit();const land=[];
-  for(let i=0;i<NF;i++){const f=newF(i);let c;for(let q=0;q<50;q++){c=pickF(m.cells);const x=cxB(c),z=czB(c),d=q<25?42:q<40?26:12;if((m.W[c]===1||q>40)&&!land.some(p=>hypot(p[0]-x,p[1]-z)<d))break}const x=cxB(c),z=czB(c);land.push([x,z]);f.tx=x;f.tz=z;f.col=i?pickF(BCOL):'#b8261c';if(i){f.n=nm[i-1];botInit(f)}
+  for(let i=0;i<NF;i++){const f=newF(i);let c;for(let q=0;q<50;q++){c=pickF(m.cells);const x=cxB(c),z=czB(c),d=q<25?42:q<40?26:12;if((m.W[c]===1||q>40)&&!land.some(p=>hypot(p[0]-x,p[1]-z)<d))break}const x=cxB(c),z=czB(c);land.push([x,z]);f.tx=x;f.tz=z;f.col=i?pickF(BCOL):'#a3281c';if(i){f.n=nm[i-1];botInit(f)}
     const a=Math.random()*TAU,r=rnf(20,70),[sx,sz]=clampB(x+sin(a)*r,z+cos(a)*r);Object.assign(f,{x:sx,z:sz,y:gyB(sx,sz)+(i?rnf(120,185):150),h:atan2(x-sx,z-sz)});f.yaw=f.h;BF.push(f)}
   const p=BF[0],z=BT.z.L[2];p.h=p.yaw=atan2(z.x-p.x,z.z-p.z);p.pit=.5}
 function stepBattle(dt){BT.n++;BT.t+=dt;if(BF[0].st==='go'||BT.t>16)zoneStep(dt);botTurn(dt);for(const f of BF){if(f.alive){tickF(f,dt);if(f.i)botStep(f,dt);if(f.autoR>0&&(f.autoR-=dt)<=0)reloadF(f)}else if(f.diss<1)f.diss=min(1,f.diss+dt*.62)}
