@@ -65,6 +65,6 @@ function walkCam(dt){const w=WK,sy=sin(w.yaw),cy=cos(w.yaw),cp=cos(w.pit),sp=sin
   camera.lookAt(look)}
 RIDE.walk={views:['後ろ','遠め','目線','真上'],step:walkStep,draw:walkDraw,cam:walkCam,
   begin(){wPut(me.x,me.z,me.h);WK.run=WK.hop=false;$('gas').setAttribute('aria-label','ジャンプ');$('brk').setAttribute('aria-label','走る・歩くの切り替え');if(!WK.seen){WK.seen=true;toast('歩けます',matchMedia('(hover:hover) and (pointer:fine)').matches?'WASDか矢印キー　Shift 走る　スペース ジャンプ　なぞって見回す':'なぞると見回せます')}},
-  end(){if(wkM)wkM.visible=wkM.userData.on=false;$('gas').setAttribute('aria-label','アクセル');$('brk').setAttribute('aria-label','ブレーキ。止まってからはバック')},
+  end(){if(wkM)wkM.visible=wkM.userData.on=false;WK.run=false;$('gas').setAttribute('aria-label','アクセル');$('brk').setAttribute('aria-label','ブレーキ。止まってからはバック')},
   back(){const s=outSpot(carAt);if(s)wPut(s[0],s[1],carAt.h)}};
 OFFER.push(()=>ride==='car'&&abs(me.v)<1.39&&outSpot(me)?{label:'降りる',go:getOut}:null,()=>ride==='walk'&&!WK.air&&hypot(me.x-carAt.x,me.z-carAt.z)<4?{label:'乗る',go(){setRide('car')}}:null);
