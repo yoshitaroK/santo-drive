@@ -59,7 +59,7 @@ function battleHud(dt){const p=BF[0],z=BT.z;if(!p)return;const w=wpF(p),g=gunF(p
   if(p.rl>0||p.heal>0){$('prog').hidden=false;$('prog').firstElementChild.style.width=round((p.rl||p.heal)*100)+'%';setTx('progt',p.rl>0?'弾を入れています':'回復しています')}else $('prog').hidden=true;
   if((FI.mapT-=dt)<=0){FI.mapT=FI.map?.12:.06;drawMapB()}if((FI.uiT-=dt)>0)return;FI.uiT=.09;
   $('hpb').firstElementChild.style.width=clamp(p.hp,0,100)+'%';$('hpb').classList.toggle('low',p.hp<35);$('arb').firstElementChild.style.width=clamp(p.ar,0,100)+'%';setTx('hpn',String(Math.ceil(p.hp)));
-  for(let i=0;i<2;i++){const q=p.gun[i],e=$('b_g'+i);e.classList.toggle('sel',i===p.cur);e.classList.toggle('no',!q);setTx('gn'+i,q?WP[q.k].n:'なし');setTx('ga'+i,q?q.m+' / '+p.am:'');if(i===p.cur)e.classList.toggle('low',q.m<=WP[q.k].mag*.25)}
+  for(let i=0;i<2;i++){const q=p.gun[i],e=$('b_g'+i);e.classList.toggle('sel',i===p.cur);e.classList.toggle('no',!q);setTx('gn'+i,q?WP[q.k].s||WP[q.k].n:'なし');setTx('ga'+i,q?q.m+' / '+p.am:'');if(i===p.cur)e.classList.toggle('low',q.m<=WP[q.k].mag*.25)}
   setTx('hen',String(p.he));$('b_heal').classList.toggle('want',p.he>0&&p.hp<60);$('b_heal').classList.toggle('no',p.he<=0);$('b_aim').classList.toggle('on',FI.aim);$('b_crouch').classList.toggle('on',!!p.crT&&p.st==='go');
   setTx('pname','残り '+BT.left+'人');setTx('pside','倒した数 '+p.kill);const out=p.st==='go'&&outZ(p.x,p.z),nz=nextZ(),far=outZ(p.x,p.z,nz),t=Math.ceil(z.t),Z=$('zonet');setTx('zonet',z.i>=ZP.length?'最後の円':out?'円の外です！ 中へ':z.mv?'円がちぢみ中 '+t:'円がちぢむまで '+t);Z.classList.toggle('out',out);Z.classList.toggle('far',!out&&far);
   if(BT.res&&!FI.res&&BT.over>(BT.res.rank===1?2.6:1.9))showRes()}
@@ -93,7 +93,7 @@ RIDE.fight={views:['','','',''],step:fightStep,cam:fightCam,
   end(){BT.on=BT.fp=false;BF.length=0;BT.items=[];BT.z=null;hideFighters();hideRes();heroG.visible=true;document.exitPointerLock?.();$('mapb').classList.remove('big');$('mapb').setAttribute('aria-label','地図と街の選択を開く');townUI(curTown||'T')},
   back(){}};
 /* いま持っている銃と交換する */
-function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:'持ちかえる：'+WP[b.k].n,go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
+function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:'持ちかえる：'+(WP[b.k].s||WP[b.k].n),go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
 function playBattle(k){const back=BT.on&&ride==='fight'&&BT.k===k&&BT.lv===lvSel&&!BT.res;const show=()=>{playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;resize();if(!isTouch())lockM()};if(back){show();return}
   $('load').hidden=false;$('lmsg').textContent='バトルの用意をしています';$('bar').firstElementChild.style.width='60%';setTimeout(()=>{try{goTown(k);curTown=k;makeFighters();startB(k,lvSel);for(const f of BF)f.rgb=lin(f.col);setRide('fight');fightStep(.001);const s=TOWN[k];show();$('place').style.background='#10203ad9';U.uGlow.value.setRGB(...s.glow);envT_=0;toast('バトル開始',isTouch()?'スティックで、降りる所をえらぶ':'WASDで、降りる所をえらぶ','#10203ae6')}finally{$('load').hidden=true}},40)}
 /* PC：マウスで見回す。使えないブラウザでは、ドラッグで見回す */

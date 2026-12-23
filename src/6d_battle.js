@@ -5,10 +5,10 @@ const NF=20,BT={on:false,k:'T',lv:1,t:0,z:null,items:[],left:NF,over:0,best:null
 /* 銃。dmg=1発の強さ rpm=1分に撃てる数 hip/ads=ふつう/構えのちらばり(度) blm=続けて撃つと広がる分 kick=はね上がり r0→r1=この長さで弱くなっていく */
 const WP={
  pi:{n:'ピストル',dmg:21,rpm:290,mag:12,rl:1.5,hip:1.5,ads:.5,blm:.30,kick:.011,r0:16,r1:60,pref:13,vol:.7,len:.18},
- sm:{n:'サブマシンガン',s:'サブマシンガン',dmg:15,rpm:760,mag:30,rl:1.9,hip:1.9,ads:.95,blm:.13,kick:.0042,r0:16,r1:65,pref:14,vol:.8,len:.37},
- ar:{n:'アサルトライフル',dmg:22,rpm:600,mag:30,rl:2.2,hip:2.2,ads:.40,blm:.15,kick:.0058,r0:42,r1:150,pref:27,vol:1,len:.70},
+ sm:{n:'サブマシンガン',dmg:15,rpm:760,mag:30,rl:1.9,hip:1.9,ads:.95,blm:.13,kick:.0042,r0:16,r1:65,pref:14,vol:.8,len:.37},
+ ar:{n:'アサルトライフル',s:'アサルト',dmg:22,rpm:600,mag:30,rl:2.2,hip:2.2,ads:.40,blm:.15,kick:.0058,r0:42,r1:150,pref:27,vol:1,len:.70},
  sg:{n:'ショットガン',dmg:11,pel:8,rpm:72,mag:6,rl:2.5,hip:3.2,ads:2.5,blm:0,kick:.030,r0:9,r1:30,pref:7,vol:1.25,len:.71},
- sr:{n:'スナイパーライフル',dmg:84,rpm:42,mag:5,rl:2.8,hip:4.2,ads:.03,blm:0,kick:.034,r0:140,r1:300,pref:52,vol:1.35,len:.95}},GKS=Object.keys(WP);
+ sr:{n:'スナイパーライフル',s:'スナイパー',dmg:84,rpm:42,mag:5,rl:2.8,hip:4.2,ads:.03,blm:0,kick:.034,r0:140,r1:300,pref:52,vol:1.35,len:.95}},GKS=Object.keys(WP);
 const LV=[{n:'やさしい',err:2.7,react:[.9,1.6],see:58,dmg:.55,burst:[2,4],rest:[.9,1.7],crowd:1},{n:'ふつう',err:1.75,react:[.5,1.0],see:75,dmg:.8,burst:[3,6],rest:[.55,1.15],crowd:2},{n:'むずかしい',err:1.1,react:[.25,.55],see:95,dmg:1,burst:[4,9],rest:[.3,.7],crowd:4}];
 const BNAME=['カラス','ハヤブサ','ミケ','ゴンタ','ラムネ','ワサビ','モグラ','サンダー','キナコ','ダイフク','ウメボシ','ペンギン','カミナリ','ポンズ','マグロ','ミント','オニギリ','トンボ','シラタマ','カボチャ','ヒグマ','ツバメ','ソーダ','アンズ'];
 const BCOL=['#5f6b48','#7d6f4e','#4a5a6c','#6b6b66','#6d5138','#3f5a4a','#8a7f62','#4d4f57','#5a4a5e','#77684a','#3e4f63','#66704f'];
@@ -31,15 +31,15 @@ function battleMap(k){if(bMaps[k])return BM=bMaps[k];const t=TOWN[k],s=.5,x0=t.x
     eachTri(c.o.geometry,(ax,ay,az,bx,by,bz,cx,cy,cz)=>{const X0=min(ax,bx,cx),X1=max(ax,bx,cx),Z0=min(az,bz,cz),Z1=max(az,bz,cz);if(X1<x0||X0>x1||Z1<z0||Z0>z1||ay+by+cy>900)return;
       if(flat){const i0=max(0,Math.ceil((X0-x0)/s-.01)),i1=min(nx-1,floor((X1-x0)/s+.01)),j0=max(0,Math.ceil((Z0-z0)/s-.01)),j1=min(nz-1,floor((Z1-z0)/s+.01));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const y=triY(x0+i*s,z0+j*s,ax,ay,az,bx,by,bz,cx,cy,cz);if(y!==null&&y>G[j*nx+i])G[j*nx+i]=y}return}
       if(max(ay,by,cy)<.12||X1-X0<.01&&Z1-Z0<.01)return;for(let i=floor(max(X0,x0-8));i<=min(X1,x1+8);i++)for(let j=floor(max(Z0,z0-8));j<=min(Z1,z1+8);j++){const l=pts.get(i*8192+j);if(l)for(const q of l){const y=triY(q[0],q[1],ax,ay,az,bx,by,bz,cx,cy,cz);if(y!==null&&y>q[2])q[2]=y}}})}
-  const tr=new Set();for(const a of trees)tr.add(round(a[1]*20)+'_'+round(a[2]*20));const pk=new Map();for(const c of parked)pk.set(round(c.x*20)+'_'+round(c.z*20),{truck:2.4,bus:3,busc:3,coach:3,ktruck:1.75,suv:1.7,tractor:1.9,moto:1.05,moto2:1.05}[c.type]||1.45);
-  for(const b of sol){const a=b.p.map(q=>q[2]).sort((a,b)=>a-b),y=a[a.length>>1],key=round(b.x*20)+'_'+round(b.z*20);b.h=pk.get(key)||(tr.has(key)?max(y,5):y);b.no=b.h<-5;delete b.p} // no=形が見えない壁（海ぎわなど）：人は止めるが、弾は通す
+  const tr=new Set();for(const a of trees)tr.add(round(a[1]*20)+'_'+round(a[2]*20));const pk=new Map();for(const c of parked)pk.set(round(c.x*20)+'_'+round(c.z*20),(c.y||0)+({truck:2.4,bus:3,busc:3,coach:3,ktruck:1.75,suv:1.7,tractor:1.9,moto:1.05,moto2:1.05}[c.type]||1.45));
+  for(const b of sol){const a=b.p.map(q=>q[2]).sort((a,b)=>a-b),y=a[a.length>>1],key=round(b.x*20)+'_'+round(b.z*20);b.h=pk.get(key)??(tr.has(key)?max(y,(k==='B'?max(0,hB(b.x,b.z)):0)+5):y);b.no=b.h<-8;delete b.p} // no=形が見えない壁（海ぎわなど）：人は止めるが、弾は通す
   // 地面の形がない所（田んぼの水など）は、いままでの深さの式で
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(G[j*nx+i]<-3)G[j*nx+i]=-.5*depthN(x0+i*s,z0+j*s);
   const m=BM={k,t,x0,z0,s,nx,nz,G,sol,hill:k==='B'||k==='N'};
   // 歩ける所（1mごと）
   const wx=m.wx=t.x1-t.x0,wz=m.wz=t.z1-t.z0,W=m.W=new Uint8Array(wx*wz);m.X=t.x0;m.Z=t.z0;near2(0,0);const E=edges.filter(e=>{const b=e.bb;return b&&b[2]>t.x0&&b[0]<t.x1&&b[3]>t.z0&&b[1]<t.z1});
   for(let j=0;j<wz;j++)for(let i=0;i<wx;i++){const x=t.x0+i+.5,z=t.z0+j+.5;let ok=0;for(const q of t.slabs)if(inPoly(q,x,z)&&inPoly(q,x+.9,z)&&inPoly(q,x-.9,z)&&inPoly(q,x,z+.9)&&inPoly(q,x,z-.9)){ok=1;break}if(!ok)for(const e of E){const b=e.bb;if(x<b[0]||x>b[2]||z<b[1]||z>b[3])continue;const p=e.poly.p;for(let q=1;q<p.length;q++)if(segD(x,z,p[q-1],p[q])<e.w/2+e.sw-.5){ok=1;break}if(ok)break}W[j*wx+i]=ok&&depthN(x,z)>.3?2:ok}
-  const rh=m.rh=new Float32Array(wx*wz);for(const b of sol){if(b.h<.36&&!b.no)continue;const r=.46,R=hypot(b.w,b.d)+r;for(let j=max(0,floor(b.z-R-m.Z));j<=min(wz-1,b.z+R-m.Z);j++)for(let i=max(0,floor(b.x-R-m.X));i<=min(wx-1,b.x+R-m.X);i++){const dx=m.X+i+.5-b.x,dz=m.Z+j+.5-b.z;if(abs(dx*b.c-dz*b.s)<b.w+r&&abs(dx*b.s+dz*b.c)<b.d+r){W[j*wx+i]=0;if(!b.no&&b.h>rh[j*wx+i])rh[j*wx+i]=b.h}}}
+  const rh=m.rh=new Float32Array(wx*wz).fill(-99);for(const b of sol){const r=.46,R=hypot(b.w,b.d)+r;for(let j=max(0,floor(b.z-R-m.Z));j<=min(wz-1,b.z+R-m.Z);j++)for(let i=max(0,floor(b.x-R-m.X));i<=min(wx-1,b.x+R-m.X);i++){const dx=m.X+i+.5-b.x,dz=m.Z+j+.5-b.z;if(abs(dx*b.c-dz*b.s)<b.w+r&&abs(dx*b.s+dz*b.c)<b.d+r&&(b.no||b.h>gyB(m.X+i+.5,m.Z+j+.5)+.34)){W[j*wx+i]=0;if(!b.no&&b.h>rh[j*wx+i])rh[j*wx+i]=b.h}}}
   // つながっている、いちばん広い所だけを残す
   const id=new Int32Array(wx*wz),q=new Int32Array(wx*wz);let n=0,best=0,bi=0;for(let c=0;c<W.length;c++){if(!W[c]||id[c])continue;let a=0,b=0;q[b++]=c;id[c]=++n;while(a<b){const u=q[a++],i=u%wx;for(const v of[i?u-1:-1,i<wx-1?u+1:-1,u-wx,u+wx])if(v>=0&&v<W.length&&W[v]&&!id[v]){id[v]=n;q[b++]=v}}if(b>best){best=b;bi=n}}
   m.cells=[];for(let c=0;c<W.length;c++){if(id[c]!==bi)W[c]=0;else m.cells.push(c)}
@@ -55,7 +55,7 @@ function gyB(x,z){const m=BM,u=clamp((x-m.x0)/m.s,0,m.nx-1.001),v=clamp((z-m.z0)
 const HIT={t:0,nx:0,ny:1,nz:0,b:null};let rayN=0;
 /* (o)から(d)へ、建物・塀・木・車・地面に当たるまでの長さ。big=大きい物だけ見る（カメラ用） */
 function rayB(ox,oy,oz,dx,dy,dz,L,big){let best=L;const q=++rayN;HIT.b=null;HIT.nx=HIT.nz=0;HIT.ny=1;
-  if(!BM.hill){if(dy<-1e-5){const t=(.07-oy)/dy;if(t<best)best=max(0,t)}}else{const st=2.5;let a=oy-gyB(ox,oz);for(let t=st;t<best+st;t+=st){const u=min(t,best),h=oy+dy*u-gyB(ox+dx*u,oz+dz*u);if(h<0){best=max(0,u-st*h/(h-a||-1));break}a=h;if(u===best)break}}
+  if(!BM.hill){if(dy<-1e-5){let t=(.07-oy)/dy;if(t<best+3){t=(gyB(ox+dx*t,oz+dz*t)-oy)/dy;t=(gyB(ox+dx*t,oz+dz*t)-oy)/dy}if(t<best)best=max(0,t)}}else{let a=oy-gyB(ox,oz),v=0;for(let t=1.2;;t+=t<50?1.2:2.5){const u=min(t,best),h=oy+dy*u-gyB(ox+dx*u,oz+dz*u);if(h<0){best=max(0,v+(u-v)*(a>0?a/(a-h):0));break}a=h;v=u;if(u===best)break}}
   let ci=floor(ox/HC),cj=floor(oz/HC);const sx=dx>0?1:-1,sz=dz>0?1:-1,ix=abs(dx)<1e-9?1e9:HC/abs(dx),iz=abs(dz)<1e-9?1e9:HC/abs(dz);let tx=abs(dx)<1e-9?1e9:((ci+(dx>0?1:0))*HC-ox)/dx,tz=abs(dz)<1e-9?1e9:((cj+(dz>0?1:0))*HC-oz)/dz,t=0;
   while(t<best){const l=hash.get(ci*4096+cj);if(l)for(const b of l){if(b.q===q||b.no)continue;b.q=q;if(big&&(b.w<.55||b.d<.55||b.w<1.2&&b.d<1.2))continue;const h=b.h===undefined?99:b.h,rx=ox-b.x,rz=oz-b.z,u=rx*b.c-rz*b.s,v=rx*b.s+rz*b.c,du=dx*b.c-dz*b.s,dv=dx*b.s+dz*b.c;let t0=0,t1=best,ax=0,sg=0;
       if(abs(du)<1e-9){if(abs(u)>b.w)continue}else{let a=(-b.w-u)/du,e=(b.w-u)/du;if(a>e){const w=a;a=e;e=w}if(a>t0){t0=a;ax=1;sg=du>0?-1:1}if(e<t1)t1=e}
@@ -95,10 +95,10 @@ const jumpF=f=>{if(f.st!=='go'||f.air||f.heal>0)return;f.air=true;f.vy=5.4;f.crT
 /* 空から降りる：まっすぐ落ちる → 高さ75mでパラシュート。屋根の上には降りず、道のほうへ流れる */
 /* 屋根の上にいるとき：まわり32方向のうち、もっと高い建物にじゃまされずに、いちばん早く歩ける所へ出る向き */
 function landDir(f,sx,sz){const W=BM.W,H=BM.rh;let b=null,bs=1e9;for(let i=0;i<32;i++){const a=i/32*TAU,dx=cos(a),dz=sin(a);for(let d=1;d<80;d++){const c=cellB(f.x+dx*d,f.z+dz*d);if(c<0||H[c]>f.y-.4)break;if(W[c]&&W[cellB(f.x+dx*(d+.9),f.z+dz*(d+.9))]){const s=d*(1-.4*(dx*sx+dz*sz));if(s<bs){bs=s;b=[dx,dz,d+.9]}break}}}return b}
-function fallF(f,sx,sz,dt){f.at=(f.at||0)+dt;const g=gyB(...clampB(f.x,f.z)),c0=cellB(f.x,f.z),free=c0>=0&&BM.W[c0],top=c0<0?0:BM.rh[c0],up=f.y-max(g,top),op=f.ch>.01||up<f.open;if(op&&f.ch<1){if(!f.ch&&f.i===0)chuteSnd();f.ch=min(1,f.ch+dt*2.2);f.fall=1-f.ch}else if(!op)f.fall=min(1,f.fall+dt*3);
+function fallF(f,sx,sz,dt){f.at=(f.at||0)+dt;const g=gyB(...clampB(f.x,f.z)),c0=cellB(f.x,f.z),free=c0>=0&&BM.W[c0],top=c0<0?-99:BM.rh[c0],up=f.y-max(g,top),op=f.ch>.01||up<f.open;if(op&&f.ch<1){if(!f.ch&&f.i===0)chuteSnd();f.ch=min(1,f.ch+dt*2.2);f.fall=1-f.ch}else if(!op)f.fall=min(1,f.fall+dt*3);
   const vy=lerp(-29,-8.5,f.ch),sp=lerp(15,12.5,f.ch);f.vy+=(vy-f.vy)*min(1,dt*(f.ch?2.6:3));let tx=sx*sp,tz=sz*sp,thru=false;
-  if(!free&&up<70){if((f.lt=(f.lt||0)-dt)<=0||!f.ld){f.lt=.3;f.ld=(f.hv||0)>2.5?null:landDir(f,sx,sz);if(!f.ld){const c=nearB(f.x,f.z),dx=cxB(c)-f.x,dz=czB(c)-f.z,d=hypot(dx,dz)||1;f.ld=[dx/d,dz/d,d,1]}}const[dx,dz,d,t]=f.ld,need=d/max(.7,(up-2)/8.5),k=clamp(need/4.5,0,1),v=clamp(need*1.25,4,15);tx=lerp(tx,dx*v,k);tz=lerp(tz,dz*v,k);thru=!!t}else f.ld=null; // thru：まわりが全部高い建物なら、すり抜ける
-  const a=min(1,dt*2.8);f.vx+=(tx-f.vx)*a;f.vz+=(tz-f.vz)*a;const[x,z]=clampB(f.x+f.vx*dt,f.z+f.vz*dt);let y=f.y+f.vy*dt;const p={x,z};if(!thru)pushB(p,.5,y-.3);const c1=cellB(p.x,p.z),t1=c1<0?0:BM.rh[c1];if(t1>1&&f.y>=t1-.4&&y<t1+.6){y=t1+.6;f.hv=(f.hv||0)+dt} // hv：屋根の上で止まっている時間。長いときは、すり抜けて降りる
+  if(!free&&up<70){if((f.lt=(f.lt||0)-dt)<=0||!f.ld){f.lt=.3;f.ld=(f.hv||0)>2.5?null:landDir(f,sx,sz);if(!f.ld){const c=nearB(f.x,f.z),dx=cxB(c)-f.x,dz=czB(c)-f.z,d=hypot(dx,dz)||1;f.ld=[dx/d,dz/d,d,1]}}const[dx,dz,d,t]=f.ld,need=d/max(.7,(up-2)/8.5),k=(f.hv||0)>1.5?1:clamp(need/4.5,0,1),v=clamp(need*1.25,4,15);tx=lerp(tx,dx*v,k);tz=lerp(tz,dz*v,k);thru=!!t}else f.ld=null; // thru：まわりが全部高い建物なら、すり抜ける
+  const a=min(1,dt*2.8);f.vx+=(tx-f.vx)*a;f.vz+=(tz-f.vz)*a;const[x,z]=clampB(f.x+f.vx*dt,f.z+f.vz*dt);let y=f.y+f.vy*dt;const p={x,z};if(!thru)pushB(p,.5,y-.3);const c1=cellB(p.x,p.z),t1=c1<0?-99:BM.rh[c1];if(t1>g+1&&f.y>=t1-.4&&y<t1+.6){y=t1+.6;f.hv=(f.hv||0)+dt} // hv：屋根の上で止まっている時間。長いときは、すり抜けて降りる
   f.x=p.x;f.z=p.z;f.y=y;
   const l=hypot(f.vx,f.vz);if(l>1.5&&f.i)f.h=angDiff(f.h+angDiff(atan2(f.vx,f.vz),f.h)*min(1,dt*3),0);
   if(y<=g+.05){const q=nearB(f.x,f.z);if(!walkB(f.x,f.z)){f.x=cxB(q);f.z=czB(q)}Object.assign(f,{st:'go',y:gyB(f.x,f.z),vy:0,air:false,vx:f.vx*.3,vz:f.vz*.3,fall:0,crT:.6});f.landT=BT.t;stepSnd(f,1.6);puff(f.x,g,f.z,10,.9)}}
