@@ -38,8 +38,8 @@ function applyTime(i){const q=TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el
 /* 遠くの海岸に見えるかすんだ街並み（5つの街を囲む輪）。新潟風の街の南と西は、海ではなく田んぼの平野にする */
 const FAR={x:150,z:290,r:1290};
 const PLAIN=[[190,960],[190,590],[-190,590],[-430,606],[-760,664],[-1180,640],[-1500,690],[-1900,900],[-1900,2300],[1500,2300],[1120,1690],[800,1340],[470,1100]];
-function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01),R=FAR.r+rr(30,470),x=FAR.x+cos(a)*R,z=FAR.z+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2,fac=pick(['ribbon','glass','punch','stone']),tint=pick(['#fff','#dfe6ea','#e9dfd0']),d=rr(20,40);if(inPoly(PLAIN,x,z-60)||inPoly(PLAIN,x-90,z)||(z>470&&x>-200))continue;/* 山のながめをじゃましない */bld({x,z,r,w,d,h:round(h/3.2)*3.2,fac,tint,nosolid:1,y:-1})}
-  const g=B('soilT',0,0),n=100;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<FAR.r+100?40*sin(a*7)+25*sin(a*17):0);return[FAR.x+cos(a)*q,FAR.z+sin(a)*q]},A=p(i,FAR.r-10),C=p(i+1,FAR.r-10),D=p(i+1,FAR.r+680),E=p(i,FAR.r+680);if(inPoly(PLAIN,A[0],A[1])&&inPoly(PLAIN,C[0],C[1]))continue;const v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
+function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01),R=FAR.r+rr(30,470),x=FAR.x+cos(a)*R,z=FAR.z+sin(a)*R,c=.5+.5*sin(a*3+1)*cos(a*5),h=rr(12,34)+(rnd()<.35*c?rr(30,130)*c:0),w=rr(24,60),r=-a-PI/2,fac=pick(['ribbon','glass','punch','stone']),tint=pick(['#fff','#dfe6ea','#e9dfd0']),d=rr(20,40);if(inPoly(PLAIN,x,z-60)||inPoly(PLAIN,x-90,z)||(z>470&&x>-200))continue;/* 山のながめをじゃましない */MUTE=inPoly(NORB,x,z)?1:0;bld({x,z,r,w,d,h:round(h/3.2)*3.2,fac,tint,nosolid:1,y:-1});MUTE=0}
+  const g=B('soilT',0,0),n=100;for(let i=0;i<n;i++){const p=(j,R)=>{const a=j/n*TAU,q=R+(R<FAR.r+100?40*sin(a*7)+25*sin(a*17):0);return[FAR.x+cos(a)*q,FAR.z+sin(a)*q]},A=p(i,FAR.r-10),C=p(i+1,FAR.r-10),D=p(i+1,FAR.r+680),E=p(i,FAR.r+680);if((inPoly(PLAIN,A[0],A[1])&&inPoly(PLAIN,C[0],C[1]))||(inPoly(NORB,A[0],A[1])&&inPoly(NORB,C[0],C[1])))continue;const v=[A,C,D,E].map(q=>g.v(q[0],-1.4,q[1],0,1,0,0,0,[.35,.42,.3]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}}
 
 /* ---------- 木：幹・枝と、葉の絵を貼った面 ---------- */
 function leafTex(){const S=512,c=canvas(S,S),g=c.getContext('2d');g.clearRect(0,0,S,S);const rad=S*.47;
@@ -63,7 +63,7 @@ function treeGeo(v){const g=new Geo(),bk=lin(['#8a7a68','#7d7264','#6f6354'][v])
 const chunks=[];let lensM,lensDirty=true,stars;
 function finish(){
   for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(g.build(),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
-    o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'?2:m.startsWith('road')?2:m==='mark'?4:m==='rtext'?5:0;if(m!=='rtext'&&m!=='mark'&&m!=='paddy'&&(m!=='prop'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='mark'?300:560};chunks.push(c);
+    o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'?2:m.startsWith('road')?2:m==='mark'?4:m==='rtext'?5:0;if(m!=='rtext'&&m!=='mark'&&m!=='paddy'&&(m!=='prop'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='mark'||m==='roadSand'?300:560};chunks.push(c);
     if(!flat&&!far){o.layers.enable(3);if(m!=='prop'&&m!=='sign')o.layers.enable(4);o.userData.bs=c;stat.push(o)}}
   bins.clear();
   // 木（インスタンス描画）

@@ -96,10 +96,11 @@ const TOWN={
   L:{id:'L',name:'ロンドン風の街',side:-1,x0:-530,x1:-190,z0:-330,z1:10,spawn:[-360,-2,PI],sign:'#00603a',glow:[1,.66,.34]},
   D:{id:'D',name:'ワシントンDC風の街',side:1,x0:190,x1:610,z0:-360,z1:20,spawn:[400,6,PI],sign:'#6b3a1e',glow:[1,.8,.55]},
   N:{id:'N',name:'新潟風の田舎',side:-1,x0:-190,x1:190,z0:590,z1:960,spawn:[16,775,PI/2],sign:'#3f7327',glow:[1,.72,.42],cars:12,peds:12},
-  S:{id:'S',name:'上海風の街',side:1,x0:450,x1:905,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[.42,.40,.60],cars:46,peds:60}
+  S:{id:'S',name:'上海風の街',side:1,x0:450,x1:905,z0:180,z1:540,spawn:[523,360,PI/2],sign:'#a3213a',glow:[.42,.40,.60],cars:46,peds:60},
+  B:{id:'B',name:'バルカ共和国',side:1,x0:-160,x1:240,z0:-820,z1:-470,spawn:[0,-548,PI/2],sign:'#9a5a1c',glow:[1,.66,.34],cars:14,peds:18}
 };
 /* 街を足しても元の3つの街の並びが変わらないように、段階ごとに乱数を決まった値から始める */
-const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,misc:51966};
+const SEED={net:268449710,ground:-1689566487,T:-1968060175,L:-269606340,D:273988473,bridge:-2024633197,far:-2024633197,sky:964207729,N:590960,S:830540,B:770620,misc:51966};
 const reseed=k=>{seed=SEED[k]};
 const bankW=z=>592+4*sin((z-170)/58), bankE=z=>660+4*sin((z-140)/64);      // 上海風の川（南北に流れる）の西岸と東岸
 const bankN=x=>-97+5*sin((x+360)/62), bankS=x=>-47+5*sin((x+345)/70);
@@ -158,6 +159,12 @@ for(const z of[240,320,400,480])R('S',[[465,z],[508,z]],4.4,0,{cls:1});
 R('TN',[[-20,460],[-20,590]],12,1.6,{bridge:4,cls:3,add:1});
 R('DS',[[590,-4],[590,22],[586,70],[570,135],[562,180]],12,1.6,{curve:1,bridge:5,cls:3,add:1});
 R('NS',[[190,775],[300,766],[428,704],[528,618],[562,540]],12,1.6,{curve:1,bridge:6,cls:3,nojam:1,add:1});
+R('LB',[[-372,-298],[-374,-322],[-374,-350],[-359,-394],[-320,-440],[-246,-486],[-160,-520]],9,1.6,{curve:1,bridge:7,cls:3,nojam:1,add:1});
+R('DB',[[400,-342],[399.4,-361],[393,-393],[377,-425],[350,-456],[306,-487],[240,-520]],12,1.6,{curve:1,bridge:8,cls:3,add:1});
+// バルカ共和国：舗装の街道1本、町の通り、砂漠をまわる土の道、西の海岸への道
+R('B',[[-160,-520],[-120,-526],[-60,-540],[-10,-548]],9,0,{curve:1,cls:3});R('B',[[-10,-548],[110,-548]],9,2.2,{cls:3});R('B',[[110,-548],[165,-541],[240,-520]],9,0,{curve:1,cls:3});
+R('B',[[20,-548],[20,-625]],7.4,1.4);R('B',[[95,-548],[95,-625]],7.4,1.4);R('B',[[20,-625],[95,-625]],7.2,1.4);
+R('B',[[20,-625],[-30,-637],[-74,-664],[-84,-700],[-42,-727],[45,-730],[124,-722],[164,-690],[150,-650],[95,-625]],7.4,0,{curve:1});R('B',[[-111,-525.5],[-119,-560],[-124,-590],[-124,-611]],5,0,{cls:1,curve:1});
 for(const r of roads)r.sd=r.t.length>1?[TOWN[r.t[0]].side,TOWN[r.t[1]].side]:[TOWN[r.t].side,TOWN[r.t].side];
 const zoneAt=(x,z)=>{for(const k in TOWN){const t=TOWN[k];if(x>=t.x0&&x<=t.x1&&z>=t.z0&&z<=t.z1)return k}return''};
 /* その場所の通行ルール（1=右側、-1=左側）。橋の上では、真ん中で向こう側の街のルールに変わる */
@@ -191,11 +198,11 @@ const nodes=[],edges=[];
       a.arms.push({e,end:0,ang:atan2(q0.z-a.z,q0.x-a.x)});b.arms.push({e,end:1,ang:atan2(q1.z-b.z,q1.x-b.x)})}});
   for(const n of pts){n.arms.sort((a,b)=>a.ang-b.ang);nodes.push(n);
     const A=n.arms,deg=A.length;n.ring=A.some(a=>a.e.ring);n.t=(A.find(a=>TOWN[a.e.t])||A[0]).e.t;
-    n.sig=deg>=3&&!n.ring&&A.filter(a=>a.e.cls>=2).length>=3&&(n.t!=='N'||A.filter(a=>a.e.cls===3).length>=2);   // 田舎は大きな交差点だけ信号
-    for(const a of A){let t=deg===1?5:.2;for(const b of A){if(a===b)continue;const d=angDiff(a.ang,b.ang),s=abs(sin(d)),c=cos(d);if(s<.3){if(c>0)t=max(t,20);continue}
+    n.sig=deg>=3&&!n.ring&&A.filter(a=>a.e.cls>=2).length>=3&&n.t!=='B'&&(n.t!=='N'||A.filter(a=>a.e.cls===3).length>=2);   // 田舎は大きな交差点だけ信号
+    for(const a of A){let t=deg===1?5:.2;for(const b of A){if(a===b||(b.e.bridge>6&&a.e.t!=='B'))continue;const d=angDiff(a.ang,b.ang),s=abs(sin(d)),c=cos(d);if(s<.3){if(c>0)t=max(t,20);continue}
         t=max(t,(b.e.w/2+max(0,c)*a.e.w/2)/s+1.6)}
       a.tr=min(t,40,a.e.len*.42);a.e.tr[a.end]=a.tr;a.n=n;
-      const zebra=deg>=3&&!a.e.ring&&a.e.cls>=2&&!(a.e.bridge)&&(n.t!=='N'||n.sig);
+      const zebra=deg>=3&&!a.e.ring&&a.e.cls>=2&&!(a.e.bridge)&&(n.t!=='N'&&n.t!=='B'||n.sig);
       a.e.cw[a.end]=zebra?1:0;a.e.stop[a.end]=a.tr+(zebra?5.2:.8);
       a.minor=deg>=3&&!n.sig&&(n.ring?!a.e.ring:A.some(b=>b.e.cls>a.e.cls||(b.e.w>a.e.w+.1)))}
     if(n.sig){const g=[];for(const a of A){const o=((a.ang%PI)+PI)%PI;let k=g.findIndex(v=>{let d=abs(v-o);d=min(d,PI-d);return d<.42});if(k<0){k=g.length;g.push(o)}a.grp=k}
@@ -212,7 +219,7 @@ const RES=2;
 function inPoly(p,x,z){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function segD(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);return hypot(x-a[0]-dx*t,z-a[1]-dz*t)}
 for(const k in TOWN){const t=TOWN[k];t.nx=(t.x1-t.x0)/RES;t.nz=(t.z1-t.z0)/RES;t.free=new Float32Array(t.nx*t.nz);t.gap=new Float32Array(t.nx*t.nz);
-  const E=edges.filter(e=>e.t.includes(k)&&!(e.r.add&&(k==='T'||k==='D')));t.edges=E.filter(e=>e.t===k);
+  const E=edges.filter(e=>e.t.includes(k)&&!(e.r.add&&(k==='T'||k==='D'||k==='L')));t.edges=E.filter(e=>e.t===k);
   t.free.fill(99);t.gap.fill(99);
   for(const e of E)for(let i=1;i<e.poly.p.length;i++){const a=e.poly.p[i-1],b=e.poly.p[i],m=40;
     const i0=max(0,floor((min(a[0],b[0])-m-t.x0)/RES)),i1=min(t.nx-1,floor((max(a[0],b[0])+m-t.x0)/RES)),j0=max(0,floor((min(a[1],b[1])-m-t.z0)/RES)),j1=min(t.nz-1,floor((max(a[1],b[1])+m-t.z0)/RES));
@@ -228,7 +235,7 @@ const occupy=(t,x,z,r,w,d)=>footprint(t,x,z,r,w,d,(a,b)=>{const c=cell(t,a,b);if
 
 /* 当たり判定の壁（回転した長方形） */
 const HC=16,hash=new Map();
-function solid(x,z,w,d,r=0){if(MUTE)return;const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
+function solid(x,z,w,d,r=0){if(MUTE||onNew(x,z))return;const o={x,z,w:w/2,d:d/2,c:cos(r),s:sin(r)},R=hypot(w,d)/2;
   for(let i=floor((x-R)/HC);i<=floor((x+R)/HC);i++)for(let j=floor((z-R)/HC);j<=floor((z+R)/HC);j++){const k=i*4096+j;let l=hash.get(k);if(!l)hash.set(k,l=[]);l.push(o)}return o}
 const near=(x,z)=>hash.get(floor(x/HC)*4096+floor(z/HC))||[];
 
