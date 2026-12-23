@@ -25,7 +25,7 @@ ao=mix(.62,1.,smoothstep(0.,3.5,vP.y));N=normalize(Ng+vec3(g1-.5,b2-.5,g2-.5)*ve
 /* 舗装：砂がふちと所々にたまる */
 roadS:'{'+SURF.ground+'\n#ifdef PATTERN\nalb*=vec3(1.12,.88,.62);\n#endif\nfloat q9=texture2D(uNoise,w*.10).r*.6+texture2D(uNoise,w*.37).r*.4,s9=clamp((vM>0.?smoothstep(vM-2.5,vM-.1,abs(vU.x)+(q9-.5)*4.2):0.)*.92+.5*smoothstep(.53,.68,q9),0.,.95);alb=mix(alb,vec3(.50,.33,.18)*(.8+.4*n1),s9);ro=mix(ro,.95,s9);spK=mix(spK,.35,s9);}'
 });
-function matsB(G,po){M.soilB=mat('sand',G.conc);M.dirtB=mat('dirt',G.asph,{},po(1));M.roadB=mat('roadS',G.asph,{SCL:'vec2(.263)',ROAD:1,PUD:'.0',DMP:'.0',NK:'.8',ROU:'.9'},po(1));M.paveB=mat('roadS',G.slab,{SCL:'vec2(.24,.268)',PATTERN:1,PUD:'.0',DMP:'.0',NK:'.55',ROU:'.9'},po(1));M.rockB=mat('rock')}
+function matsB(G,po){M.roadSand=M.soilB=mat('sand',G.conc);M.dirtB=mat('dirt',G.asph,{},po(1));M.roadB=mat('roadS',G.asph,{SCL:'vec2(.263)',ROAD:1,PUD:'.0',DMP:'.0',NK:'.8',ROU:'.9'},po(1));M.paveB=mat('roadS',G.slab,{SCL:'vec2(.24,.268)',PATTERN:1,PUD:'.0',DMP:'.0',NK:'.55',ROU:'.9'},po(1));M.rockB=mat('rock')}
 
 /* ----- 砂丘の高さ ----- */
 const flatB=(x,z)=>{const q=(x0,z0,x1,z1,w)=>sm01(hypot(max(x0-x,0,x-x1),max(z0-z,0,z-z1))/w);
@@ -100,7 +100,7 @@ function yurtB(x,z,r,s=1){const P=locP(x,z,r),g=B('solid',x,z),y=hB(x,z)-.03,R=3
   const d=P(0,R-.05,0);g.box(d[0],y,d[2],1.15*s,1.62*s,.2,r,lin('#6a3a20'),{b:1});const e=P(0,R+.07,0);g.box(e[0],y+.08,e[2],.92*s,1.44*s,.06,r,lin(c),{});for(const v of[.5,1.0]){const q=P(0,R+.12,0);g.box(q[0],y+v*s-.12,q[2],.5,.24,.03,r+0,lin('#e8c178'),{b:1})}
   const l=P(.95*s,R+.25,y+1.75*s);glow(...l,2.6,'#ffc27a');pool(...(q=>[q[0],q[2]])(P(0,R+1.5,0)),4,'#ffb066',.6);solid(x,z,R*1.86,R*1.86,r);solid(x,z,R*1.86,R*1.86,r+PI/4)}
 /* ラクダ：h=向き */
-function camelB(x,z,h,s=1,sit=0,k='#b0814e'){const g=B('solid',x,z),y=hB(x,z)-(sit?1.0*s:0),M0=new T.Matrix4().makeRotationY(h).scale(V3(s,s,s)).setPosition(x,y,z),K=lin(k),k2=tint(k,.72),Q=(a,b,c)=>{const v=V3(a,b,c).applyMatrix4(M0);return[v.x,v.y,v.z]},E=(sx,sy,sz,a,b,c,rx=0,q=K)=>g.geom(SPHB,M0.clone().multiply(new T.Matrix4().makeRotationX(rx).scale(V3(sx,sy,sz)).setPosition(a,b,c)),q),L=(P,R,q=K)=>tubeB(g,P.map(p=>Q(...p)),R.map(v=>v*s),q,6);
+function camelB(x,z,h,s=1,sit=0,k='#b0814e'){if(roadDist(x,z)<1.6)return;const g=B('solid',x,z),y=hB(x,z)-(sit?1.0*s:0),M0=new T.Matrix4().makeRotationY(h).scale(V3(s,s,s)).setPosition(x,y,z),K=lin(k),k2=tint(k,.72),Q=(a,b,c)=>{const v=V3(a,b,c).applyMatrix4(M0);return[v.x,v.y,v.z]},E=(sx,sy,sz,a,b,c,rx=0,q=K)=>g.geom(SPHB,M0.clone().multiply(new T.Matrix4().makeRotationX(rx).scale(V3(sx,sy,sz)).setPosition(a,b,c)),q),L=(P,R,q=K)=>tubeB(g,P.map(p=>Q(...p)),R.map(v=>v*s),q,6);
   E(.43,.50,1.02,0,1.62,0);E(.27,.46,.40,0,2.10,-.02);E(.34,.40,.45,0,1.55,.78);L([[0,1.62,1.0],[0,1.50,1.42],[0,1.86,1.72],[0,2.42,1.80]],[.25,.19,.15,.13]);E(.145,.16,.33,0,2.50,2.0,.28);E(.10,.10,.14,0,2.41,2.26,.2,k2);for(const q of[-1,1])E(.03,.08,.04,q*.11,2.66,1.86);
   if(!sit)for(const a of[-1,1])for(const b of[-.72,.70])L([[a*.24,1.5,b],[a*.25,.86,b+.05],[a*.25,.44,b-.02],[a*.25,.06,b]],[.19,.115,.085,.075]),E(.12,.05,.15,a*.25,.05,b+.04,0,k2);else for(const a of[-1,1])E(.16,.16,.6,a*.36,1.16,.25,0,k2);
   L([[0,1.8,-1.0],[0,1.45,-1.12],[0,1.1,-1.08]],[.05,.04,.05],k2);const c=pick(RUGB).map(lin);E(.47,.40,.44,0,1.80,-.02,0,c[0]);E(.475,.30,.36,0,1.86,-.02,0,c[1]);solid(x,z,1.1*s,2.6*s,h)}
@@ -129,9 +129,10 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   makeH();const sand=lin('#d3ad70'),red=lin('#c88a58'),far=lin('#d3ab7a');
   // 砂の地面（4mの網目）
   const C=20,H=(i,j)=>BH[clamp(j,0,BG.nz-1)*BG.nx+clamp(i,0,BG.nx-1)];
-  for(let J=0;J<BG.nz-1;J+=C)for(let I=0;I<BG.nx-1;I+=C){const i1=min(I+C,BG.nx-1),j1=min(J+C,BG.nz-1),w=i1-I+1,g=B('soilB',BG.x0+(I+i1)*2,BG.z0+(J+j1)*2),b=g.n;
+  for(let J=0;J<BG.nz-1;J+=C)for(let I=0;I<BG.nx-1;I+=C){const i1=min(I+C,BG.nx-1),j1=min(J+C,BG.nz-1),w=i1-I+1,g=B('roadSand',BG.x0+(I+i1)*2,BG.z0+(J+j1)*2),b=g.n;   // 近くだけ描く（遠くからは下の粗い網目）
     for(let j=J;j<=j1;j++)for(let i=I;i<=i1;i++){const x=BG.x0+i*4,z=BG.z0+j*4,h=H(i,j),nx=(H(i-1,j)-H(i+1,j))/8,nz=(H(i,j-1)-H(i,j+1))/8,l=hypot(nx,1,nz),e=sm01((x-120)/70)*.8,f=1-sm01(flatB(x,z)*2.2),k=[0,1,2].map(q=>lerp(lerp(sand[q],red[q],e),sand[q]*.86,f*.6));g.v(x,h,z,nx/l,1/l,nz/l,x,z,k,0,f*.9)}
     for(let j=0;j<j1-J;j++)for(let i=0;i<w-1;i++){const a=b+j*w+i,q=[a,a+1,a+w+1,a+w];if(q.every(v=>g.P[v*3+1]<-4.3))continue;g.up(q[0],q[1],q[2]);g.up(q[0],q[2],q[3])}}
+  {cur='F';const g=B('soilB',40,-640),b=g.n,S=4,W=(BG.nx-1)/S+1,Z=(BG.nz-1)/S+1;for(let j=0;j<Z;j++)for(let i=0;i<W;i++){const x=BG.x0+i*16,z=BG.z0+j*16;let h=99;for(let q=-3;q<4;q++)for(let p=-3;p<4;p++)h=min(h,H(i*S+p,j*S+q));const nx=(H(i*S-3,j*S)-H(i*S+3,j*S))/24,nz=(H(i*S,j*S-3)-H(i*S,j*S+3))/24,l=hypot(nx,1,nz),e=sm01((x-120)/70)*.8;g.v(x,h-.5,z,nx/l,1/l,nz/l,x,z,[0,1,2].map(v=>lerp(sand[v],red[v],e)),0,.4)}for(let j=0;j<Z-1;j++)for(let i=0;i<W-1;i++){const a=b+j*W+i,q=[a,a+1,a+W+1,a+W];if(q.every(v=>g.P[v*3+1]<-4.6))continue;g.up(q[0],q[1],q[2]);g.up(q[0],q[2],q[3])}cur='B'}
   // 町：市場の広場を空けて、通りぞいに家をならべる
   occupy(t,46,-589,0,44,48);adobeB({x:101,z:-641,r:PI,w:5.4,d:5.4,h:12.6,tint:'#c9a06c'});occupy(t,101,-641,0,9,9);
   for(const e of t.edges)if(e.sw&&!e.bridge)for(const k of[1,-1])row(t,e,k,()=>{const m=e.cls===3;return{w:rr(7,12.5),d:rr(7.5,10.5),h:pick(m?[3.8,6.7,7,6.6]:[3.6,3.7,6.6,3.6]),set:m?.5:.8,gapx:rr(0,2.6)*(m?.5:1),shopf:rnd()<(m?.6:.22),up:rnd()<.35,fn:adobeB}});
@@ -148,7 +149,7 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   // 遊牧民の野営地
   {const x=-112,z=-702;fireB(x,z);for(const[a,R,s]of[[.5,13,1],[1.75,14,1.12],[3.0,13.5,.95],[4.1,15,1.05]]){const X=x+cos(a)*R,Z=z+sin(a)*R;yurtB(X,Z,atan2(x-X,z-Z),s)}
     for(let i=0;i<4;i++){const a=i*PI/2+.9,X=x+cos(a)*3.4,Z=z+sin(a)*3.4,P=locP(X,Z,-a+PI/2);carpetB(B('prop',X,Z),(u,v)=>P((u-.5)*2.6,(.5-v)*1.7,.05),pick(RUGB));for(const m of[-1,1]){const p=P(m*.8,-.5,.22);B('prop',X,Z).ball(...p,.24,lin(pick(CLOTHB)[0]),0,.6,0)}}
-    camelB(x+22,z-4,2.4,1);camelB(x+24,z+3,1.2,1.04,1,'#c49a68');camelB(x+19,z+9,.3,.96,1);camelB(x+6,z-19,-1.9,1.05,0,'#8f6238');for(let i=0;i<6;i++)potB(x+rr(-5,5)+7,hB(x,z),z+rr(-1,1)-5,rr(.7,1.1))}
+    camelB(x+15,z-9,2.4,1);camelB(x+15,z-1.5,1.2,1.04,1,'#c49a68');camelB(x-15,z+12,.3,.96,1);camelB(x+5,z-19,-1.9,1.05,0,'#8f6238');for(let i=0;i<6;i++)potB(x+rr(-5,5)+7,hB(x,z),z+rr(-1,1)-5,rr(.7,1.1))}
   // ラクダの列（砂漠のまん中をゆく）
   for(let i=0;i<5;i++){const x=-34+i*5.4,z=-652-i*1.5;if(roadDist(x,z)>1.5)camelB(x,z,PI/2+.27,rr(.95,1.05),0,pick(['#b0814e','#c49a68','#9a6c40']))}
   // 赤い岩山と石のアーチ
@@ -166,14 +167,14 @@ function balka(){OLD=0;for(let i=trees.length;i--;){const a=trees[i];if(segD(a[1
   // 国境の門（西と東）
   for(const e of t.edges)if(e.cls===3&&!e.sw){if(abs(e.a.x+160)<2)gateB(e,24,1);if(abs(e.b.x-240)<2)gateB(e,e.len-28,-1)}
   // 止まっている古い車
-  for(const[x,z,h,ty,c]of[[27.5,-622.5,PI/2,'truck','#8d7f5c'],[29,-560,.15,'ktruck','#7f8f86'],[70,-586,3.0,'truck','#a0673c'],[-96,-690,.9,'suv','#a39468'],[-104,-722,2.2,'ktruck','#8a7a5a'],[57,-712,2.3,'suv','#6f7a5a'],[-128,-535.5,1.9,'suv','#b0a074'],[-20,-562,2.6,'truck','#6d7f8a'],[122,-566,.5,'suv','#8a5a3a'],[188,-549,1.8,'truck','#9a8a5a']])if(roadDist(x,z)>1.1)parkCar(x,z,h,ty,'B',c,hB(x,z)+.02);
+  for(const[x,z,h,ty,c]of[[27.5,-622.5,PI/2,'truck','#8d7f5c'],[29,-560,.15,'ktruck','#7f8f86'],[70,-586,3.0,'truck','#a0673c'],[-96,-690,.9,'suv','#a39468'],[-92,-721,2.2,'ktruck','#8a7a5a'],[57,-712,2.3,'suv','#6f7a5a'],[-128,-535.5,1.9,'suv','#b0a074'],[-20,-562,2.6,'truck','#6d7f8a'],[122,-566,.5,'suv','#8a5a3a'],[188,-549,1.8,'truck','#9a8a5a']])if(roadDist(x,z)>1.1)parkCar(x,z,h,ty,'B',c,hB(x,z)+.02);
   // 橋（島の手前までは地面の上なので、橋げたは海の上だけ）
   cur='X';for(const e of by(7)){deck(e,33,e.len-5,'#d6bf98','#c4a67c',28);for(let s=44;s<e.len-12;s+=28)for(const k of[1,-1]){const p=side(e,s,k,1.9);lampOld(p.x,p.z,'#ffcf95',4.2)}gantry(e,e.len*.5-34,['gC','gC'],'#6a4a2e');gantry(e,e.len*.5,['gB','gL'],'#6a4a2e');gantry(e,e.len*.5+34,['gC','gC'],'#6a4a2e')}
   for(const e of by(8)){deck(e,19,e.len-5,'#e4dcc8','#c9b795',30);lamps2(e);gantry(e,e.len*.5,['gB','gD'],'#6a4a2e')}
   // 東京から来る高架道路は、島の手前の海の上で終わる（工事中の先端）
   {const g=B('solid',75,-400);g.box(75,9.4,-399.6,11.4,1.3,.3,0,lin('#e8e2d2'),{b:1});for(let i=0;i<6;i++)g.box(70.3+i*1.9,9.5,-399.8,.95,1.1,.3,0,lin('#d8502a'));for(const o of[-5,5]){B('prop',75+o,-399).cyl(75+o,9.4,-399,.08,.06,2.2,lin('#5a5e62'),6);glow(75+o,11.8,-399,5,'#ff3a22')}}
   // 前からの街の橋のたもと：壁と手すりのあいだの細いすき間をふさぐ（見た目は変えない）
-  for(const e of edges)if(e.bridge)for(const k in TOWN)if(TOWN[k].slabs[0]&&k!=='B'&&k!=='N'){let p=null;for(let s=0;s<=e.len;s+=.5){const q=e.poly.at(s),i=TOWN[k].slabs.some(v=>inPoly(v,q.x,q.z));if(p!==null&&i!==p)for(const m of[1,-1]){const c=offs(q,m*(e.w/2+e.sw+1.55));solid(c[0],c[1],4.4,2.4,atan2(-q.dz,q.dx))}p=i}}
+  for(const e of edges)if(e.bridge)for(const k in TOWN)if(TOWN[k].slabs[0]&&k!=='B'&&k!=='N'){let p=null;for(let s=-3;s<=e.len+3;s+=.5){const u=clamp(s,0,e.len),q=e.poly.at(u);q.x+=q.dx*(s-u);q.z+=q.dz*(s-u);const i=TOWN[k].slabs.some(v=>inPoly(v,q.x,q.z));if(p!==null&&i!==p)for(const m of[1,-1]){const c=offs(q,m*(e.w/2+e.sw+1.55));solid(c[0],c[1],4.4,2.4,atan2(-q.dz,q.dx))}p=i}}
   farB()}
 /* 海の向こう（北）の大砂漠と台地 */
 function farB(){cur='F';const zr=x=>290-sqrt(1285*1285-(x-150)*(x-150))+10*sin(x/60),X0=-430,NX=31,NZ=17,g=B('soilB',150,-1200),b=g.n,k=lin('#cfa574'),P=[];
