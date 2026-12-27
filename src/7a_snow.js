@@ -22,7 +22,7 @@ float H(vec2 p){return .50*N(p,5.)+.25*N(p,11.)+.13*N(p,23.)+.07*N(p,47.)+.035*N
 void main(){float e=1./512.;vec2 g=vec2(H(v+vec2(e,0.))-H(v-vec2(e,0.)),H(v+vec2(0.,e))-H(v-vec2(0.,e)))*16.;gl_FragColor=vec4(normalize(vec3(-g,1.)).xy*.5+.5,smoothstep(.12,.88,H(v)),N(v,128.)*.6+N(v,256.)*.4);}`,{}),rt);U.uSnT.rt=rt;return rt.texture}
 
 /* 降る粒：カメラのまわりの箱の中で、くり返し降らせる。走ると、速さの分だけ線にのびる。屋根の下と車の中には出さない */
-function makeSnow(){if(!SNOW)return;U.uSnT.value=snowTex();const n=PHONE?1900:3200,R=new Float32Array(n*4);for(let i=0;i<n*4;i++)R[i]=Math.random();
+function makeSnow(){if(!SNOW)return;U.uSnT.value=snowTex();const n=PHONE?2600:4000,R=new Float32Array(n*4);for(let i=0;i<n*4;i++)R[i]=Math.random();
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('r',new T.InstancedBufferAttribute(R,4));g.instanceCount=n;
   snoM=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...U,cv:{value:V3()},fw:{value:V3()},k:{value:V2()}},side:T.DoubleSide,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
   vertexShader:COMMON+`attribute vec4 r;uniform vec3 cv,fw;uniform vec2 k;varying vec3 q;varying vec4 c;
@@ -32,11 +32,13 @@ float A=k.y*(1.-smoothstep(.80,1.,max(e.x,max(e.y,e.z)))),vis=skyVis(p,vec3(0.,1
 vec3 w=p-uCar;if(abs(dot(w.xz,uDir))<2.05&&abs(w.x*uDir.y-w.z*uDir.x)<.90&&w.y<1.36&&w.y>-.5)A=0.;
 vec3 P=(viewMatrix*vec4(p,1.)).xyz,m=(mat3(viewMatrix)*(cv-v))*(1./72.);float d=-P.z;if(A<.004||d<.4){gl_Position=vec4(2.,2.,2.,1.);return;}
 if(P.z+m.z>-.3)m*=max(0.,(-.3-P.z)/m.z);vec3 Q=P+m;vec2 u=Q.xy/-Q.z-P.xy/-P.z;float sl=length(u),l=sl*d;u=sl>1e-5?u/sl:vec2(0.,1.);
-float R=mix(.0080,.0150,s)*mix(1.,2.4,fr),px=k.x*d,W=max(R,px*.70);A*=min(1.,R*R/(W*W)*1.7)*mix(1.,2.*W/(2.*W+l),.62)*smoothstep(.4,1.5,d);
+float R=mix(.0105,.0205,s)*mix(1.,2.5,fr),px=k.x*d,W=max(R,px*.80);A*=min(1.,R*R/(W*W)*2.1)*mix(1.,2.*W/(2.*W+l),.62)*smoothstep(.4,1.5,d);
 vec3 b=mix(P,Q,position.y*.5+.5);b.xy+=(u*position.y+vec2(-u.y,u.x)*position.x)*W;gl_Position=projectionMatrix*vec4(b,1.);q=vec3(position.x,position.y*(1.+l/(2.*W)),l/(2.*W));
-vec3 E=shI(vec3(0.,.35,0.))*(.35+.65*vis)+uBnc*.55+uSunC*.30*vis+lampL(p,vec3(0.,0.,1.))*3.1416*1.3+headL(p,vec3(0.,1.,0.))*2.6;c=vec4(E*.90*.3183,A);}`,
+vec3 E=shI(vec3(0.,.35,0.))*(.35+.65*vis)+uBnc*.55+uSunC*.30*vis+lampL(p,vec3(0.,0.,1.))*3.1416*1.6+headL(p,vec3(0.,1.,0.))*2.6;c=vec4(E*(.95+.75*uNight)*.3183,A);}`,
   fragmentShader:`varying vec3 q;varying vec4 c;void main(){float e=length(vec2(q.x,max(abs(q.y)-q.z,0.)));if(e>1.)discard;gl_FragColor=vec4(c.rgb,c.a*smoothstep(1.,.12,e));}`}));
   snoM.frustumCulled=false;snoM.renderOrder=21;scene.add(snoM)}
+/* スマホでは、雪が道をおおっている間、路面の鏡（2回目の描画）を休んで軽くする。田んぼのある新潟風と、川に街が映る上海風では休まない */
+const snowDry=()=>SNOW&&GQ.fast&&wx>=1&&snAmt>=1&&camera.position.z<500&&!(camera.position.x>430&&camera.position.z>90);
 /* いまの場所の雪の強さ */
 const wxAt=()=>snAmt*(menuOpen?selTown==='B'?0:1:sm01((camera.position.z+465)/95));
 function stepSnow(dt){if(!snoM)return;if((snT-=dt)<0){snT=2;snAmt=snAmt>=1&&(SNOWQ||Date.now()<SNOW_END)?1:min(snAmt,.9999)}   // 期限をこえたら、遊んでいる途中でも とけていく

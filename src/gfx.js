@@ -149,7 +149,7 @@ k*=sK*smoothstep(.03,.14,vis);   // 屋根や高架の下には積もらない
 if(uPass<.5&&D<70.){vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,sn),r2=cross(sn,dx);float dt=dot(dx,r1);sn=normalize(abs(dt)*sn-sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*th*exp(-D*.05)+sn*1e-9);}   // 雪のふちに厚みを出す
 #endif
 alb=mix(alb,sa*(.90+.10*k),k);N=normalize(mix(N,sn,k));ro=mix(ro,.86,k);spK=mix(spK,.55,k);me*=1.-k;cc*=1.-k;gM*=1.-k;wet*=1.-k;trans*=1.-k;em*=1.-k*.85;ao=mix(ao,max(ao,.9),k);
-if(uPass<.5&&D<26.&&k>.5){float c=exp2(floor(log2(max(D,1.5))))*.0045;vec2 g=mod(floor(vP.xz/c),601.)+floor(V.xz*31.)*7.;gli=step(.9978,fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453))*(1.-smoothstep(14.,26.,D))*k;}   // きらめき
+if(uPass<.5&&D<26.&&k>.5){float c=exp2(floor(log2(max(D,1.5))))*.0045;vec3 g=fract(vec3(floor(vP.xz/c),dot(floor(V.xz*31.),vec2(17.,59.))).xyz*vec3(.1031,.1030,.0973));g+=dot(g,g.yzx+33.33);gli=step(.9978,fract((g.x+g.y)*g.z))*(1.-smoothstep(14.,26.,D))*k;}   // きらめき
 }}`:''}
 #endif
 float nv=max(dot(N,V),.02),ndl=dot(N,uSunD);
@@ -423,7 +423,7 @@ let envT_=0;const _sp=V3();
 function draw(){const r=renderer;r.info.reset();scene.updateMatrixWorld();r.setClearColor(0,1);
   const cx=menuOpen?camera.position.x+camF.x*70:me.x+camF.x*24,cz=menuOpen?camera.position.z+camF.z*70:me.z+camF.z*24;const ch=updateRegion(menuOpen?cx:me.x+camF.x*40,menuOpen?cz:me.z+camF.z*40);updateDyn(menuOpen?cx:me.x+camF.x*12,menuOpen?cz:me.z+camF.z*12);
   const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(!regJob&&++envT_%GQ.envN===0)envStep(ex,1.7,ez);/* 影の地図を作っているあいだは、映り込みの更新を休む（1コマに重さを重ねない） */heroG.visible=hv}
-  camera.updateMatrixWorld();if(ride==='ship')U.uReflK.value=0;/* 海の上では、路面の鏡を休む */else if(reflRT&&camera.position.y<60){U.uReflK.value=1;drawMirror()}else if(ride==='fight')U.uReflK.value=0;
+  camera.updateMatrixWorld();if(ride==='ship')U.uReflK.value=0;/* 海の上では、路面の鏡を休む */else if(reflRT&&camera.position.y<60&&!snowDry()){U.uReflK.value=1;drawMirror()}else if(ride==='fight'||SNOW)U.uReflK.value=0;
   r.setRenderTarget(mainRT);r.render(scene,camera);
   if(GQ.ao){const u=pm.ao.uniforms;u.d.value=mainRT.depthTexture;u.pi.value.copy(camera.projectionMatrixInverse);u.px.value.set(1/aoRT.width,1/aoRT.height);u.k.value=camera.projectionMatrix.elements[0]*.5;blit(pm.ao,aoRT);const b=pm.aob.uniforms;b.t.value=aoRT.texture;b.s.value.set(1/aoRT.width,0);blit(pm.aob,aoRT2);b.t.value=aoRT2.texture;b.s.value.set(0,1/aoRT.height);blit(pm.aob,aoRT)}
   if(GQ.bloom){let s=mainRT.texture,sw=pw,sh=ph;const d=pm.dn.uniforms;bl.forEach((t,i)=>{d.t.value=s;d.p.value.set(1/sw,1/sh);d.f.value=i?0:1;blit(pm.dn,t);s=t.texture;sw=t.width;sh=t.height});const u=pm.up.uniforms;let p=bl[bl.length-1];for(let i=bl.length-2;i>=0;i--){u.t.value=p.texture;u.b.value=bl[i].texture;u.p.value.set(1/p.width,1/p.height);u.k.value=.85;blit(pm.up,bl[i].u);p=bl[i].u}pm.fin.uniforms.b.value=p.texture;const a=pm.ad.uniforms;a.t.value=bl[min(3,bl.length-1)].texture;a.p.value=adA.texture;a.k.value=envT_<=2?1:.05;blit(pm.ad,adB);[adA,adB]=[adB,adA];pm.fin.uniforms.ad.value=adA.texture;pm.fin.uniforms.ae.value.set(...GRADE.ae)}
