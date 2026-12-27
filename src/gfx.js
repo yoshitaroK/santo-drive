@@ -284,13 +284,16 @@ const SNF=(()=>{const T1=(p,s='.23')=>`vec4 t=texture2D(uSnT,(${p})*${s});`,BP='
  facade:T1('vec2(dot(vP,Tn),vP.y)')+BP+'k=smoothstep(.30,.62,Bb.g*2.-1.+(t.b-.5)*.4)*(1.-gM)*(1.-smoothstep(60.,160.,D));'+DR+'th=.02;',
  shop:T1('vP.xz')+DR+'k*=1.-gM;th=.02;',
  roof:T1('vP.xz','.21')+`float q=texture2D(uNoise,vP.xz*.043).r;sn=normalize(mix(Ng,N,.16)+vec3(t.r*2.-1.,0.,t.g*2.-1.)*.30);k=smoothstep(.26,.36,q*.55+t.b*.45)*smoothstep(.02,.34,vU.y+(t.b-.5)*.6)*smoothstep(.2,.5,Ng.y);th=.09;`,
- hedge:T1('vec2(vP.x+vP.z,vP.y)','.5')+BP+'k=smoothstep(.22,.70,Ng.y*.95+(ao-.55)*.9+(t.b-.5)*.35);',
+ hedge:T1('vec2(vP.x+vP.z,vP.y)','.5')+BP+'k=max(smoothstep(.22,.70,Ng.y*.95+(ao-.55)*.9+(t.b-.5)*.35),smoothstep(0.,.35,vP.y-.95+(t.b-.5)*1.1)*.94);',   // 横から見ても、上のほうは雪をかぶっている
  vinyl:T1('vP.xz+vP.y*.4')+BP+'k=smoothstep(.62,.92,Ng.y+(t.b-.5)*.9)*.9;',
  rice:'alb=mix(alb,vec3(.40,.29,.15)*(.6+.8*h21(floor(vP.xz*7.))),sK);trans*=.3;',
  leaf:`vec3 o=normalize(vN);`+T1('vL.xz+vL.y*.7','.55')+`if(vM>.5){k=smoothstep(-.05,.62,o.y*.8+(t.b-.5)*1.5+(ao-.7)*.55)*.95;sn=normalize(o+vec3(t.r-.5,.25,t.g-.5));sa*=.72+.28*ao;alb*=mix(vec3(1.),vec3(.70,.70,.66),sK);}else k=smoothstep(.12,.6,Ng.y+(t.b-.5)*.7);th=.0;`,
  car:T1('vL.xz','.37')+BP+'float f=Ng.y+(t.b-.5)*.26;k=id==1.?smoothstep(.80,.93,f):id==2.?smoothstep(.955,.99,f):id==3.?0.:smoothstep(.90,.98,f)*.7;th=.02;',
  ped:T1('vL.xz','.9')+BP+'k=smoothstep(.55,.92,Ng.y+(t.b-.5)*.5)*.55;th=.0;',
  ground:`vec4 t=texture2D(uSnT,w*.21),t2=texture2D(uSnT,w*.047+.3);float q=t.b,pn=t2.b*.55+q*.45,g=0.;sn=normalize(Ng+vec3(t.r*2.-1.,0.,t.g*2.-1.)*.52*exp(-D*.010)+vec3(t2.r*2.-1.,0.,t2.g*2.-1.)*.24*exp(-D*.003));
+#if defined(ROAD)||defined(MARKING)
+float mr=min(length(vec2(w.y-775.,max(max(-165.-w.x,w.x-190.),0.))),length(vec2(w.x+20.,max(max(590.-w.y,w.y-775.),0.))))+(t2.b-.5)*1.1+(q-.5)*.35;   // 新潟の消雪パイプの道までの距離
+#endif
 #if defined(ROAD)
 if(vM>0.){float hw=vM,a=abs(vU.x),m=hw>9.?1.5:0.,l2=(hw-m-.6)*.5,c1=m+.25+l2*.5,q1=texture2D(uNoise,vec2(vU.y*.021,vU.x*.16)).r,q2=texture2D(uNoise,vec2(vU.y*.11,vU.x*.7+.3)).r;
 #ifdef STAIN
@@ -301,9 +304,12 @@ float tr=1.-smoothstep(.17,.40,abs(lc-.77)+(q2-.5)*.22),ed=smoothstep(hw-.9,hw-.
 k=1.-tr*clamp(.55+1.1*(q1*.6+q2*.4-.3),0.,1.);k*=mix(1.,smoothstep(.27,.36,pn),.8);k=max(k,ed);g=(1.-ed)*(.10+.55*tr)*(.5+q2);
 #endif
 }else{k=smoothstep(.36,.52,pn);g=.32;}
+#ifndef STAIN
+{float mk=smoothstep(3.0,3.6,mr);k*=mk;g=max(g,(1.-smoothstep(.5,1.,mk))*.7);}   // 交差する道も、水でとけた所は雪がない
+#endif
 sa=mix(sa,vec3(.46,.455,.46),clamp(g,0.,1.));th=.07;
 #elif defined(MARKING)
-k=smoothstep(.44,.52,pn);sa*=.95;th=.02;
+k=smoothstep(.34,.42,pn)*smoothstep(3.0,3.6,mr);sa=mix(sa,vec3(.46,.455,.46),.10);th=.03;   // 道の雪と同じ色にして、線だけが浮いて見えないようにする
 #elif defined(GRASS)
 k=1.-.75*smoothstep(.50,.72,b.b+(.44-pn)*1.1)*exp(-D*.03);   // 草の先が少しのぞく
 #elif defined(PATTERN)

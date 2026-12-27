@@ -8,7 +8,7 @@ GREEN="for(const n of nodes)if(n.sig){const a=n.arms.find(a=>Math.abs(Math.cos(a
 BUS="for(let n=0;n<3600;n++){tick(1/30);if(cars.some(c=>c.on&&c.type==='bus'&&c.x>me.x&&c.x-me.x<10&&c.z<me.z-13&&c.z>me.z-30))break}"  # 赤い2階建てバスが来るまで待つ
 P={'tokyo':('T',2,"teleport(-62,225,0);",'',4),'london':('L',1,"teleport(-363.5,66,PI);",BUS,3),'washington':('D',0,"teleport(330,-91,PI/2);",'',4),
    'niigata':('N',1,"teleport(33,777,-PI/2);",GREEN,24),'shanghai':('S',2,"teleport(672,363,PI/2);",GREEN,24),
-   'balka':('B',1,"teleport(70,-732.5,1.6);",'',6),'snow':('N',0,"teleport(33,777,-PI/2);",GREEN,24)}
+   'balka':('B',1,"teleport(70,-732.5,1.6);",'',6),'snow':('N',0,"teleport(-96,773,PI/2);",GREEN,24)}
 want=sys.argv[1:] or list(P)
 J=[{'f':'ph_'+n,'n':P[n][4],'js':"selectTown('%s');start();setTime(%d,true);%s%s%s%s"%(P[n][0],P[n][1],P[n][2],HIDE,P[n][3],GO)} for n in want]
 for w in(0,1):
