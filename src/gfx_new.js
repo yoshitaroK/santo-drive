@@ -4,7 +4,11 @@
 /* 遠くの山並み：方角と高さから絵を引き、その時間の日ざしで照らして、かすみをかける */
 const MTNF=`uniform sampler2D mA,mB;uniform float uTod;
 vec3 mtn(vec3 d,vec3 c,float lod){if(uMtn<.002||d.y>.205||d.y<-.02)return c;float el=asin(d.y)*57.29578;vec2 u=vec2(atan(d.x,-d.z)/6.28318+.5,(max(el,-.1)+.35)/12.);vec4 a=textureLod(mA,u,lod);if(a.a<.004)return c;vec4 b=textureLod(mB,u,lod);
-float sh=uTod<.5?b.r:uTod<1.5?b.g:b.b;sh*=sh;vec3 al=g2l(a.rgb);float sn=smoothstep(.20,.55,al.g);al=mix(al*vec3(.80,.74,.86),al,sn);vec3 L=al*(uSunC*sh*(uTod>.5&&uTod<1.5?1.25:1.)+shI(vec3(0.,.9,.2))*.95)*.31831;
+float sh=uTod<.5?b.r:uTod<1.5?b.g:b.b;sh*=sh;vec3 al=g2l(a.rgb);float sn=smoothstep(.20,.55,al.g);al=mix(al*vec3(.80,.74,.86),al,sn);
+#ifdef SNOW
+al=mix(al,vec3(.74,.77,.82)*(.55+.9*smoothstep(.02,.30,al.g)),uSnw*mix(.62,.92,smoothstep(1.,5.,el)));   // 山も雪をかぶる
+#endif
+vec3 L=al*(uSunC*sh*(uTod>.5&&uTod<1.5?1.25:1.)+shI(vec3(0.,.9,.2))*.95)*.31831;
 float D=(b.a-.35)*32308.+3000.,f=1.-exp(-D*(uTod<.5?.000040:uTod<1.5?.000046:.00007)*(1.25-.55*smoothstep(0.,5.,el)));vec3 hz=skyC(normalize(vec3(d.x,.13,d.z)),5.)*(uTod<.5?vec3(.80,.90,1.02):vec3(.92,.90,.98));return mix(c,mix(L,hz,max(f,smoothstep(.5,-.15,el)*.55)),a.a*uMtn);}`;
 /* 水田：鏡のような水面、泥、苗の列。uv=田んぼの中の位置(m)、色=(幅/200,奥行/200,種類)、aTint=番号、aEm=列の向き */
 const PADF=`varying vec3 w,k;varying vec2 q;varying float id,dr;
@@ -24,8 +28,18 @@ vec3 H=normalize(V+uSunD);float nh=max(dot(n,H),0.);c+=uSunC*min(dgx(nh,.018+.05
 if(ty<1.75){float s=dr>.5?p.x:p.y,l=dr>.5?p.y:p.x,x=s/.30,fw=max(fwidth(x),.001),hg=ty<.5?.13:.34,hw=ty<.5?.20:.52;float co=(lineI(x+hw*.5+fw*.5+.0,hw)-lineI(x+hw*.5-fw*.5,hw))/fw;
 float y=l/.1714,fy=max(fwidth(y),.001),cy=(lineI(y+.3+fy*.5,.6)-lineI(y+.3-fy*.5,.6))/fy;co*=mix(cy,.75,.35);float ct=min(length(V.xz)/max(V.y,.006),60.),ac=abs(dr>.5?V.x:V.z)/max(length(V.xz),.01);
 float g1=ty<.5?.055:.5,cv=1.-exp(-(co*(ty<.5?.75:1.9)+hg*ct*(.05+.75*ac)*g1));cv=min(cv,ty<.5?.50:.965);cv*=smoothstep(.18,.38,ed)*(ty<.5?smoothstep(RICE_R*.55,RICE_R*.98,D):mix(.75,1.,smoothstep(RICE_R*.55,RICE_R*.98,D)));
-float wv=texture2D(uNoise,p*.016+t*vec2(.012,.007)).r,vn=texture2D(uNoise,p*.045+id*.7).r;vec3 gr=(ty<.5?vec3(.118,.205,.036):mix(vec3(.105,.215,.026),vec3(.165,.285,.042),vn))*(.72+.5*wv)*(.8+.4*vn);float bk=pow(max(dot(-V,uSunD),0.),3.);
+float wv=texture2D(uNoise,p*.016+t*vec2(.012,.007)).r,vn=texture2D(uNoise,p*.045+id*.7).r;vec3 gr=(ty<.5?vec3(.118,.205,.036):mix(vec3(.105,.215,.026),vec3(.165,.285,.042),vn))*(.72+.5*wv)*(.8+.4*vn);
+#ifdef SNOW
+gr=mix(gr,vec3(.36,.27,.14)*(.6+.8*vn),snM(p));cv*=1.-.45*snM(p);   // 冬の田んぼ：刈ったあとの株
+#endif
+float bk=pow(max(dot(-V,uSunD),0.),3.);
 vec3 gl=gr*(amb*.78+uSunC*sh*(.30+.45*max(uSunD.y,0.)+bk*1.3))*.31831+sk*(ty<.5?.03:.05)*F;c=mix(c,gl,cv);}
+#ifdef SNOW
+{float sk=snM(p);if(sk>.002){vec4 s1=texture2D(uSnT,p*.21),s2=texture2D(uSnT,p*.037+id*.7);float pn=s2.b*.66+s1.b*.34+.16*smoothstep(1.6,.1,ed),k=smoothstep(.335,.385,pn)*sk;vec3 sn=normalize(vec3((s1.r*2.-1.)*.42,1.,(s1.g*2.-1.)*.42)),sa=vec3(.82,.84,.87)*(.93+.10*s1.b);
+if(ty<1.75){float s=dr>.5?p.x:p.y,l=dr>.5?p.y:p.x,x=s/.30,y=l/.1714,fx=max(fwidth(x),.001),fy=max(fwidth(y),.001),a=(lineI(x+.22+fx*.5,.44)-lineI(x+.22-fx*.5,.44))/fx,b=(lineI(y+.3+fy*.5,.6)-lineI(y+.3-fy*.5,.6))/fy,e=clamp(a*mix(b,.6,.3)*smoothstep(.2,.45,ed)*(.35+1.1*s1.a),0.,1.)*smoothstep(.62,.40,pn);
+sa=mix(sa,vec3(.30,.22,.12),e*.62);sn=normalize(sn+vec3(dr>.5?1.:0.,0.,dr>.5?0.:1.)*sin(x*6.2832)*.10/(1.+fx*6.));}   // 雪から出た株の列
+sa=mix(sa*.72,sa,smoothstep(.36,.46,pn));vec3 L=sa*(shI(sn)*vis+uBnc*.24*vis+lp+uSunC*max(dot(sn,uSunD),0.)*sh)*.31831;c=mix(c,L,k);}}
+#endif
 gl_FragColor=vec4(fogIt(min(c,vec3(60.)),w,D,V),1.);}`;
 const PADV=`attribute vec3 color;attribute float aEm,aTint;varying vec3 w,k;varying vec2 q;varying float id,dr;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;k=color;q=uv;id=aTint;dr=aEm;gl_Position=projectionMatrix*viewMatrix*p;}`;
 /* 川：海と同じ波に、街の明かりの映り込みを縦に流して足す */

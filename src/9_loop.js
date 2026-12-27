@@ -45,7 +45,7 @@ function tick(dt){U.uTime.value+=dt;
   // 時間帯の切り替え：いったん暗くしてから新しい光に替える
   if(timeT<1){const o=timeT;timeT=min(1,timeT+dt/.8);if(o<.42&&timeT>=.42){applyTime(timeIdx);cullT=0}fade=timeT<.42?1-timeT/.42:timeT<.5?0:(timeT-.5)/.5}else fade=1;
   if(!menuOpen){const n=dt>.02?3:2;for(let i=0;i<n;i++)RIDE[ride].step(dt/n);if(!isFinite(me.x+me.z+me.h))goTown(curTown||'T');if(ride==='fight')stepBattle(dt)}
-  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);stepShips(dt);moveCam(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
+  stepCars(dt);stepPeds(dt);drawCars();drawPeds();drawSignals();RIDE[ride].draw(dt);stepShips(dt);moveCam(dt);stepSnow(dt);townLight();drawRice();if(!menuOpen){hud(dt);stepOffer(dt)}engine(dt);cull(dt);
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
@@ -73,10 +73,10 @@ async function boot(saved){
   M.paveT=gr('brickp','vec2(.35)',{PATTERN:1,PUD:'.45'},po(1));M.paveL=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.45'},po(1));M.paveD=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'},po(1));
   M.curb=gr('conc','vec2(.6)',{},po(1));M.road=gr('asph','vec2(.263)',{ROAD:1,PUD:'1.',DMP:'1.',NK:'.8',ROU:'.86'},po(1));M.mark=gr('asph','vec2(.263)',{MARKING:1,PUD:'1.',DMP:'1.',NK:'.5',ROU:'.86'},po(3));
   M.rtext=mat('ground',[...G.asph,rt],{SCL:'vec2(.263)',NK:'.5',ROU:'.86',PUD:'1.',DMP:'1.',WETTABLE:1,MARKING:1,DECAL:1},po(4));
-  newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
+  newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.propI=SNOW?mat('prop',[],{NOSN:1}):M.prop;M.car=mat('car');const lt=leafTex();M.leaf=mat('leaf',[lt],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
   await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();await step(76,'砂漠に砂丘を積んでいます');reseed('B');balka();{const sd=seed;reseed('port');ports();seed=sd}
-  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt);initEnv();initPost();makeSky(im);makeSnow();reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();

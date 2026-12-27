@@ -13,6 +13,9 @@ function noiseTex(){const S=256,d=new Uint8Array(S*S*4),lay=[];for(const n of[8,
   const t=new T.DataTexture(d,S,S,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const SKYF=`uniform sampler2D sA;uniform float sAz,sNight;uniform vec3 sMul,sDisk;
 vec3 skyC(vec3 d,float lod){float el=asin(clamp(d.y,0.,1.))/1.5708;vec2 u=vec2((atan(d.x,-d.z)-sAz)/6.28318+.5,clamp(el,.004,.996));vec3 t=pow(textureLod(sA,u,lod).rgb,vec3(2.2));vec3 c=4.*t/(1.-min(t,vec3(.985)))*sMul;if(sNight>.5)c=mix(vec3(dot(c,vec3(.33))),c,.55);
+#ifdef SNOW
+if(uWx.w>.001){vec2 p=d.xz/(max(d.y,0.)+.22);float n=textureLod(uNoise,p*.045+uTime*.0007,lod).r*.62+textureLod(uNoise,p*.13-uTime*.0011+.4,lod).r*.38,g=max(dot(d,uSunD),0.);vec3 cl=uWx.rgb*(.62+.80*n)*(1.12-.20*max(d.y,0.))+uSunC*(.10*pow(g,24.)+.035*pow(g,3.))*(.5+n);c=mix(c,cl,uWx.w*clamp(.80+.55*(n-.38),0.,1.));}
+#endif
 float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*smoothstep(.05,.30,d.y));}`+MTNF;
 const skyT={};
 function makeSky(im){for(const q of TIMES){const t=new T.Texture(im['sky_'+q.k]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;skyT[q.k]=t}
@@ -20,7 +23,11 @@ function makeSky(im){for(const q of TIMES){const t=new T.Texture(im['sky_'+q.k])
   const u={...U,mA:mt_('mtA'),mB:mt_('mtB'),sA:{value:null},sAz:{value:0},sNight:{value:0},sMul:{value:V3(1,1,1)},sDisk:{value:V3()}};sky.u=u;
   skyM=new T.Mesh(new T.SphereGeometry(2000,32,18),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}',
     fragmentShader:COMMON+SKYF+`varying vec3 d;void main(){if(uMir>.5){gl_FragColor=vec4(0.);return;}vec3 n=normalize(d);vec3 c=skyC(n,0.);float s=dot(n,uSunD);
-if(sNight>.5){float up=smoothstep(.05,.35,n.y);vec2 q=n.xz/(n.y+.35)*120.;vec2 i=floor(q),f=fract(q)-.5;float h=h21(i+3.1);c+=step(.976,h)*smoothstep(.13,0.,length(f))*(h-.97)*22.*up*vec3(.8,.9,1.);c+=sDisk*smoothstep(.99990,.99994,s)+vec3(.05,.06,.09)*pow(max(s,0.),260.);c+=vec3(.030,.021,.017)*exp(-max(n.y,0.)*6.);}
+if(sNight>.5){float up=smoothstep(.05,.35,n.y);vec2 q=n.xz/(n.y+.35)*120.;vec2 i=floor(q),f=fract(q)-.5;float h=h21(i+3.1);
+#ifdef SNOW
+up*=1.-uWx.w;
+#endif
+c+=step(.976,h)*smoothstep(.13,0.,length(f))*(h-.97)*22.*up*vec3(.8,.9,1.);c+=sDisk*smoothstep(.99990,.99994,s)+vec3(.05,.06,.09)*pow(max(s,0.),260.);c+=vec3(.030,.021,.017)*exp(-max(n.y,0.)*6.);}
 else c+=sDisk*smoothstep(.99990,.99996,s)+sDisk*.02*pow(max(s,0.),900.);c=mtn(n,c,0.);gl_FragColor=vec4(min(c,vec3(90.)),1.);}`}));skyM.renderOrder=-10;skyM.frustumCulled=false;skyM.layers.enable(1);scene.add(skyM);
   seaM=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:COMMON+SKYF+`varying vec3 w;void main(){vec3 v=w-cameraPosition;float D=length(v);v/=D;vec2 p=w.xz;float t=uTime;vec2 g=vec2(0.);float am=1.,fr=.012;for(int i=0;i<4;i++){float e=.5/256./fr*fr;vec2 q=p*fr+t*vec2(.013,.009)*(i==1||i==3?-1.:1.)*(1.+float(i)*.4);float a=texture2D(uNoise,q).r;g+=am*vec2(texture2D(uNoise,q+vec2(.006,0.)).r-a,texture2D(uNoise,q+vec2(0.,.006)).r-a);p=mat2(.8,.6,-.6,.8)*p;fr*=2.7;am*=.62;}
@@ -29,11 +36,11 @@ vec3 deep=(vec3(.018,.045,.052)*(shI(vec3(0.,1.,0.))+uSunC*max(uSunD.y,0.)))*.31
 c+=lampL(vec3(w.x,.3,w.z),vec3(0.,1.,0.))*F*.9;gl_FragColor=vec4(fogIt(min(c,vec3(60.)),w,D,-v),1.);}`});
   const add=(x,z,w,h,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),seaM);m.position.set(x,y,z);m.layers.enable(1);scene.add(m);seaMeshes.push(m);return m};sky.sea=add(0,0,5200,5200,-2.7);makeWater(im);
   for(const p of pools)add((p[0]+p[2])/2,(p[1]+p[3])/2,p[2]-p[0],p[3]-p[1],.3)}
-function applyTime(i){const q=TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el*PI/180;U.uSunD.value.set(sin(A)*cos(el),sin(el),-cos(A)*cos(el));U.uSunC.value.set(...q.sun);
-  u.sA.value=skyT[q.k];u.sAz.value=A;u.sNight.value=q.night;u.sMul.value.set(...q.mul);u.sDisk.value.set(...q.disk);J.sh.forEach((c,k)=>U.uSH.value[k].set(c[0]*q.mul[0],c[1]*q.mul[1],c[2]*q.mul[2]));
+function applyTime(i,keep){const q=wx>0?snowDay(TIMES[i],i,wx):TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el*PI/180;U.uSunD.value.set(sin(A)*cos(el),sin(el),-cos(A)*cos(el));U.uSunC.value.set(...q.sun);
+  u.sA.value=skyT[q.k];u.sAz.value=A;u.sNight.value=q.night;u.sMul.value.set(...q.mul);u.sDisk.value.set(...q.disk);J.sh.forEach((c,k)=>U.uSH.value[k].set(c[0]*q.mul[0],c[1]*q.mul[1],c[2]*q.mul[2]));if(SNOW)snowSH(i,wx);
   U.uBnc.value.set(...q.bnc);U.uFogC.value.set(...q.fog);U.uFogS.value.set(...q.fogS);U.uFogD.value=q.fd;U.uNight.value=q.night;U.uHead.value=q.head;U.uWet.value=q.wet;U.uLit.value=q.lit;U.uTod.value=i;
   const g=q.g;GRADE.ex=g.ex;GRADE.ae=g.ae;GRADE.bk=g.bk;GRADE.sat=g.sat;GRADE.lf.set(...g.lf);GRADE.gn.set(...g.gn);GRADE.vg=g.vg;GRADE.ray=g.ray;GRADE.sc.set(...g.sc);
-  if(glowM)glowM.uniforms.o.value=q.night*q.night*.55+q.night*.12;envT_=0}
+  if(glowM)glowM.uniforms.o.value=q.night*q.night*.55+q.night*.12;if(!keep)envT_=0}
 
 /* 遠くの海岸に見えるかすんだ街並み（5つの街を囲む輪）。新潟風の街の南と西は、海ではなく田んぼの平野にする */
 const FAR={x:150,z:290,r:1290};

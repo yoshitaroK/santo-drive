@@ -1,13 +1,17 @@
 /* ============================================================
    光と質感のエンジン（空の写真で照らす・影・映り込み・仕上げの色）
    ============================================================ */
+/* 雪：日本時間の2027年1月3日が終わるまで、バルカ以外の街に雪を降らせて積もらせる。過ぎると自動で元の絵にもどる（雪のプログラムも入らない）。
+   アドレスの後ろに ?snow=1（雪）か ?snow=0（雪なし）を付けると、日にちに関係なく試せる。降る粒と空は 7a_snow.js */
+const SNOW_END=Date.UTC(2027,0,3,15),SNOWQ=(/[?&]snow=([01])/.exec(location.search)||[])[1],SNOW=SNOWQ?SNOWQ==='1':Date.now()<SNOW_END,SDEF=SNOW?'#define SNOW\n':'';
 const V2=(x=0,y=0)=>new T.Vector2(x,y),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),V4=(x=0,y=0,z=0,w=0)=>new T.Vector4(x,y,z,w);
 const U={uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0},uGlow:{value:new T.Color(1,.7,.4)},uTime:{value:0},
   uSunD:{value:V3(0,1,0)},uSunC:{value:V3(1,1,1)},uSH:{value:Array.from({length:9},()=>V3())},uBnc:{value:V3()},
   uEnv:{value:null},uEnvK:{value:1},uShS:{value:null},uShSM:{value:new T.Matrix4()},uShD:{value:null},uShDM:{value:new T.Matrix4()},uShT:{value:V4()},
   uVis:{value:null},uLamp:{value:null},uReg:{value:V4(0,0,1/400,0)},uRefl:{value:null},uReflM:{value:new T.Matrix4()},uReflK:{value:0},
   uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375},
-  uMirY:{value:.06},uMir:{value:0},uMirS:{value:0},uMtn:{value:0},uTod:{value:0}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2
+  uMirY:{value:.06},uMir:{value:0},uMirS:{value:0},uMtn:{value:0},uTod:{value:0},
+  uSnw:{value:1},uSnT:{value:null},uWx:{value:V4()}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2／積もった雪の量／雪の表面の絵／雲の色と濃さ
 let renderer,maxAniso=1,GQ={shadow:4096,dyn:1024,msaa:4,ao:1,refl:.5,bloom:1,fxaa:1,env:128,tex:1024};
 const ASSET=window.ASSET||{};
 const loadImg=n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('image '+n));i.src=ASSET[n]});
@@ -32,7 +36,7 @@ function packGround(i,S,k){const ta=imgTex(i),o={type:T.UnsignedByteType,generat
   const b=RT(S,S,o);blit(PM(`uniform sampler2D a;float H(vec2 p){return dot(texture2D(a,p).rgb,vec3(.33));}
 void main(){float e=1./${S}.;vec2 g=vec2(H(v+vec2(e,0.))-H(v-vec2(e,0.)),H(v+vec2(0.,e))-H(v-vec2(0.,e)))*${k.toFixed(1)};vec3 n=normalize(vec3(-g,1.));gl_FragColor=vec4(n.xy*.5+.5,H(v),1.);}`,{a:{value:ta}}),b);return[ta,b.texture]}
 
-const COMMON=`
+const COMMON=SDEF+`
 precision highp sampler2D;precision highp samplerCube;precision highp sampler2DShadow;
 uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS,uMtn;
 uniform vec3 uCar,uGlow,uSunD,uSunC,uSH[9],uBnc,uFogC,uFogS;uniform vec2 uDir;uniform vec4 uReg,uShT;
@@ -63,8 +67,12 @@ if(uMtn>0.)D*=1.+uMtn*smoothstep(430.,640.,p.x)*step(p.x,930.)*smoothstep(150.,2
 float f=1.-exp(-D*uFogD*clamp(hf,0.,1.4));float s=max(dot(-V,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(c,fc,f);}
 vec2 envB(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,1.04,-.04);vec4 q=r*c0+c1;float a=min(q.x*q.x,exp2(-9.28*nv))*q.x+q.y;return vec2(-1.04,1.04)*a+q.zw;}
 float dgx(float nh,float a){float a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d+1e-5);}
+#ifdef SNOW
+uniform float uSnw;uniform vec4 uWx;uniform sampler2D uSnT;
+float snM(vec2 p){return uSnw*smoothstep(-475.,-390.,p.y);}   // 雪のある所（北のバルカの手前でなくなる）
+#endif
 `;
-const VERT=`
+const VERT=SDEF+`
 uniform sampler2D tC;
 #ifdef RICE
 uniform float uTime;
@@ -117,7 +125,7 @@ if(aTint>.5)vC*=instanceColor;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 /* 表面の種類ごとの処理 → 最後に共通の光の計算 */
-const FRAG=(body)=>COMMON+`
+const FRAG=(body,sn='')=>COMMON+`
 varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;uniform sampler2D tA,tB,tC;
 #ifdef LEAF
 varying float vSd;
@@ -132,7 +140,22 @@ if(!gl_FrontFacing)Ng=-Ng;
 vec3 N=Ng,alb=vC,em=vec3(0.);float ro=.82,me=0.,ao=1.,cc=0.,wet=0.,trans=0.,sN=1.,spK=1.,gM=0.;vec3 gC=vec3(0.);float gF=.05;
 if(vP.y<-900.)discard;
 ${body}
-float nv=max(dot(N,V),.02),ndl=dot(N,uSunD);float vis=skyVis(vP,Ng);
+#ifdef SNOW
+float vis=skyVis(vP,Ng),gli=0.;
+${sn?`{float sK=snM(vP.xz);if(sK>.002){float k=0.,th=.05;vec3 sa=vec3(.82,.84,.87),sn=Ng;
+${sn}
+k*=sK*smoothstep(.03,.14,vis);   // 屋根や高架の下には積もらない
+#ifndef FLATSN
+if(uPass<.5&&D<70.){vec3 dx=dFdx(vP),dy=dFdy(vP),r1=cross(dy,sn),r2=cross(sn,dx);float dt=dot(dx,r1);sn=normalize(abs(dt)*sn-sign(dt)*(dFdx(k)*r1+dFdy(k)*r2)*th*exp(-D*.05)+sn*1e-9);}   // 雪のふちに厚みを出す
+#endif
+alb=mix(alb,sa*(.90+.10*k),k);N=normalize(mix(N,sn,k));ro=mix(ro,.86,k);spK=mix(spK,.55,k);me*=1.-k;cc*=1.-k;gM*=1.-k;wet*=1.-k;trans*=1.-k;em*=1.-k*.85;ao=mix(ao,max(ao,.9),k);
+if(uPass<.5&&D<26.&&k>.5){float c=exp2(floor(log2(max(D,1.5))))*.0045;vec2 g=mod(floor(vP.xz/c),601.)+floor(V.xz*31.)*7.;gli=step(.9978,fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453))*(1.-smoothstep(14.,26.,D))*k;}   // きらめき
+}}`:''}
+#endif
+float nv=max(dot(N,V),.02),ndl=dot(N,uSunD);
+#ifndef SNOW
+float vis=skyVis(vP,Ng);
+#endif
 float sh=(max(ndl,trans)>0.&&uSunC.x>.001)?shadow(vP,Ng,dot(Ng,uSunD))*sN:0.;
 vec3 F0=mix(vec3(.04),alb,me),dif=alb*(1.-me);
 vec3 amb=shI(N)*vis*mix(1.,.86,1.-vis)+uBnc*(.62-.38*N.y)*(.35+.65*vis);
@@ -145,6 +168,9 @@ if(sh>0.&&ndl>0.){vec3 F=F0+(1.-F0)*pow(1.-vh,5.);float k=a*.5;Lo+=uSunC*ndl*sh*
 vec3 R=reflect(-V,N);float so=clamp(mix(vis,1.,.25)+R.y*.35,0.,1.)*ao;
 if(spK>0.&&ro<.75){vec2 eb=envB(ro,nv);Lo+=textureLod(uEnv,R,ro*5.4).rgb*(F0*eb.x+eb.y)*so*spK;}else Lo+=shI(R)*.31831*(F0*envB(ro,nv).x+envB(ro,nv).y)*so*spK*.7;
 if(cc>0.){float f=.04+.96*pow(1.-nv,5.);vec3 rc=textureLod(uEnv,R,.15).rgb;Lo=Lo*(1.-f*cc)+rc*f*cc*mix(.35,1.,so);if(sh>0.&&ndl>0.)Lo+=uSunC*ndl*sh*min(dgx(nh,.012),220.)*.012*cc;}
+#ifdef SNOW
+if(gli>0.)Lo+=gli*(uSunC*max(ndl,0.)*sh*.55+lampL(vP,Ng)*1.6+headL(vP,N)*1.2);
+#endif
 if(gM>0.){vec3 Rg=normalize(R);float f=gF+(1.-gF)*pow(1.-nv,5.);vec3 rr=textureLod(uEnv,Rg,.3).rgb;float sg=sh>0.&&ndl>0.?min(dgx(nh,.02),160.)*.03*sh:0.;Lo=mix(Lo,gC*(1.-f)+rr*f*mix(.45,1.,so)+uSunC*sg,gM);}
 Lo+=em;
 #ifdef WETTABLE
@@ -248,10 +274,48 @@ ao=.55+.45*smoothstep(0.,1.0,vL.y);{float r=1.-clamp(dot(Ng,V),0.,1.);em+=(vec3(
 alb*=.70+.60*d1;spK=.8;if(id<=3.){ro=.86;spK=.5;}else if(id==4.){ro=.42+.2*d1;}else if(id==5.){ro=.06;cc=1.;}else if(id==6.){ro=.6;}else{ro=.30+.22*d1;me=.65;}if(vE>0.)em+=vC*vE*mix(.4,3.,uNight);`,
 ped:`vec4 A=texture2D(tA,vU);if(A.a<.4)discard;alb=g2l(A.rgb)*vC;ro=.78;ao=.55+.45*smoothstep(0.,1.2,vL.y);spK=.6;`
 };
+/* 雪の積もりかた（種類ごと）。k=おおわれた割合、sa=雪の色、sn=雪の面の向き、th=厚み(m) */
+const SNF=(()=>{const T1=(p,s='.23')=>`vec4 t=texture2D(uSnT,(${p})*${s});`,BP='sn=normalize(Ng+vec3(t.r*2.-1.,0.,t.g*2.-1.)*.42*exp(-D*.012));',
+  DR='{float h=.17+.30*max(0.,t.b-.36);k=max(k,(1.-smoothstep(h-.03,h+.03,vP.y))*step(-.02,vP.y)*(1.-smoothstep(.3,.6,abs(Ng.y))));}',   // 壁の根元にたまった雪
+  top=(a,b,n)=>`k=smoothstep(${a},${b},Ng.y+(t.b-.5)*${n});`;
+ return{
+ solid:T1('vL.xz+vL.y*.31')+BP+top('.32','.70','.5')+DR,
+ prop:T1('vL.xz+vL.y*.31','.31')+BP+top('.36','.74','.5')+DR+'th=.03;',
+ facade:T1('vec2(dot(vP,Tn),vP.y)')+BP+'k=smoothstep(.30,.62,Bb.g*2.-1.+(t.b-.5)*.4)*(1.-gM)*(1.-smoothstep(60.,160.,D));'+DR+'th=.02;',
+ shop:T1('vP.xz')+DR+'k*=1.-gM;th=.02;',
+ roof:T1('vP.xz','.21')+`float q=texture2D(uNoise,vP.xz*.043).r;sn=normalize(mix(Ng,N,.16)+vec3(t.r*2.-1.,0.,t.g*2.-1.)*.30);k=smoothstep(.26,.36,q*.55+t.b*.45)*smoothstep(.02,.34,vU.y+(t.b-.5)*.6)*smoothstep(.2,.5,Ng.y);th=.09;`,
+ hedge:T1('vec2(vP.x+vP.z,vP.y)','.5')+BP+'k=smoothstep(.22,.70,Ng.y*.95+(ao-.55)*.9+(t.b-.5)*.35);',
+ vinyl:T1('vP.xz+vP.y*.4')+BP+'k=smoothstep(.62,.92,Ng.y+(t.b-.5)*.9)*.9;',
+ rice:'alb=mix(alb,vec3(.40,.29,.15)*(.6+.8*h21(floor(vP.xz*7.))),sK);trans*=.3;',
+ leaf:`vec3 o=normalize(vN);`+T1('vL.xz+vL.y*.7','.55')+`if(vM>.5){k=smoothstep(-.05,.62,o.y*.8+(t.b-.5)*1.5+(ao-.7)*.55)*.95;sn=normalize(o+vec3(t.r-.5,.25,t.g-.5));sa*=.72+.28*ao;alb*=mix(vec3(1.),vec3(.70,.70,.66),sK);}else k=smoothstep(.12,.6,Ng.y+(t.b-.5)*.7);th=.0;`,
+ car:T1('vL.xz','.37')+BP+'float f=Ng.y+(t.b-.5)*.26;k=id==1.?smoothstep(.80,.93,f):id==2.?smoothstep(.955,.99,f):id==3.?0.:smoothstep(.90,.98,f)*.7;th=.02;',
+ ped:T1('vL.xz','.9')+BP+'k=smoothstep(.55,.92,Ng.y+(t.b-.5)*.5)*.55;th=.0;',
+ ground:`vec4 t=texture2D(uSnT,w*.21),t2=texture2D(uSnT,w*.047+.3);float q=t.b,pn=t2.b*.55+q*.45,g=0.;sn=normalize(Ng+vec3(t.r*2.-1.,0.,t.g*2.-1.)*.52*exp(-D*.010)+vec3(t2.r*2.-1.,0.,t2.g*2.-1.)*.24*exp(-D*.003));
+#if defined(ROAD)
+if(vM>0.){float hw=vM,a=abs(vU.x),m=hw>9.?1.5:0.,l2=(hw-m-.6)*.5,c1=m+.25+l2*.5,q1=texture2D(uNoise,vec2(vU.y*.021,vU.x*.16)).r,q2=texture2D(uNoise,vec2(vU.y*.11,vU.x*.7+.3)).r;
+#ifdef STAIN
+k=smoothstep(hw-1.05,hw-.45,a+(t2.b-.5)*1.1+(q-.5)*.35+(q1-.5)*.7);g=(1.-smoothstep(.5,1.,k))*.7;   // 消雪パイプの道：水でとけて、ふちにだけ残る
+#else
+float lc=hw>6.4?min(abs(a-c1),abs(a-c1-l2)):hw>2.6?abs(a-hw*.5-.1):a;lc+=(q1-.5)*.42;
+float tr=1.-smoothstep(.17,.40,abs(lc-.77)+(q2-.5)*.22),ed=smoothstep(hw-.9,hw-.3,a+(q2-.5)*.7);
+k=1.-tr*clamp(.55+1.1*(q1*.6+q2*.4-.3),0.,1.);k*=mix(1.,smoothstep(.27,.36,pn),.8);k=max(k,ed);g=(1.-ed)*(.10+.55*tr)*(.5+q2);
+#endif
+}else{k=smoothstep(.36,.52,pn);g=.32;}
+sa=mix(sa,vec3(.46,.455,.46),clamp(g,0.,1.));th=.07;
+#elif defined(MARKING)
+k=smoothstep(.44,.52,pn);sa*=.95;th=.02;
+#elif defined(GRASS)
+k=1.-.75*smoothstep(.50,.72,b.b+(.44-pn)*1.1)*exp(-D*.03);   // 草の先が少しのぞく
+#elif defined(PATTERN)
+k=smoothstep(.28,.37,pn);sa=mix(sa,sa*.84,smoothstep(.58,.36,pn));
+#else
+k=smoothstep(.20,.29,pn);
+#endif
+k*=smoothstep(.22,.60,Ng.y+(q-.5)*.3);`}})();
 let wht;
 function mat(kind,maps=[],defs={},o={}){if(!wht){wht=new T.DataTexture(new Uint8Array([255,255,255,255]),1,1,T.RGBAFormat);wht.needsUpdate=true}
   const D={...defs};if(GQ.fast)D.FAST=1;
-  const m=new T.ShaderMaterial({uniforms:{...U,tA:{value:maps[0]||wht},tB:{value:maps[1]||wht},tC:{value:maps[2]||wht},...(o.u||{})},defines:D,vertexColors:true,vertexShader:VERT,fragmentShader:FRAG(SURF[kind])});const{u,...r}=o;Object.assign(m,r);return m}
+  const m=new T.ShaderMaterial({uniforms:{...U,tA:{value:maps[0]||wht},tB:{value:maps[1]||wht},tC:{value:maps[2]||wht},...(o.u||{})},defines:D,vertexColors:true,vertexShader:VERT,fragmentShader:FRAG(SURF[kind],SNOW&&!D.NOSN?SNF[kind]:'')});const{u,...r}=o;Object.assign(m,r);return m}
 
 /* ---------- 影・空の見え方・街灯の光（街の中を移動したときだけ作り直す） ---------- */
 const shCamS=new T.OrthographicCamera(-1,1,1,-1,1,2400),shCamD=new T.OrthographicCamera(-1,1,1,-1,1,300),topCam=new T.OrthographicCamera(-200,200,200,-200,1,400);
