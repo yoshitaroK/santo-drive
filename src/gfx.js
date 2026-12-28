@@ -1,9 +1,10 @@
 /* ============================================================
    光と質感のエンジン（空の写真で照らす・影・映り込み・仕上げの色）
    ============================================================ */
-/* 雪：日本時間の2027年1月3日が終わるまで、バルカ以外の街に雪を降らせて積もらせる。過ぎると自動で元の絵にもどる（雪のプログラムも入らない）。
+/* 雪：SNOW_END の時刻まで、バルカ以外の街に雪を降らせて積もらせる。過ぎると自動で元の絵にもどる（雪のプログラムも入らない）。
+   いまは 0 ＝ 雪なし。また降らせるときは、終わりの時刻を入れる。例：日本時間の2028年1月3日が終わるまでなら Date.UTC(2028,0,3,15)
    アドレスの後ろに ?snow=1（雪）か ?snow=0（雪なし）を付けると、日にちに関係なく試せる。降る粒と空は 7a_snow.js */
-const SNOW_END=Date.UTC(2027,0,3,15),SNOWQ=(/[?&]snow=([01])/.exec(location.search)||[])[1],SNOW=SNOWQ?SNOWQ==='1':Date.now()<SNOW_END,SDEF=SNOW?'#define SNOW\n':'';
+const SNOW_END=0,SNOWQ=(/[?&]snow=([01])/.exec(location.search)||[])[1],SNOW=SNOWQ?SNOWQ==='1':Date.now()<SNOW_END,SDEF=SNOW?'#define SNOW\n':'';
 const V2=(x=0,y=0)=>new T.Vector2(x,y),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),V4=(x=0,y=0,z=0,w=0)=>new T.Vector4(x,y,z,w);
 const U={uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0},uGlow:{value:new T.Color(1,.7,.4)},uTime:{value:0},
   uSunD:{value:V3(0,1,0)},uSunC:{value:V3(1,1,1)},uSH:{value:Array.from({length:9},()=>V3())},uBnc:{value:V3()},
