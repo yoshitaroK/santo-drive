@@ -19,8 +19,8 @@ function groundAndRoads(){
       for(const p of sl)g.v(p[0],0,p[1],0,1,0,p[0]/9,p[1]/9,c);for(const f of T.ShapeUtils.triangulateShape(cc,[]))g.up(b+f[0],b+f[1],b+f[2]);
       const s=B('solid',(t.x0+t.x1)/2,(t.z0+t.z1)/2),w=lin(k==='T'?'#8e9296':k==='L'?'#8c8271':k==='S'?'#a09a8e':'#b7ae9b'),w2=tint(k==='L'?'#4c463d':'#4b5357',1),n=sl.length;let ar=0;for(let i=0;i<n;i++){const a=sl[i],q=sl[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
       for(let i=0;i<n;i++){let a=sl[i],q=sl[(i+1)%n];if(ar>0)[a,q]=[q,a];const L=hypot(q[0]-a[0],q[1]-a[1]),m=max(1,round(L/3));
-        s.quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
-        for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3||inPort(x,z))continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}}}}
+        MTG(s,k==='L'||k==='D'||k==='S'?'ashlar':'conc').quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
+        for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3||inPort(x,z))continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}MTG(s)}}}
   // 一段高い歩道・縁石・車道
   for(const e of edges)e.cut=e.sw<1.3||e.ring?[]:[0,1].filter(i=>e.cw[i]).map(i=>({end:i,s:i?e.len-e.tr[1]-2.3:e.tr[0]+2.3,h:1.6}));
   for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=TOWN[e.t]?e.t:{TL:'T',TN:'T',NS:'S',LB:'L'}[e.t]||'D';cur=k;e.st=st;
@@ -63,15 +63,17 @@ function groundAndRoads(){
         else if(two&&a.n.sig){const lw=(e.w/2-m-.5)/2,o1=m+.2+lw/2,o2=o1+lw,tn=TOWN[e.t].side;decal(tn<0?'rt':'lt',...at(v0+6,o1*sd),1.3,4);decal('up',...at(v0+6,o2*sd),1.3,4)}
         if(e.t==='L'&&e.cw[end]&&e.cls===3)decal('look',...at(e.tr[end]+6.6,lane),2.6,1);
         if(e.t==='T'&&e.cls>=2&&e.len>60){const p=at(e.len/2-4,two?(m+.2+(e.w/2-m-.5)/4)*sd:lane);decal(e.cls===3?'n40':'n30',...p,1.7,3.6)}}}
-    if(e.med){const s=B('solid',q.x,q.z);const pts=new Poly(P.sub(s0+1,s1-1)),h=pts.at(pts.len/2);s.box(h.x,.06,h.z,e.med,.22,pts.len,atan2(h.dx,h.dz),lin('#b9b7b0'))}}
+    if(e.med){const s=MTG(B('solid',q.x,q.z),'conc');const pts=new Poly(P.sub(s0+1,s1-1)),h=pts.at(pts.len/2);s.box(h.x,.06,h.z,e.med,.22,pts.len,atan2(h.dx,h.dz),lin('#b9b7b0'));MTG(s)}}
   // マンホール
   for(const e of edges)if(TOWN[e.t]&&e.len>30&&e.t!=='D'&&e.t!=='N'&&e.t!=='B')for(let i=0;i<2;i++){const s=rr(e.tr[0]+8,e.len-e.tr[1]-8),p=e.poly.at(s),o=rr(-.3,.3)*e.w;cur=e.t;manhole(e,s,o)}
   for(const e of edges)if(TOWN[e.t]){cur=e.t;roadBits(e)}
 }
 
 const FK={ribbon:.8,balcony:.82,stucco:.85,stone:.86,arch:.86,punch:.95};
+/* 建物ごとの色。石としっくいは、材質の絵にもう色があるので、うすめる */
+const tintF=o=>{const k=lin(o.tint||'#ffffff'),m=/^(ston|arch|stuc)/.test(o.fac)?.6:0,q=(k[0]+k[1]+k[2])/3;return k.map(v=>lerp(v,q,m))};
 /* 建物1つ。正面はローカルの +z 側 */
-function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,k=lin(o.tint||'#ffffff').slice(),fk=FK[o.fac]||1;k.forEach((v,i)=>k[i]=v*fk);const kb=k;
+function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,fk=FK[o.fac]||1,k=tintF(o).map(v=>v*fk),kb=k;
   const g0=o.shop!==undefined?4:0,y1=y0+h,nf=max(1,round((h-g0)/fl));
   const face=(a,b,len,front)=>{const u=floor(rnd()*4)/4,v=floor(rnd()*4)/4,n=max(1,round(len/bay))/4,b0=front&&g0?y0+g0:y0,nv=max(1,front?nf:round(h/fl)),sd=rnd()*.98+.01,em=floor(len/n*12.5)+(y1-b0)/nv/8,K=front&&g0?k:kb,
       q=(t0,t1,ya,yb,m)=>{const A=(t,y)=>P(lerp(a[0],b[0],t),lerp(a[1],b[1],t),y),f=(y1-b0);g.quad(A(t0,ya),A(t1,ya),A(t1,yb),A(t0,yb),K,[u+n*t0,v+nv/4*(ya-b0)/f,u+n*t1,v+nv/4*(yb-b0)/f],em,m)};
@@ -79,9 +81,11 @@ function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a
   face([-W,D],[W,D],w,1);face([W,D],[W,-D],d,o.shop2);face([W,-D],[-W,-D],w);face([-W,-D],[-W,D],d);
   if(g0){const l=P(-W,D+.02,0),q=P(W,D+.02,0);shopF([l[0],l[2]],[q[0],q[2]],y0,4,o.shop+(cur==='S'?16:0));
     const f=P(0,D+2.4,0);pool(f[0],f[2],w*.42,'#ffb871',.5,-c,s,.5)}
-  if(!o.noroof){const S=B('solid',x,z),rc=o.roofc||[.22,.22,.225];S.quad(P(-W,D,y1),P(W,D,y1),P(W,-D,y1),P(-W,-D,y1),rc)}
+  if(!o.noroof){const S=B('solid',x,z),rc=o.roofc||[.22,.22,.225];MTG(S,'flat').quad(P(-W,D,y1),P(W,D,y1),P(W,-D,y1),P(-W,-D,y1),rc);MTG(S)}
   if(!o.nosolid&&!MUTE){solid(x,z,w,d,r)}return P}
-const gable=(g,P,w,d,y,h,k,ov=.4,kw)=>{const W=w/2,D=d/2+ov;g.quad(P(-W,D,y-.15),P(W,D,y-.15),P(W,0,y+h),P(-W,0,y+h),k);g.quad(P(W,-D,y-.15),P(-W,-D,y-.15),P(-W,0,y+h),P(W,0,y+h),k);g.tri(P(W,d/2,y),P(W,-d/2,y),P(W,0,y+h),kw||k);g.tri(P(-W,-d/2,y),P(-W,d/2,y),P(-W,0,y+h),kw||k)};
+const gable=(g,P,w,d,y,h,k,ov=.4,kw,m='slate',mw='plaster')=>{const W=w/2,D=d/2+ov;MTG(g,m);g.quad(P(-W,D,y-.15),P(W,D,y-.15),P(W,0,y+h),P(-W,0,y+h),k);g.quad(P(W,-D,y-.15),P(-W,-D,y-.15),P(-W,0,y+h),P(W,0,y+h),k);MTG(g,mw);g.tri(P(W,d/2,y),P(W,-d/2,y),P(W,0,y+h),kw||k);g.tri(P(-W,-d/2,y),P(-W,d/2,y),P(-W,0,y+h),kw||k);MTG(g)};
+/* これから作る形の材質を決める。MTG(g,'slate')…作る…MTG(g) で元にもどす。名前の表は gfx_fac.js の MTI */
+function MTG(g,k){g.mt=k?MTI[k]:0;return g}
 
 /* 道の両側に建物を並べる */
 function row(t,e,k,st){const L=[];let s=e.tr[0]*.4,end=e.len-e.tr[1]*.4;
@@ -107,8 +111,8 @@ function tokyo(){cur='T';const t=TOWN.T;
   const H=n=>4+n*3.2;
   const big=o=>{const fac=o.fac=pick(['ribbon','glass','punch','tile','ribbon','balcony']);o.tint=pick(['#fff','#e9eef2','#f4ead9','#d9dde0','#ffe9da']);o.shop=floor(rnd()*8);const P=bld(o),S=B('solid',o.x,o.z),p=B('prop',o.x,o.z),{w,d,h,r}=o,at=(a,b)=>{const q=P(a,b,0);return[q[0],q[2]]};
     // 屋上：手すり壁、水タンク、空調、階段室
-    const gc=lin(pick(['#c9c8c2','#a9adb0','#b9b0a2']));for(const[a,b,ww,dd]of[[0,d/2-.15,w,.3],[0,-d/2+.15,w,.3],[w/2-.15,0,.3,d],[-w/2+.15,0,.3,d]]){const q=at(a,b);S.box(q[0],h-.05,q[1],ww+.06,1,dd+.06,r,gc)}
-    let q=at(-w*.2,-d*.22);S.box(q[0],h,q[1],3.4,2.8,3.6,r,gc,{ao:.8});if(rnd()<.7){q=at(-w*.2,-d*.22);p.cyl(q[0],h+3.4,q[1],1.1,1.1,1.7,lin('#e8e6df'),10);for(const a of[-.8,.8]){const u=at(-w*.2+a,-d*.22);p.box(u[0],h+2.8,u[1],.15,.7,1.4,r,lin('#666'))}}
+    const gc=lin(pick(['#c9c8c2','#a9adb0','#b9b0a2']));MTG(S,'conc');for(const[a,b,ww,dd]of[[0,d/2-.15,w,.3],[0,-d/2+.15,w,.3],[w/2-.15,0,.3,d],[-w/2+.15,0,.3,d]]){const q=at(a,b);S.box(q[0],h-.05,q[1],ww+.06,1,dd+.06,r,gc)}
+    let q=at(-w*.2,-d*.22);S.box(q[0],h,q[1],3.4,2.8,3.6,r,gc,{ao:.8});MTG(S);if(rnd()<.7){q=at(-w*.2,-d*.22);p.cyl(q[0],h+3.4,q[1],1.1,1.1,1.7,lin('#e8e6df'),10);for(const a of[-.8,.8]){const u=at(-w*.2+a,-d*.22);p.box(u[0],h+2.8,u[1],.15,.7,1.4,r,lin('#666'))}}
     for(let i=0;i<3;i++){q=at(w*.22,(-.3+i*.24)*d);p.box(q[0],h,q[1],1.6,1.1,1.1,r,lin('#d3d5d3'),{ao:.7})}
     // 縦看板
     const n=h>14?2:1,sd=rnd()<.5?-1:1;for(let i=0;i<n;i++){const hh=min(6.4,h-6),yy=5+i*(hh+.5);if(yy+hh>h)break;const u=at(sd*(w/2-.1),d/2+.95),id=floor(rnd()*16);board('v'+id,u[0],yy,u[1],r+PI/2,1.6,hh,1);p.box(u[0],yy-.1,u[1],1.75,hh+.2,.09,r+PI/2,lin('#3b3f45'));const c=pick(neon);const v=at(sd*(w/2-.1),d/2+1.4);glow(v[0],yy+hh/2,v[1],7,c);
@@ -118,8 +122,8 @@ function tokyo(){cur='T';const t=TOWN.T;
     if(h>30){const u=at(w/2-.4,d/2-.4);glow(u[0],h+1.6,u[1],4,'#ff2a1a')}
     for(let i=0;i<4;i++){const y=5+3.2*i;if(y<h-3){q=at(-sd*(w/2+.3),-d*.2+i*.2);p.box(q[0],y,q[1],.55,.75,.9,r,lin('#dfe1de'))}}};
   const small=o=>{const wood=o.h<8;o.fac=pick(['punch','balcony','tile','punch']);o.tint=pick(['#fff','#f1e3cc','#cfd6da','#e8d2bd','#c7b49c']);if(!o.house)o.shop=pick([0,1,4,4,5,6,7,0]);else o.door=-o.w*.2;o.noroof=wood;const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,p=B('prop',o.x,o.z);
-    if(wood)gable(S,P,w,d,h,2.1,lin(pick(['#3f4a56','#5a5550','#6b4236','#39465a'])),.6,lin('#d8cdb9'));
-    else{for(const[a,b,ww,dd]of[[0,d/2-.1,w,.25],[0,-d/2+.1,w,.25],[w/2-.1,0,.25,d],[-w/2+.1,0,.25,d]]){const q=P(a,b,0);S.box(q[0],h-.05,q[2],ww,.7,dd,r,lin('#bdb9b0'))}}
+    if(wood)gable(S,P,w,d,h,2.1,lin(pick(['#3f4a56','#5a5550','#6b4236','#39465a'])),.6,lin('#d8cdb9'),'slate','siding');
+    else{for(const[a,b,ww,dd]of[[0,d/2-.1,w,.25],[0,-d/2+.1,w,.25],[w/2-.1,0,.25,d],[-w/2+.1,0,.25,d]]){const q=P(a,b,0);MTG(S,'conc').box(q[0],h-.05,q[2],ww,.7,dd,r,lin('#bdb9b0'))}MTG(S)}
     if(!o.house){for(const a of[-w*.38,w*.38]){const q=P(a,d/2+.45,0);if(o.shop===0||o.shop===4){const u=P(a,d/2,0),k=lin('#1c1815');p.lantern(q[0],3,q[2],.34,.92,1);p.beam([u[0],3.66,u[2]],[q[0],3.66,q[2]],.04,k);p.beam([q[0],3.46,q[2]],[q[0],3.66,q[2]],.02,k);glow(q[0],3,q[2],2.6,'#c04a26')}}
       const id=floor(rnd()*16),q=P(w*.42,d/2+.7,0);if(rnd()<.75&&h>7){board('v'+id,q[0],4.2,q[2],r+PI/2,.95,min(3.4,h-4.4),1);glow(q[0],6,q[2],4.5,pick(neon))}
       if(rnd()<.5)sign('h'+floor(rnd()*16),P,-w*.3,w*.3,4.1,4.1+w*.15,d/2+.08)}
@@ -128,9 +132,9 @@ function tokyo(){cur='T';const t=TOWN.T;
   for(let i=0;i<900;i++){const x=rr(-140,140),z=rr(190,470),w=rr(6,13),d=rr(6,13);if(fits(t,x,z,0,w,d,1.5)){occupy(t,x,z,0,w,d);small({x,z,r:pick([0,PI/2,PI,-PI/2]),w:min(w,d),d:min(w,d),h:H(floor(rr(1,5))),house:1})}}
   // 高架道路（海の上を遠くまで続く）
   cur='X';const con=lin('#a7aaab'),con2=lin('#8a8e90');
-  for(let z=-400;z<500;z+=50){const g=B('solid',75,z);g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
-    if(z<140){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}}
-  cur='T';for(const e of t.edges)if(e.med){const s0=e.tr[0]+9,s1=e.len-e.tr[1]-9,n=max(1,round((s1-s0)/24));for(let i=0;i<=n;i++){const q=e.poly.at(lerp(s0,s1,i/n)),g=B('solid',q.x,q.z);g.box(q.x,0,q.z,1.7,6.8,1.7,0,con2,{ao:.75});g.box(q.x,6.5,q.z,9,1.05,1.9,0,con2,{b:1});g.box(q.x,.3,q.z,1.76,1.2,1.76,0,YEL);solid(q.x,q.z,2,2);
+  for(let z=-400;z<500;z+=50){const g=MTG(B('solid',75,z),'conc');g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
+    if(z<140){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}MTG(g)}
+  cur='T';for(const e of t.edges)if(e.med){const s0=e.tr[0]+9,s1=e.len-e.tr[1]-9,n=max(1,round((s1-s0)/24));for(let i=0;i<=n;i++){const q=e.poly.at(lerp(s0,s1,i/n)),g=MTG(B('solid',q.x,q.z),'conc');g.box(q.x,0,q.z,1.7,6.8,1.7,0,con2,{ao:.75});g.box(q.x,6.5,q.z,9,1.05,1.9,0,con2,{b:1});MTG(g).box(q.x,.3,q.z,1.76,1.2,1.76,0,YEL);solid(q.x,q.z,2,2);
       const a=q.x-3.4;for(const X of[q.x-4.6,q.x+4.6]){prop('lampU',X,q.z+6,0,{y:7.24});glow(X,7.2,q.z+6,3.4,'#ffdf9e');pool(X,q.z+6,6.5,'#ffcf8a',.6)}}}
   // 電柱と電線、街灯、街路樹
   for(const e of t.edges){if(e.cls===3){for(const k of[1,-1]){let i=0;for(let s=e.tr[0]+8;s<e.len-e.tr[1]-7;s+=10.5,i++){const p=side(e,s,k,1);if(i%3===1)lampJ(p);else pit(0,p),treeAt(t,p.x,p.z,rr(.8,1.05),pick(['#7fa04a','#8fae52','#6d9446']));}
@@ -151,7 +155,7 @@ function tower(x,z){const g=B('land',x,z),H=118,red=lin('#ea4a1e'),wh=lin('#f4ef
   for(let i=1;i<ys.length;i++){const a=ys[i-1],b=ys[i],A=hw(a),C=hw(b),k=i%4===3?wh:red,t=max(.16,.85-a*.006);for(const[u,v]of[[1,1],[1,-1],[-1,-1],[-1,1]]){g.beam([x+u*A,a,z+v*A],[x+u*C,b,z+v*C],t,k,.85);const u2=v,v2=-u;g.beam([x+u*C,b,z+v*C],[x+u2*C,b,z+v2*C],t*.55,k,.85);if(i>1||1){g.beam([x+u*A,a,z+v*A],[x+u2*C,b,z+v2*C],t*.45,k,.85);g.beam([x+u2*A,a,z+v2*A],[x+u*C,b,z+v*C],t*.45,k,.85)}}}
   g.box(x,46,z,14,1,14,0,wh,{e:.7,b:1});g.box(x,47,z,13,2.8,13,0,lin('#4c6475'),{e:1.1});g.box(x,49.8,z,14,1.3,14,0,wh,{e:.7});g.box(x,83,z,6.5,2.8,6.5,0,wh,{e:1,b:1});g.cyl(x,118,z,.3,.05,12,wh,6,{e:.8});
   glow(x,120,z,10,'#ff3a22');glow(x,49,z,34,'#ff9a4a');glow(x,84,z,20,'#ffb46a');for(const a of[-1,1])for(const b of[-1,1])glow(x+a*13,4,z+b*13,12,'#ff8a3c');
-  bld({x,z,r:PI,w:21,d:21,h:8,fac:'glass',tint:'#fff',shop:2});for(const a of[-1,1])for(const b of[-1,1]){B('solid',x,z).box(x+a*14.7,0,z+b*14.7,3.6,1.6,3.6,0,lin('#b9b4aa'));solid(x+a*14.7,z+b*14.7,3.6,3.6)}
+  bld({x,z,r:PI,w:21,d:21,h:8,fac:'glass',tint:'#fff',shop:2});for(const a of[-1,1])for(const b of[-1,1]){MTG(B('solid',x,z),'conc').box(x+a*14.7,0,z+b*14.7,3.6,1.6,3.6,0,lin('#b9b4aa'));MTG(B('solid',x,z));solid(x+a*14.7,z+b*14.7,3.6,3.6)}
   B('paveT',x,z).flat(rect(x-22,341,x+22,451.4),.012,[1.02,.98,.94],1/4);
   for(let i=0;i<5;i++)for(const s of[-1,1]){for(const zz of[346+i*6.5,421+i*6])treeAt(TOWN.T,x+s*17,zz,rr(.85,1.1),pick(['#f0b7c6','#86a84e','#f3c3d0']));}
   for(const zz of[352,366,428,440])for(const s of[-1,1])lampOld(x+s*8,zz,'#ffd9a0')}
@@ -162,29 +166,29 @@ function london(){OLD=1;cur='L';const t=TOWN.L,stone='#d6caac';
   // 時計塔と議事堂風の建物
   const cx=-337,cz=-140;occupy(t,-300,-139,0,86,20);
   {const g=B('land',cx,cz),k=lin(stone),k2=lin('#bdb093'),dk=lin('#3d4a4e'),gold=lin('#d9a93a');
-    bld({x:cx,z:cz,r:0,w:9.6,d:9.6,h:40,fac:'stone',tint:stone,bay:2.4,fl:4,noroof:1});
+    bld({x:cx,z:cz,r:0,w:9.6,d:9.6,h:40,fac:'stone',tint:stone,bay:2.4,fl:4,noroof:1});MTG(g,'ashlar');
     for(const a of[-1,1])for(const b of[-1,1])g.box(cx+a*4.8,0,cz+b*4.8,1.5,55,1.5,0,k2,{ao:.8});
     for(const y of[13,26,39])g.box(cx,y,cz,10.6,.8,10.6,0,k2,{b:1});g.box(cx,40,cz,10.8,11.6,10.8,0,k,{b:1,e:.25});
     for(let i=0;i<4;i++){const r=i*PI/2;board('clock',cx+sin(r)*5.45,41.4,cz+cos(r)*5.45,r,8.6,8.6,0);glow(cx+sin(r)*7,45.7,cz+cos(r)*7,13,'#ffe9b0')}
-    g.box(cx,51.6,cz,11.8,1,11.8,0,k2,{b:1});g.box(cx,52.6,cz,8.6,4.6,8.6,0,k,{e:.5});
+    g.box(cx,51.6,cz,11.8,1,11.8,0,k2,{b:1});g.box(cx,52.6,cz,8.6,4.6,8.6,0,k,{e:.5});MTG(g,'seam');
     const py=(y,w,h,c)=>{const W=w/2;for(const[a,b,d,e]of[[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])g.tri([cx+a*W,y,cz+b*W],[cx+d*W,y,cz+e*W],[cx,y+h,cz],c)};
-    py(57.2,10,9,dk);g.box(cx,62.5,cz,3.4,3.6,3.4,0,gold,{e:.6});py(66,4,10,dk);g.ball(cx,76.3,cz,.5,gold);
+    py(57.2,10,9,dk);MTG(g).box(cx,62.5,cz,3.4,3.6,3.4,0,gold,{e:.6});py(66,4,10,dk);g.ball(cx,76.3,cz,.5,gold);
     // 長い石の建物
-    bld({x:-294,z:-139,r:0,w:66,d:14,h:17,fac:'stone',tint:stone,bay:3,fl:4.2});const s=B('land',-294,-139);gable(s,(a,b,y)=>[-294+a,y,-139+b],66,12,17,4.6,lin('#59646a'),.2,k);
+    bld({x:-294,z:-139,r:0,w:66,d:14,h:17,fac:'stone',tint:stone,bay:3,fl:4.2});const s=B('land',-294,-139);gable(s,(a,b,y)=>[-294+a,y,-139+b],66,12,17,4.6,lin('#59646a'),.2,k,'slate','ashlar');MTG(s,'ashlar');
     for(let i=0;i<=11;i++)for(const b of[-1,1]){const x=-327+i*6;s.box(x,0,-139+b*7.2,1.3,18.6,1.3,0,k2,{ao:.7});s.cyl(x,18.6,-139+b*7.2,.7,.02,4,k2,4)}
-    g.box(-261,0,-139,11,34,14,0,k,{ao:.7});for(const a of[-1,1])for(const b of[-1,1]){g.box(-261+a*5.5,0,-139+b*7,1.8,38,1.8,0,k2);g.cyl(-261+a*5.5,38,-139+b*7,1.1,.02,5,dk,4)}solid(-261,-139,12.5,15.5);
+    MTG(s);MTG(g,'ashlar').box(-261,0,-139,11,34,14,0,k,{ao:.7});for(const a of[-1,1])for(const b of[-1,1]){g.box(-261+a*5.5,0,-139+b*7,1.8,38,1.8,0,k2);g.cyl(-261+a*5.5,38,-139+b*7,1.1,.02,5,dk,4)}MTG(g);solid(-261,-139,12.5,15.5);
     for(let i=0;i<8;i++)glow(-322+i*8,5,-129,9,'#ffbf6a')}
   // 円形交差点の中央
-  {const g=B('solid',...RC);
+  {const g=MTG(B('solid',...RC),'cut');
     g.cyl(RC[0],0,RC[1],12.2,12.1,.2,lin('#cfc8b8'),32);B('soilL',...RC).flat(Array.from({length:32},(_,i)=>[RC[0]+cos(i/32*TAU)*11.6,RC[1]+sin(i/32*TAU)*11.6]),.24,[1,1,1]);
-    g.cyl(RC[0],0,RC[1],6,6,.7,lin('#c9c0ac'),20);g.cyl(RC[0],.7,RC[1],5.4,5.4,.05,lin('#16323a'),20);g.cyl(RC[0],0,RC[1],2.2,1.8,3.2,lin('#d8cfba'),8);g.cyl(RC[0],3.2,RC[1],.8,.62,13,lin('#e3dac4'),14,{e:.25});g.box(RC[0],16.2,RC[1],2,.6,2,0,lin('#d8cfba'));g.ball(RC[0],17.8,RC[1],1.1,lin('#7ba08c'),.3);g.cyl(RC[0],18.8,RC[1],.35,.02,2.4,lin('#7ba08c'),6);
+    g.cyl(RC[0],0,RC[1],6,6,.7,lin('#c9c0ac'),20);MTG(g).cyl(RC[0],.7,RC[1],5.4,5.4,.05,lin('#16323a'),20);MTG(g,'cut').cyl(RC[0],0,RC[1],2.2,1.8,3.2,lin('#d8cfba'),8);g.cyl(RC[0],3.2,RC[1],.8,.62,13,lin('#e3dac4'),14,{e:.25});g.box(RC[0],16.2,RC[1],2,.6,2,0,lin('#d8cfba'));MTG(g).ball(RC[0],17.8,RC[1],1.1,lin('#7ba08c'),.3);g.cyl(RC[0],18.8,RC[1],.35,.02,2.4,lin('#7ba08c'),6);
     for(const r of[0,PI/4])solid(...RC,16,16,r);for(let i=0;i<8;i++){const a=i*PI/4+.2,x=RC[0]+cos(a)*9,z=RC[1]+sin(a)*9;for(let j=0;j<5;j++)flowerAt(x+rr(-1,1),.35,z+rr(-1,1),.52,pick(['#a5303f','#b8902f','#b0607f','#4a6b30']))}}
   const FC=['brick','brick','stock','stock','stucco'];let run=null,left=0;
   const terr=o=>{if(o.shop===undefined)o.door=o.w*.27;const P=bld(o),S=B('solid',o.x,o.z),p=B('prop',o.x,o.z),{w,d,h,r}=o,slate=lin(pick(['#4b5259','#565a5e','#5d5550']));
-    gable(S,P,w,d,h,3.1,slate,.15,lin(o.fac==='brick'?'#8e4634':o.fac==='stock'?'#b0945c':'#ddd3bd'));
-    const cw=lin(o.fac==='stucco'?'#d9cfb9':'#96503c');let q=P(-w/2+.35,0,0);S.box(q[0],h+.8,q[2],.75,4,2.6,r,cw,{ao:.8});for(let i=0;i<3;i++){const u=P(-w/2+.35,-.8+i*.8,0);p.cyl(u[0],h+4.8,u[2],.17,.13,.7,lin('#c2714c'),6)}
+    const bm=o.fac==='brick'?'red':o.fac==='stock'?'stock':'plaster',bk=tintF(o).map((v,i)=>v*MTL[bm][3][i]);gable(S,P,w,d,h,3.1,slate,.15,bk,'slate',bm);
+    let q=P(-w/2+.35,0,0);MTG(S,bm).box(q[0],h+.8,q[2],.75,4,2.6,r,bk,{ao:.8});MTG(S,'cut').box(q[0],h+4.68,q[2],.90,.14,2.75,r,lin('#b9ae98'),{b:1});for(let i=0;i<3;i++){const u=P(-w/2+.35,-.8+i*.8,0);p.cyl(u[0],h+4.8,u[2],.17,.13,.7,lin('#c2714c'),6)}
     q=P(0,d/2+.1,0);S.box(q[0],h-.35,q[2],w,.45,.5,r,lin('#e9e2d0'),{b:1});
-    for(const a of[-w*.22,w*.22]){const u=P(a,d/2-1.7,0);S.box(u[0],h+.6,u[2],1.4,1.7,2,r,lin('#efe9db'));const f=P(a,d/2-.66,0);p.box(f[0],h+.95,f[2],1,1.1,.06,r,lin('#5b6b78'),{e:rnd()<.5?1.3:0});}
+    for(const a of[-w*.22,w*.22]){const u=P(a,d/2-1.7,0);MTG(S,'cut').box(u[0],h+.6,u[2],1.4,1.7,2,r,lin('#efe9db'));MTG(S);const f=P(a,d/2-.66,0);p.box(f[0],h+.95,f[2],1,1.1,.06,r,lin('#5b6b78'),{e:rnd()<.5?1.3:0});}
     if(o.shop===undefined){pick([0,0,0,0,0]);const u=P(o.dx,d/2,0),q=hash2(o.x,o.z),x1=o.dx-.98;prop(`doorL:${o.fac==='stucco'?2:floor(q*2)}:${floor(hash2(o.z,o.x)*6)}`,u[0],u[2],r,{y:0});const hw=.86,ry=d/2+1.45;for(const[a,b]of[[-w*.47,o.dx-hw],[o.dx+hw,w*.47]])if(b-a>.5){const A=P(a,ry,0),B=P(b,ry,0);railing(A[0],A[2],B[0],B[2],1.02)}const l=P(o.dx-1.02,d/2+.25,0);glow(l[0],2.42,l[2],2.6,'#ffcf87')}
     else if(rnd()<.8){const u=P(w*.42,d/2+.7,0);p.box(u[0],3.68,u[2],.96,1.0,.05,r+PI/2,lin('#15171a'));{const a=P(w*.42,d/2,0),b=P(w*.42,d/2+1.2,0);p.beam([a[0],4.78,a[2]],[b[0],4.78,b[2]],.045,lin('#15171a'));p.beam([a[0],4.45,a[2]],[lerp(a[0],b[0],.55),4.78,lerp(a[2],b[2],.55)],.03,lin('#15171a'))}
       {const id='pub'+floor(rnd()*4),n=[sin(r+PI/2),cos(r+PI/2)],t=[cos(r+PI/2),-sin(r+PI/2)],sg=B('sign',u[0],u[2]);for(const k of[1,-1]){const ox=n[0]*.03*k,oz=n[1]*.03*k,q=(a,y)=>[u[0]+ox+t[0]*a*k,y,u[2]+oz+t[1]*a*k];sg.quad(q(-.44,3.72),q(.44,3.72),q(.44,4.64),q(-.44,4.64),[1,1,1],SG[id])}}}};
@@ -200,49 +204,54 @@ function london(){OLD=1;cur='L';const t=TOWN.L,stone='#d6caac';
   for(const e of t.edges){const twin=e.poly.at(e.len/2).x>-300;let a=-1,b=-1;for(let s=0;s<=e.len;s+=1){const q=e.poly.at(s);if(q.z>bankN(q.x)-1&&q.z<bankS(q.x)+1){if(a<0)a=s;b=s}}if(a<0||b-a<20)continue;
     deck(e,a,b,twin?'#7fb0c4':'#6f9a78',twin?'#dfe6e8':'#d9cfb4');
     const m=(a+b)/2;if(twin){for(const s of[a+9,b-9]){const q=e.poly.at(s),r=atan2(q.dx,q.dz),g=B('land',q.x,q.z),st=lin('#d2c5a5'),bl=lin('#6fa7c0'),P=(l,f)=>[q.x+cos(r)*l+sin(r)*f,q.z-sin(r)*l+cos(r)*f];
-        for(const o of[-9.4,9.4]){const u=P(o,0);g.box(u[0],-5,u[1],4.6,25,6,r,st,{ao:.75});solid(u[0],u[1],4.6,6,r);for(const i of[-1,1])for(const j of[-1,1]){const v=P(o+i*2.2,j*2.9);g.box(v[0],-5,v[1],1,27.500,1,r,lin('#bfae88'));g.cyl(v[0],22.5,v[1],.7,.02,3,bl,4)}const rf=P(o,0);g.cyl(rf[0],20,rf[1],2.900,.05,8,lin('#59707c'),4);glow(rf[0],12,rf[1],14,'#ffcf87')}
-        const u=P(0,0);g.box(u[0],8,u[1],14.4,4.4,4.6,r,st,{b:1,e:.2});g.box(u[0],12.4,u[1],14.4,.7,5,r,bl)}
+        for(const o of[-9.4,9.4]){const u=P(o,0);MTG(g,'ashlar').box(u[0],-5,u[1],4.6,25,6,r,st,{ao:.75});solid(u[0],u[1],4.6,6,r);MTG(g,'ashlar');for(const i of[-1,1])for(const j of[-1,1]){const v=P(o+i*2.2,j*2.9);g.box(v[0],-5,v[1],1,27.500,1,r,lin('#bfae88'));g.cyl(v[0],22.5,v[1],.7,.02,3,bl,4)}const rf=P(o,0);MTG(g,'slate').cyl(rf[0],20,rf[1],2.900,.05,8,lin('#59707c'),4);MTG(g);glow(rf[0],12,rf[1],14,'#ffcf87')}
+        const u=P(0,0);MTG(g,'ashlar').box(u[0],8,u[1],14.4,4.4,4.6,r,st,{b:1,e:.2});MTG(g).box(u[0],12.4,u[1],14.4,.7,5,r,bl)}
       const A=e.poly.at(a+9),C=e.poly.at(b-9),g=B('land',A.x,A.z);for(const o of[-9.4,9.4]){const p=offs(A,o),q=offs(C,o);g.beam([p[0],16.5,p[1]],[q[0],16.5,q[1]],1.2,lin('#8fc0d4'),.4);g.beam([p[0],14.4,p[1]],[q[0],14.4,q[1]],.5,lin('#e6eef0'),.4);
         for(const[Q,sg]of[[A,-1],[C,1]]){let pr=null;for(let i=0;i<=8;i++){const s=(sg<0?a+9:b-9)+sg*i*2.6,w=e.poly.at(clamp(s,0,e.len)),v=offs(w,o*.86),y=1.2+14*Math.pow(1-i/8,1.7);if(pr)g.beam(pr,[v[0],y,v[1]],.4,lin('#5fa3c2'),.3);if(i%2)g.beam([v[0],1,v[1]],[v[0],y,v[1]],.12,lin('#e6eef0'));pr=[v[0],y,v[1]]}}}}
     else for(let i=0;i<=4;i++)for(const k of[1,-1]){const p=side(e,lerp(a+2,b-2,i/4),k,2.5);lampOld(p.x,p.z,'#ffd9a0',4.4)}}
 }
 /* 橋の横板・手すり・橋脚 */
 function deck(e,a,b,rail,body,pier=22){const n=max(2,round((b-a)/5)),W=e.w/2+e.sw+.35;let p=null;
-  for(let i=0;i<=n;i++){const s=lerp(a,b,i/n),q=e.poly.at(s),L=offs(q,-W),Rr=offs(q,W);if(p){const g=B('land',q.x,q.z),c=lin(body),cd=tint(body,.55),rl=lin(rail);
+  for(let i=0;i<=n;i++){const s=lerp(a,b,i/n),q=e.poly.at(s),L=offs(q,-W),Rr=offs(q,W);if(p){const g=MTG(B('land',q.x,q.z),'conc'),c=lin(body),cd=tint(body,.55),rl=lin(rail);
       g.quad([Rr[0],-1.7,Rr[1]],[p[1][0],-1.7,p[1][1]],[p[1][0],.02,p[1][1]],[Rr[0],.02,Rr[1]],cd,0,0,0,c);g.quad([p[0][0],-1.7,p[0][1]],[L[0],-1.7,L[1]],[L[0],.02,L[1]],[p[0][0],.02,p[0][1]],cd,0,0,0,c);
       g.quad([p[1][0],-1.7,p[1][1]],[Rr[0],-1.7,Rr[1]],[L[0],-1.7,L[1]],[p[0][0],-1.7,p[0][1]],cd);
-      for(const[u,v]of[[p[0],L],[p[1],Rr]]){const mx=(u[0]+v[0])/2,mz=(u[1]+v[1])/2,l=hypot(v[0]-u[0],v[1]-u[1]),r=atan2(-(v[1]-u[1]),v[0]-u[0]);g.box(mx,0,mz,l+.1,.42,.4,r,c,{ao:.8});g.box(mx,.98,mz,l+.1,.12,.2,r,rl,{b:1});g.box(mx,.68,mz,l+.1,.07,.09,r,rl,{b:1});for(let j=0;j<3;j++){const t=(j+.5)/3;g.box(lerp(u[0],v[0],t),.4,lerp(u[1],v[1],t),.1,.62,.1,r,rl)}B('rail',mx,mz).quad([u[0],.40,u[1]],[v[0],.40,v[1]],[v[0],1.0,v[1]],[u[0],1.0,u[1]],rl,[0,0,l,.6],1,.6);solid(mx,mz,l+.5,.7,r)}}
+      for(const[u,v]of[[p[0],L],[p[1],Rr]]){const mx=(u[0]+v[0])/2,mz=(u[1]+v[1])/2,l=hypot(v[0]-u[0],v[1]-u[1]),r=atan2(-(v[1]-u[1]),v[0]-u[0]);g.box(mx,0,mz,l+.1,.42,.4,r,c,{ao:.8});g.box(mx,.98,mz,l+.1,.12,.2,r,rl,{b:1});g.box(mx,.68,mz,l+.1,.07,.09,r,rl,{b:1});for(let j=0;j<3;j++){const t=(j+.5)/3;g.box(lerp(u[0],v[0],t),.4,lerp(u[1],v[1],t),.1,.62,.1,r,rl)}B('rail',mx,mz).quad([u[0],.40,u[1]],[v[0],.40,v[1]],[v[0],1.0,v[1]],[u[0],1.0,u[1]],rl,[0,0,l,.6],1,.6);solid(mx,mz,l+.5,.7,r)}MTG(g)}
     p=[L,Rr]}
-  for(let s=a+pier/2;s<b;s+=pier){const q=e.poly.at(s);B('land',q.x,q.z).box(q.x,-6,q.z,2.4,4.6,W*1.7,atan2(q.dx,q.dz)+PI/2,tint(body,.7),{})}}
+  for(let s=a+pier/2;s<b;s+=pier){const q=e.poly.at(s),g=MTG(B('land',q.x,q.z),'conc');g.box(q.x,-6,q.z,2.4,4.6,W*1.7,atan2(q.dx,q.dz)+PI/2,tint(body,.7),{});MTG(g)}}
+
+/* 石の建物の屋上：ふちの石の内がわに、灰色の防水の床 */
+const topG=(g,P,W,D,y,k=[.27,.265,.25])=>{MTG(g,'flat').quad(P(-W,D,y),P(W,D,y),P(W,-D,y),P(-W,-D,y),k);MTG(g)};
+/* 石の円柱：台座・みぞのある柱・柱頭。r=下の太さ rt=上の太さ h=全体の高さ q=建物の向き */
+function colG(g,x,y,z,r,rt,h,k,e=0,q=0,n=14){const c=r*.95,o={x,y,z,e,a:1},m=MTI.cut;MTG(g,'cut').box(x,y,z,r*2.7,r*.30,r*2.7,q,k,{e});lathe(g,[[r*1.32,r*.30],[r*1.32,r*.56],[r*1.05,r*.74]],k,m,n,o);lathe(g,[[r,r*.74],[rt,h-c]],k,MTI.flute,n,o);lathe(g,[[rt*1.07,h-c],[rt*1.07,h-c*.62],[rt*1.44,h-c*.28]],k,m,n,o);g.box(x,y+h-c*.28,z,rt*3.1,c*.28,rt*3.1,q,k,{e,b:1});MTG(g)}
 
 /* --- ワシントンDC風 --- */
 function washington(){cur='D';const t=TOWN.D,st='#dcd8cd',mz=-150;occupy(t,400,mz,0,366,86);
   B('soilD',400,mz).flat(rect(221,-191.5,393,-108.5),.012,[1,1.03,.95]);B('soilD',500,mz).flat(rect(407,-191.5,584,-108.5),.012,[1,1.03,.95]);
   for(const zz of[-178,-122])for(const[a,b]of[[224,389],[411,535]])B('paveD',(a+b)/2,zz).flat(rect(a,zz-1.8,b,zz+1.8),.02,[1.02,.97,.86],1/4);
   // ドームの議事堂風
-  {const x=556,g=B('land',x,mz),w=lin(st),w2=lin('#cbc5b6'),P=bld({x,z:mz,r:-PI/2,w:74,d:22,h:15,fac:'stone',tint:'#fffdf6',bay:3.6,fl:4.4});g.box(x,15,mz,23.4,1,75.4,0,w,{b:1});g.box(x,16,mz,20,1.4,72,0,w2);
+  {const x=556,g=B('land',x,mz),w=lin(st),w2=lin('#cbc5b6'),P=bld({x,z:mz,r:-PI/2,w:74,d:22,h:15,fac:'stone',tint:'#fffdf6',bay:3.6,fl:4.4});topG(g,P,35.2,9.2,17.42);MTG(g,'ashlar').box(x,15,mz,23.4,1,75.4,0,w,{b:1});g.box(x,16,mz,20,1.4,72,0,w2);
     g.box(x-4,0,mz,24,17,26,0,w,{ao:.75,e:.12});g.box(x-6,17,mz,22,1.1,27.4,0,w);solid(x-6,mz,24,26);
-    for(const o of[-30,0,30]){const n=o?5:8,hw=o?7:12;const X=x-(o?12.8:19);for(let i=0;i<n;i++){const z=mz+o+(i/(n-1)-.5)*2*(hw-1);g.cyl(X,1.8,z,.62,.52,11.6,w,10,{e:.3});g.box(X,1.4,z,1.5,.4,1.5,0,w)}g.box(X+1.6,13.4,mz+o,5.4,1.6,hw*2+1,0,w,{b:1,e:.2});g.box(X+1.6,0,mz+o,6,1.5,hw*2+1.6,0,w2,{});
+    for(const o of[-30,0,30]){const n=o?5:8,hw=o?7:12;const X=x-(o?12.8:19);for(let i=0;i<n;i++){const z=mz+o+(i/(n-1)-.5)*2*(hw-1);colG(g,X,1.4,z,.62,.52,12,w,.3)}MTG(g,'cut').box(X+1.6,13.4,mz+o,5.4,1.6,hw*2+1,0,w,{b:1,e:.2});g.box(X+1.6,0,mz+o,6,1.5,hw*2+1.6,0,w2,{});
       const T1=[X-1.1,15,mz+o+hw+.5],T2=[X-1.1,15,mz+o-hw-.5],T3=[X-1.1,18.6,mz+o];g.tri(T2,T1,T3,w,.2);g.quad(T1,[X+8,15,mz+o+hw+.5],[X+8,18.6,mz+o],T3,w2);g.quad([X+8,15,mz+o-hw-.5],T2,T3,[X+8,18.6,mz+o],w2);solid(X+1.6,mz+o,6.4,hw*2+1.6);
       for(let i=0;i<5;i++)g.box(X-1.8-i*.55,0,mz+o,.6,1.3-i*.27,hw*1.6,0,w)}
-    const dx=x-4;g.cyl(dx,18,mz,12.6,12.6,3.4,w,28,{e:.3});g.cyl(dx,21.4,mz,9.4,9.4,9,w2,28,{e:.45});for(let i=0;i<24;i++){const a=i/24*TAU;g.cyl(dx+cos(a)*10.9,21.4,mz+sin(a)*10.9,.42,.36,8,w,7,{e:.55})}g.cyl(dx,29.4,mz,11.9,11.9,1.2,w,28,{e:.4});g.cyl(dx,30.6,mz,10,9.6,3.4,w,28,{e:.4});
+    const dx=x-4;MTG(g,'cut').cyl(dx,18,mz,12.6,12.6,3.4,w,28,{e:.3});g.cyl(dx,21.4,mz,9.4,9.4,9,w2,28,{e:.45});for(let i=0;i<24;i++){const a=i/24*TAU;g.cyl(dx+cos(a)*10.9,21.4,mz+sin(a)*10.9,.42,.36,8,w,9,{e:.55,m:MTI.flute})}g.cyl(dx,29.4,mz,11.9,11.9,1.2,w,28,{e:.4});g.cyl(dx,30.6,mz,10,9.6,3.4,w,28,{e:.4});
     const dome=new T.SphereGeometry(9.7,32,12,0,TAU,0,PI/2);g.geom(dome,new T.Matrix4().makeScale(1,1.16,1).setPosition(dx,34,mz),(v)=>{const a=atan2(v.z-mz,v.x-dx);return abs(sin(a*12))<.25?w2:w},.42);
-    g.cyl(dx,44.8,mz,2.3,2.1,4,w,12,{e:1});g.cyl(dx,48.8,mz,2.5,.5,2,w,12,{e:.4});g.cyl(dx,50.8,mz,.5,.25,4,lin('#5d6f68'),6);glow(dx-6,40,mz,40,'#ffe3b0');glow(dx,47,mz,14,'#ffe3b0');for(let i=0;i<9;i++)glow(x-22,3,mz-36+i*9,10,'#ffdca0')}
+    g.cyl(dx,44.8,mz,2.3,2.1,4,w,12,{e:1});g.cyl(dx,48.8,mz,2.5,.5,2,w,12,{e:.4});MTG(g).cyl(dx,50.8,mz,.5,.25,4,lin('#5d6f68'),6);glow(dx-6,40,mz,40,'#ffe3b0');glow(dx,47,mz,14,'#ffe3b0');for(let i=0;i<9;i++)glow(x-22,3,mz-36+i*9,10,'#ffdca0')}
   // 白い記念塔
-  {const x=345,g=B('land',x,mz),w=lin('#dedace'),v=(s,y)=>[[x-s,y,mz+s],[x+s,y,mz+s],[x+s,y,mz-s],[x-s,y,mz-s]];const lv=[[4.6,0],[4.1,28],[3.2,76]];for(let k=1;k<3;k++){const a=v(...lv[k-1]),b=v(...lv[k]);for(let i=0;i<4;i++)g.quad(a[i],a[(i+1)%4],b[(i+1)%4],b[i],k===1?lin('#d2ccbe'):w,0,k===1?.8:.5)}
-    const a=v(3.2,76);for(let i=0;i<4;i++)g.tri(a[i],a[(i+1)%4],[x,83,mz],w,.5);solid(x,mz,9.4,9.4);const c=[];for(let i=0;i<24;i++)c.push([x+cos(i/24*TAU)*17,mz+sin(i/24*TAU)*17]);B('paveD',x,mz).flat(c,.022,[1,1,1],1/4);glow(x,81,mz,5,'#ff3a22');for(let i=0;i<4;i++)glow(x+cos(i*PI/2+.8)*9,2,mz+sin(i*PI/2+.8)*9,14,'#ffe6bb');
+  {const x=345,g=B('land',x,mz),w=lin('#dedace'),v=(s,y)=>[[x-s,y,mz+s],[x+s,y,mz+s],[x+s,y,mz-s],[x-s,y,mz-s]];MTG(g,'ashlar');const lv=[[4.6,0],[4.1,28],[3.2,76]];for(let k=1;k<3;k++){const a=v(...lv[k-1]),b=v(...lv[k]);for(let i=0;i<4;i++)g.quad(a[i],a[(i+1)%4],b[(i+1)%4],b[i],k===1?lin('#d2ccbe'):w,0,k===1?.8:.5)}
+    const a=v(3.2,76);for(let i=0;i<4;i++)g.tri(a[i],a[(i+1)%4],[x,83,mz],w,.5);MTG(g);solid(x,mz,9.4,9.4);const c=[];for(let i=0;i<24;i++)c.push([x+cos(i/24*TAU)*17,mz+sin(i/24*TAU)*17]);B('paveD',x,mz).flat(c,.022,[1,1,1],1/4);glow(x,81,mz,5,'#ff3a22');for(let i=0;i<4;i++)glow(x+cos(i*PI/2+.8)*9,2,mz+sin(i*PI/2+.8)*9,14,'#ffe6bb');
     for(let i=0;i<20;i++){const q=i/20*TAU,X=x+cos(q)*14.5,Z=mz+sin(q)*14.5;B('prop',X,Z).cyl(X,0,Z,.06,.05,6.5,lin('#d9dcdd'),5);B('prop',X,Z).box(X+.62,5.2,Z,1.2,.8,.03,0,lin(['#b8423a','#f2efe6','#2f4f86'][i%3]))}}
   // 円柱の記念堂と水盤
-  {const x=240,g=B('land',x,mz),w=lin(st);g.box(x,0,mz,22,1.4,34,0,lin('#ddd6c5'));g.box(x,1.4,mz,19,.7,31,0,w);g.box(x-1,2.1,mz,11,9.6,23,0,lin('#e6dfce'),{e:.35});for(let i=0;i<10;i++)for(const X of[x-8.300,x+8.300]){g.cyl(X,2.1,mz-13.9+i*3.09,.75,.62,9.6,w,10,{e:.25})}for(let i=1;i<5;i++)for(const Z of[mz-13.9,mz+13.9])g.cyl(x-8.3+i*3.32,2.1,Z,.75,.62,9.6,w,10,{e:.25});g.box(x,11.7,mz,19,2,30.4,0,w,{b:1,e:.2});g.box(x,13.7,mz,15,2.4,26,0,lin('#e6dfce'));solid(x,mz,22,34);glow(x+7,6,mz,22,'#ffd9a0');for(let i=0;i<5;i++)g.box(x+11.4+i*.8,0,mz,.8,1.2-i*.24,22,0,w);
-    pools.push([266,mz-8,322,mz+8]);const r=B('solid',294,mz);for(const[X,Z,a,b]of[[294,mz-8.4,57,.8],[294,mz+8.4,57,.8],[265.6,mz,.8,17.6],[322.4,mz,.8,17.6]])r.box(X,0,Z,a,.42,b,0,lin('#d6cfbe'));solid(294,mz,58,18)}
+  {const x=240,g=MTG(B('land',x,mz),'ashlar'),w=lin(st);g.box(x,0,mz,22,1.4,34,0,lin('#ddd6c5'));g.box(x,1.4,mz,19,.7,31,0,w);g.box(x-1,2.1,mz,11,9.6,23,0,lin('#e6dfce'),{e:.35});for(let i=0;i<10;i++)for(const X of[x-8.300,x+8.300])colG(g,X,2.1,mz-13.9+i*3.09,.75,.62,9.6,w,.25);for(let i=1;i<5;i++)for(const Z of[mz-13.9,mz+13.9])colG(g,x-8.3+i*3.32,2.1,Z,.75,.62,9.6,w,.25);MTG(g,'ashlar').box(x,11.7,mz,19,2,30.4,0,w,{b:1,e:.2});g.box(x,13.7,mz,15,2.4,26,0,lin('#e6dfce'));solid(x,mz,22,34);glow(x+7,6,mz,22,'#ffd9a0');for(let i=0;i<5;i++)g.box(x+11.4+i*.8,0,mz,.8,1.2-i*.24,22,0,w);MTG(g);
+    pools.push([266,mz-8,322,mz+8]);const r=MTG(B('solid',294,mz),'cut');for(const[X,Z,a,b]of[[294,mz-8.4,57,.8],[294,mz+8.4,57,.8],[265.6,mz,.8,17.6],[322.4,mz,.8,17.6]])r.box(X,0,Z,a,.42,b,0,lin('#d6cfbe'));MTG(r);solid(294,mz,58,18)}
   for(const zz of[-185,-171,-129,-115])for(let x=262;x<536;x+=11.5){if(abs(x-400)<14||(abs(x-345)<20&&abs(zz-mz)<24))continue;treeAt(t,x,zz,rr(1,1.25),pick(abs(zz-mz)>30?['#5d8f44','#68984a','#73a04c']:['#f2b8c8','#f6c9d4','#efb0c4']))}
   for(let x=258;x<535;x+=23)for(const zz of[-178,-122])if(abs(x-400)>10)lampOld(x+5,zz+2.4,'#ffe6bf',3.8);
   const W=lin(st);
-  const gov=o=>{o.fac=pick(['stone','stone','arch']);o.tint=pick(['#ffffff','#fbf4e6','#f3efe6','#f7ead6']);o.bay=4;o.fl=4;const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,bx=(a,b,y,ww,hh,dd,k,e)=>{const q=P(a,b,0);S.box(q[0],y,q[2],ww,hh,dd,r,k,{b:1,e})};
-    bx(0,0,0,w+.8,1.3,d+.8,lin('#cfc7b5'));bx(0,0,h,w+1.4,.9,d+1.4,W);bx(0,0,h+.9,w-1,1,d-1,lin('#ddd6c6'));bx(0,0,h*.5-.2,w+.3,.45,d+.3,W);for(let i=0;i<4;i++)bx((-.32+i*.21)*w,-d*.1,h+1.9,2.6,1.3,2.4,lin('#c9c8c2'));
-    if(w>21){const n=6,pw=min(w*.5,17),ch=h-3.4;for(let i=0;i<n;i++){const q=P((i/(n-1)-.5)*pw,d/2+2.2,0);S.cyl(q[0],1.1,q[2],.62,.5,ch,W,10,{e:.12})}bx(0,d/2+1.4,0,pw+2.6,1.1,3.6,lin('#ded7c7'));bx(0,d/2+1.4,ch+1.1,pw+2,1.3,3.4,W);
-      const a=P(-pw/2-1,d/2+3.1,ch+2.4),b=P(pw/2+1,d/2+3.1,ch+2.4),c=P(0,d/2+3.1,ch+5),a2=P(-pw/2-1,d/2,ch+2.4),b2=P(pw/2+1,d/2,ch+2.4),c2=P(0,d/2,ch+5);S.tri(a,b,c,W);S.quad(b,b2,c2,c,W);S.quad(a2,a,c,c2,W);const q=P(0,d/2+1.2,0);solid(q[0],q[2],pw+2,3.6,r);for(const s of[-1,1]){const l=P(s*pw*.3,d/2+2.6,0);glow(l[0],2.5,l[2],8,'#ffdca0')}}};
-  const shopD=o=>{o.fac=pick(['stone','arch','brick','brick']);o.tint=pick(['#fff','#f3e7d6','#ffe9dc']);o.shop=12+floor(rnd()*4);o.fl=4;const P=bld(o),q=P(0,0,0);B('solid',o.x,o.z).box(q[0],o.h,q[2],o.w+.7,.8,o.d+.7,o.r,W,{b:1})};
+  const gov=o=>{o.fac=pick(['stone','stone','arch']);o.tint=pick(['#ffffff','#fbf4e6','#f3efe6','#f7ead6']);o.bay=o.w/(round((o.w/4-1)/2)*2+1);o.fl=4;o.door=0;const P=bld(o),S=MTG(B('solid',o.x,o.z),'cut'),{w,d,h,r}=o,bx=(a,b,y,ww,hh,dd,k,e)=>{const q=P(a,b,0);S.box(q[0],y,q[2],ww,hh,dd,r,k,{b:1,e})};
+    MTG(S,'ashlar');bx(0,0,0,w+.8,1.3,d+.8,lin('#cfc7b5'));MTG(S,'cut');bx(0,0,h,w+1.4,.9,d+1.4,W);bx(0,0,h+.9,w-1,1,d-1,lin('#ddd6c6'));topG(S,P,w/2-1.1,d/2-1.1,h+1.92);MTG(S,'cut');bx(0,0,h*.5-.2,w+.3,.45,d+.3,W);for(let i=0;i<4;i++)bx((-.32+i*.21)*w,-d*.1,h+1.9,2.6,1.3,2.4,lin('#c9c8c2'));
+    if(w>21){const n=6,pw=min(w*.5,17),ch=h-3.4;for(let i=0;i<n;i++){const q=P((i/(n-1)-.5)*pw,d/2+2.2,0);colG(S,q[0],1.1,q[2],.62,.5,ch,W,.12,r)}MTG(S,'ashlar');bx(0,d/2+1.4,0,pw+2.6,.94,3.56,lin('#d6cfbe'));MTG(S,'cut');bx(0,d/2+1.4,.94,pw+2.7,.16,3.66,lin('#ded7c7'));{const sw=pw*.6;for(let i=0;i<5;i++)bx(0,d/2+3.2+i*.24+.12,0,sw,1.1*(5-i)/6,.24,lin(i%2?'#d2cbbb':'#d8d1c1'));for(const s of[-1,1]){bx(s*(sw/2+.3),d/2+3.2+.62,0,.6,.98,1.24,lin('#d6cfbe'));bx(s*(sw/2+.3),d/2+3.2+.62,.98,.72,.14,1.36,W)}}bx(0,d/2+1.4,ch+1.1,pw+2,1.3,3.4,W);
+      const a=P(-pw/2-1,d/2+3.1,ch+2.4),b=P(pw/2+1,d/2+3.1,ch+2.4),c=P(0,d/2+3.1,ch+5),a2=P(-pw/2-1,d/2,ch+2.4),b2=P(pw/2+1,d/2,ch+2.4),c2=P(0,d/2,ch+5);S.tri(a,b,c,W);S.quad(b,b2,c2,c,W);S.quad(a2,a,c,c2,W);const q=P(0,d/2+1.2,0),q2=P(0,d/2+3.6,0);solid(q[0],q[2],pw+2,3.6,r);solid(q2[0],q2[2],pw*.6+1.2,1.6,r);for(const s of[-1,1]){const l=P(s*pw*.3,d/2+2.6,0);glow(l[0],2.5,l[2],8,'#ffdca0')}}MTG(S);{const q=P(0,d/2,0);prop('doorD:'+(w>21?0:1),q[0],q[2],r,{y:0})}};
+  const shopD=o=>{o.fac=pick(['stone','arch','brick','brick']);o.tint=pick(['#fff','#f3e7d6','#ffe9dc']);o.shop=12+floor(rnd()*4);o.fl=4;const P=bld(o),q=P(0,0,0);MTG(B('solid',o.x,o.z),'cut').box(q[0],o.h,q[2],o.w+.7,.8,o.d+.7,o.r,W,{b:1});MTG(B('solid',o.x,o.z))};
   for(const c of[3,2])for(const e of t.edges)if(e.cls===c)for(const k of[1,-1])row(t,e,k,()=>{const sh=c===2&&rnd()<.45;return sh?{w:rr(10,16),d:14,h:pick([12,16,16]),set:.4,gapx:rr(0,1),fn:shopD}:{w:rr(22,36),d:rr(17,22),h:pick([16,16,20,20,24]),set:3.6,gapx:rr(4,8),fn:gov}});
   for(let i=0;i<500;i++){const x=rr(198,602),z=rr(-352,12);if(freeAt(t,x,z)>3.2){treeAt(t,x,z,rr(.9,1.3),pick(['#5d8f44','#68984a','#7aa552','#8a9e48']));occupy(t,x,z,0,6,6)}}
   for(const e of t.edges)for(const k of[1,-1]){let i=0;for(let s=e.tr[0]+7;s<e.len-e.tr[1]-6;s+=10.5,i++){const p=side(e,s,k,1.1);if(i%3===1)lampD(p);else pit(1,p),treeAt(t,p.x,p.z,rr(.85,1.1),pick(['#6a9a48','#78a651','#8aac55']))}
@@ -265,7 +274,7 @@ function bridges(){cur='X';
     gantry(e,L*.5,['gL','gT'])}
   // ロンドン–DC：石のアーチと白い柱
   for(const e of by(2)){deck(e,2,e.len-2,'#e8e2d2','#cfc6b2',26);for(let s=18;s<e.len-12;s+=26)for(const k of[1,-1]){const p=side(e,s,k,2.1);lampOld(p.x,p.z,'#ffe2b4',4.6)}
-    for(const s of[8,e.len-8])for(const k of[1,-1]){const p=side(e,s,k,3.4),g=B('land',p.x,p.z);g.box(p.x,-6,p.z,3,13,3,0,lin('#e4dcc8'),{ao:.7});g.box(p.x,7,p.z,3.6,.7,3.6,0,lin('#efe9da'));g.cyl(p.x,7.7,p.z,1,.4,3,lin('#7ba08c'),8);solid(p.x,p.z,3,3)}
+    for(const s of[8,e.len-8])for(const k of[1,-1]){const p=side(e,s,k,3.4),g=MTG(B('land',p.x,p.z),'ashlar');g.box(p.x,-6,p.z,3,13,3,0,lin('#e4dcc8'),{ao:.7});MTG(g,'cut').box(p.x,7,p.z,3.6,.7,3.6,0,lin('#efe9da'));MTG(g).cyl(p.x,7.7,p.z,1,.4,3,lin('#7ba08c'),8);solid(p.x,p.z,3,3)}
     gantry(e,e.len*.5-34,['gC','gC'],'#6c6a60');gantry(e,e.len*.5,['gD','gL'],'#6c6a60');gantry(e,e.len*.5+34,['gC','gC'],'#6c6a60')}
   // DC–東京：赤いアーチ橋と赤い門
   for(const e of by(3)){deck(e,2,e.len-2,'#d5472c','#b9382a',44);lamps2(e);const red=lin('#d23a22'),W=e.w/2+e.sw+.8,A=e.len*.28,C=e.len*.72;

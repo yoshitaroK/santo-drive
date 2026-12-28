@@ -3,7 +3,7 @@
    ひな形の向き： 足もとが原点、+z が車道のほう（正面）、+x が道にそった向き
    入れ物： 'prop'＝いつも見える形、'fine'＝近くでだけ見える細かい部分、'pf'＝絵を貼る面（assets/props.webp）
    素材の番号 Mt は、gfx.js の prop の「vM>9.5」の所と合わせる。街づくりの乱数 rnd() は使わない（街の並びが変わるため） */
-const Mt={galv:10,paint:11,lamp:12,wood:13,conc:14,chrome:15,rub:16,stripe:17,glass:18,beacon:19,soil:20,grate:21};
+const Mt={galv:10,paint:11,lamp:12,wood:13,conc:14,chrome:15,rub:16,stripe:17,glass:18,beacon:19,soil:20,grate:21,stone:22,bronze:23};
 const sb3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nr3=a=>{const l=hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},cr3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 
 /* 曲がった管： P=通る点の表 R=太さ（半径。1つの数か、点ごとの表） n=断面の角の数 o={e:光る強さ, cap:1始まり+2終わり のふた} */
@@ -287,7 +287,7 @@ function wireMesh(W){const n=W.length/6,P=new Float32Array(n*12),O=new Float32Ar
   const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.onBeforeRender=(R)=>{const t=R.getRenderTarget();t?m.uniforms.r.value.set(t.width,t.height):R.getDrawingBufferSize(m.uniforms.r.value)};return o}
 
 /* ---- 表面の計算 ---- */
-SURF.prop=SURF.prop.replace(/^float d2=[^;]+;/,m=>m+`float id=floor(vM+.5),sq=vU.x*5.+vU.y*4.35,sw=fwidth(sq);vec2 q1=id==13.?vec2(vU.x*6.5,vU.y*.40):vec2(vU.x*1.3+vP.x*.9+vP.z*.7,vP.y*.55),q2=id==13.?vec2(vU.x*21.,vU.y*1.05+.3):vP.xz*2.3+vP.y*vec2(1.7,1.1);float n2=texture2D(uNoise,q1).r,n3=texture2D(uNoise,q2).r;
+SURF.prop=SURF.prop.replace(/^float d2=[^;]+;/,m=>m+`vec3 pX9=dFdx(vP),pY9=dFdy(vP);float id=floor(vM+.5),sq=vU.x*5.+vU.y*4.35,sw=fwidth(sq);vec2 q1=id==13.?vec2(vU.x*6.5,vU.y*.40):vec2(vU.x*1.3+vP.x*.9+vP.z*.7,vP.y*.55),q2=id==13.?vec2(vU.x*21.,vU.y*1.05+.3):vP.xz*2.3+vP.y*vec2(1.7,1.1);float n2=texture2D(uNoise,q1).r,n3=texture2D(uNoise,q2).r;
 if(id>9.5){float foot=1.-smoothstep(0.,.50,vP.y-.12);me=0.;ao=mix(.58,1.,smoothstep(.08,.55,vP.y));
 if(id==10.){float r=smoothstep(.52,.80,n2);alb*=.78+.44*n3;alb=mix(alb,vec3(.42,.40,.36)*(.7+.5*n3),r*.40+foot*.35*n3);me=.55*(1.-.6*r);ro=.36+.26*n3+.12*r;}   // めっきの鉄
 else if(id==11.){float r=smoothstep(.54,.82,n2)*.42+foot*.65*n3;alb*=.90+.20*d2;alb=mix(alb,vec3(.15,.135,.115),r*.55);ro=.27+.34*r+.10*n3;}   // つやのある塗り
@@ -300,6 +300,8 @@ else if(id==17.){float s=smoothstep(.5-sw,.5+sw,abs(fract(sq)-.5)*2.);alb=mix(ve
 else if(id==18.){gM=1.;gF=.05;gC=textureLod(uEnv,-V,1.2).rgb*.55*mix(1.,.30,smoothstep(-.02,.22,V.y))+vec3(.010)+vec3(1.,.90,.70)*uNight*.30*(.4+.6*smoothstep(.4,2.3,vP.y));alb=vec3(.02);ro=.08;}   // 電話ボックスのガラス：向こうがわが見える
 else if(id==20.){alb=mix(vec3(.050,.036,.024),vec3(.150,.112,.076),n2)*(.55+.9*n3);alb=mix(alb,vec3(.060,.085,.022)*(.6+.8*n3),smoothstep(.55,.75,n2)*.6);ro=.95;ao=1.;spK=.4;}   // 木の根もとの土
 else if(id==21.){vec2 q9=abs(vU);float r9=max(q9.x,q9.y),k9=r9/.058,w9=max(fwidth(k9),1e-3),t9=abs(fract(k9)-.5)*2.,g9=smoothstep(.42-w9,.42+w9,t9),b9=min(abs(q9.x-q9.y)*.7,min(q9.x,q9.y)),e9=max(fwidth(b9),1e-4);g9=mix(g9,.58,smoothstep(.5,1.4,w9));g9=max(g9,1.-smoothstep(.012,.012+e9*1.5,b9));g9=max(g9,smoothstep(.655-e9,.655+e9,r9));g9*=smoothstep(.20-e9,.20+e9,length(vU));alb=mix(vec3(.012,.010,.008),vec3(.085,.078,.070)*(.7+.5*n2)+vec3(.05,.022,.008)*n3,g9);me=.35*g9;ro=mix(.95,.48,g9);ao=1.;}   // 鉄の格子
+else if(id==22.){float l2=n3;alb*=(.86+.28*l2)*mix(.80,1.,smoothstep(.1,1.2,vP.y));ao=mix(.7,1.,smoothstep(.08,.5,vP.y));mtW(14.,vP,Ng,pX9,pY9,.35,alb,N,ao);ro=.84;spK=.7;}   // 石（段・わく・台座）
+else if(id==23.){alb*=.72+.56*n3;alb=mix(alb,vec3(.10,.17,.13)*(.6+.8*n3),smoothstep(.56,.80,n2)*.45);me=.75;ro=.36+.22*n3;}   // 青銅
 else{float b=smoothstep(.40,.5,abs(fract(uTime*.72)-.5)*2.);alb=vC*.55;ro=.16;em=vC*vE*mix(.55,4.2,uNight)*b;}   // 点めつする黄色い玉
 }else{`)+'}';
 Object.assign(SURF,{

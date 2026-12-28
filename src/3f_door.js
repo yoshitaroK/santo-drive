@@ -8,7 +8,7 @@ function leaf6(g,f,x0,x1,y0,y1,z,k,m,L,C=2){plate(g,rct(x0,y0,x1,y1),z,k,m);cons
 const brass=()=>lin('#b98a3a');
 Object.assign(SHAPE,{
 /* ロンドン風の玄関。s=0 三角の飾り屋根 1 平らなひさし 2 白い柱（しっくいの家） c=色 */
-doorL(g,f,G,s,c){const st=lin(s===2?'#e6e1d6':'#d3cbbb'),k=lin(DOORK[c]),P=Mt.paint,S=Mt.conc,y0=.32,w=.96,yt=y0+2.04,top=2.93;
+doorL(g,f,G,s,c){const st=lin(s===2?'#e6e1d6':'#cfc6b4'),k=lin(DOORK[c]),P=Mt.paint,S=Mt.stone,y0=.32,w=.96,yt=y0+2.04,top=2.93;
   // 階段と、道までの敷石
   rbox(g,0,.16,.36,1.74,.16,.72,.012,lin('#c4bdae'),S,{nb:1});rbox(g,0,0,.56,1.74,.16,1.12,.012,lin('#c4bdae'),S,{nb:1});sbox(g,0,0,1.42,1.74,.05,.62,lin('#b9b3a6'),S,1);
   // 石の枠
@@ -37,5 +37,20 @@ doorT(g,f,G,s,c){const P=Mt.paint,S=Mt.conc,fr=lin(s===1?'#8d9294':'#3b332d'),w=
   // ひさし・表札・インターホン・ポスト・明かり
   const cy=y0+h+.20;if(s===2){g.quad([-W/2-.35,cy,.78],[W/2+.35,cy,.78],[W/2+.35,cy+.34,0],[-W/2-.35,cy+.34,0],lin('#3a3f44'),0,0,0,P);sbox(g,0,cy-.05,.40,W+.60,.05,.74,lin('#5a4634'),Mt.wood,0)}else{rbox(g,0,cy,.36,W+.50,.09,.72,.012,lin(s?'#a9aba6':'#4a4642'),P,{});if(!s)plate(f,rct(-.05,cy-.002,.05,cy),.4,lin('#fff'),0)}
   const sx=-(W/2+.24);rbox(g,sx,1.28,.018,.13,.20,.036,.006,lin('#d9dad6'),P,{});sbox(f,sx,1.38,.038,.075,.055,.006,lin('#15181a'),P,0);rbox(f,sx,1.60,.012,.24,.10,.024,.004,lin(s===2?'#6a4b30':'#8c8f8e'),s===2?Mt.wood:P,{});if(s!==1)rbox(g,sx,.86,.075,.30,.24,.15,.012,lin(['#7d1f1c','#c9ccca','#2b3438','#8a6a44'][c]),P,{});
-  rbox(g,W/2+.24,2.02,.07,.11,.17,.10,.010,lin('#fff0d2'),Mt.lamp,{e:1.5,nc:1});sbox(g,W/2+.24,2.19,.07,.15,.025,.14,lin('#2a2c2e'),P,0)}});
+  rbox(g,W/2+.24,2.02,.07,.11,.17,.10,.010,lin('#fff0d2'),Mt.lamp,{e:1.5,nc:1});sbox(g,W/2+.24,2.19,.07,.15,.025,.14,lin('#2a2c2e'),P,0)},
+/* 役所や銀行の入口：青銅の両開きの戸。s=0 柱の列の奥 1 柱のない建物（石の階段と、張り出したひさしつき） 2 上海風の川ぞいの建物 */
+doorD(g,f,G,s){const S=Mt.stone,st=lin('#dcd6c8'),br=lin('#4a3a22'),P=Mt.bronze,y0=s===2?.17:s?1.3:1.1,w=s===2?2.5:2.0,h=s===2?4.55:3.15,z=.10,W=w/2;
+  for(const x of[-1,1]){sbox(g,x*(W+.20),y0,.16,.40,h+.05,.32,st,S,1);sbox(f,x*(W+.20),y0,.18,.46,.24,.38,st,S,1);sbox(f,x*(W+.20),y0+h-.12,.18,.46,.16,.38,st,S,0)}sbox(g,0,y0+h+.05,.17,w+.9,.40,.36,st,S,0);sbox(g,0,y0+h+.45,.24,w+1.2,.14,.56,st,S,0);
+  plate(g,rct(-W,y0,W,y0+h+.05),z,lin('#2a2116'),P);const th=s===2?3.05:2.35;
+  for(const q of[-1,1]){const a=q<0?-W+.03:.02,b=q<0?-.02:W-.03;leaf6(g,f,a,b,y0+.02,y0+th,z+.03,br,P,[[y0+.02,y0+.22],[y0+.74,y0+.86],[y0+1.42,y0+1.54],...(s===2?[[y0+2.12,y0+2.24]]:[]),[y0+th-.12,y0+th]],1);tube(g,[[q*.12,y0+.92,z+.10],[q*.12,y0+1.36,z+.10]],.016,lin('#c39a4a'),Mt.chrome,6,{cap:3});for(const y of[.95,1.33])tube(f,[[q*.12,y0+y,z+.02],[q*.12,y0+y,z+.10]],.010,lin('#c39a4a'),Mt.chrome,5)}
+  // 上の明かり窓（青銅の格子）
+  plate(g,rct(-W+.06,y0+th+.10,W-.06,y0+h),z+.02,lin('#3a3c38'),Mt.glass);sbox(g,0,y0+th,z+.04,w,.10,.08,br,P,0);for(let i=0;i<=6;i++)sbox(f,-W+.06+(w-.12)*i/6,y0+th+.10,z+.03,.035,h-th-.10,.03,br,P,1);for(let y=.34;y<h-th-.2;y+=.36)sbox(f,0,y0+th+.10+y,z+.03,w-.12,.03,.03,br,P,0);
+  // 両わきの、つりランプ
+  for(const q of[-1,1]){const x=q*(W+.95),y=y0+(s===2?2.5:2.1);tube(g,[[x,y+.42,0],[x,y+.42,.30]],.018,br,P,5,{cap:2});rbox(g,x,y-.18,.30,.24,.46,.24,.020,lin('#ffe8bd'),Mt.lamp,{e:1.9,nc:1});sbox(g,x,y+.28,.30,.30,.05,.30,br,P,0);sbox(g,x,y-.23,.30,.28,.05,.28,br,P,0);for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]])sbox(f,x+u*.12,y-.18,.30+v*.12,.022,.46,.022,br,P,1)}
+  if(s===2)sbox(g,0,0,.40,w+1.2,.17,.8,st,S,1);if(s===1){for(let i=0;i<6;i++)sbox(g,0,0,.40+i*.16+.16,3.6,1.3-i*.215,.34+0*i,lin('#cfc7b5'),S,1);sbox(g,0,1.1,.36,3.6,.2,.72,lin('#cfc7b5'),S,0)}},
+/* バルカの家の木の戸：厚い板と、鉄のびょう・輪の取っ手。c=わくの色 */
+doorB(g,f,G,c){const W=Mt.wood,I=lin('#23201d'),k=lin(['#5b3b22','#3f6a6e','#7a4a2a'][c]),z=.075,w=1.16,h=2.18,x0=-w/2;for(const x of[-1,1])sbox(g,x*(w/2+.06),0,z-.02,.13,h+.02,.16,lin('#553a24'),W,1);
+  for(let i=0;i<5;i++)sbox(f,x0+w*(i+.5)/5,.03,z+.015,w/5-.014,h-.05,.03,k,W,1);for(const y of[.32,1.08,1.82]){sbox(f,0,y,z+.036,w-.06,.075,.014,I,Mt.galv,0);for(let i=0;i<7;i++)lathe(f,[[.017,0],[.012,.010],[0,.014]],I,Mt.galv,5,{x:x0+.10+(w-.20)*i/6,y:y+.0375,z:z+.044})}
+  tube(f,Array.from({length:9},(_,i)=>{const a=i/8*TAU;return[.40+sin(a)*.065,1.0+cos(a)*.065,z+.056]}),.010,I,Mt.galv,5);rbox(g,0,-.10,.30,w+.50,.14,.46,.012,lin('#b99a70'),Mt.stone,{nb:1});
+  /* 青いタイルの飾り */for(let i=0;i<9;i++)sbox(f,x0-.06+(w+.12)*(i+.5)/9,h+.24,.05,.115,.115,.03,lin(i%2?'#2f7f8f':'#d9c9a0'),Mt.lampOff||Mt.paint,0)}});
 const vec=(a,b,c)=>[a,b,c];

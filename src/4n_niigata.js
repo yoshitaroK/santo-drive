@@ -15,7 +15,7 @@ function basin(r,sl=.95,ch=3.2){const[x0,z0,x1,z1]=r,g=B('bank',(x0+x1)/2,(z0+z1
   for(let i=0;i<8;i++){const j=(i+1)%8,p=O[i],q=O[j],u=I[i],v=I[j],L=max(1,ceil(hypot(q[0]-p[0],q[1]-p[1])/20));for(let n=0;n<L;n++){const s=n/L,w=(n+1)/L,m=(A,C,h)=>[lerp(A[0],C[0],h),lerp(A[1],C[1],h)],P=m(p,q,s),Q=m(p,q,w),U=m(u,v,s),V=m(u,v,w);g.quad([U[0],PADY-.1,U[1]],[V[0],PADY-.1,V[1]],[Q[0],GY,Q[1]],[P[0],GY,P[1]],k)}}
   for(const[p,q,s]of[[O[7],O[0],[x0,z0]],[O[1],O[2],[x1,z0]],[O[3],O[4],[x1,z1]],[O[5],O[6],[x0,z1]]]){const i=t.n;for(const u of[p,q,s])t.v(u[0],GY,u[1],0,1,0,u[0]/9,u[1]/9,[1,1,1]);t.up(i,i+1,i+2)}}
 /* コンクリートの用水路 */
-function ditch(x0,z0,x1,z1,w=.62){const l=hypot(x1-x0,z1-z0),r=atan2(-(z1-z0),x1-x0),nx=-(z1-z0)/l,nz=(x1-x0)/l,n=max(1,round(l/24)),c=lin('#8d897f');for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f);for(const o of[-w/2-.05,w/2+.05])B('solid',x,z).box(x+nx*o,PADY-.2,z+nz*o,l/n+.02,.34,.09,r,c)}}
+function ditch(x0,z0,x1,z1,w=.62){const l=hypot(x1-x0,z1-z0),r=atan2(-(z1-z0),x1-x0),nx=-(z1-z0)/l,nz=(x1-x0)/l,n=max(1,round(l/24)),c=lin('#8d897f');for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f);const g=MTG(B('solid',x,z),'conc');for(const o of[-w/2-.05,w/2+.05])g.box(x+nx*o,PADY-.2,z+nz*o,l/n+.02,.34,.09,r,c);MTG(g)}}
 /* 地面を矩形に分けて張る。holes=[x0,z0,x1,z1,材料(なし=穴)] */
 function floorN(X0,Z0,X1,Z1,holes,y,m){const xs=[...new Set([X0,X1,...holes.flatMap(h=>[h[0],h[2]])])].filter(v=>v>=X0&&v<=X1).sort((a,b)=>a-b),zs=[...new Set([Z0,Z1,...holes.flatMap(h=>[h[1],h[3]])])].filter(v=>v>=Z0&&v<=Z1).sort((a,b)=>a-b);
   for(let j=0;j<zs.length-1;j++){let s=null;const put=(e)=>{if(s&&s.m){for(let a=s.x;a<e-.001;a+=60){const b=min(e,a+60);const g=B(s.m,(a+b)/2,(zs[j]+zs[j+1])/2),i=g.n;for(const p of[[a,zs[j]],[b,zs[j]],[b,zs[j+1]],[a,zs[j+1]]])g.v(p[0],y,p[1],0,1,0,p[0]/9,p[1]/9,[1,1,1]);g.up(i,i+1,i+2);g.up(i,i+2,i+3)}}};
@@ -65,14 +65,14 @@ function farmhouse(x,z,r,w=12.8,d=8.4,o={}){const P=locP(x,z,r),W=w/2,D=d/2,k=li
   if(rnd()<.7){const q=P(-W2*.5,0),yy=(one?2.95+(D+1.05)*.52:6.23+(D2+1)*.5);const g=B('prop',x,z),c=lin('#9da2a4');g.cyl(q[0],yy,q[2],.022,.022,1.9,c,4);for(const y of[1.3,1.6,1.85]){const a=P(-W2*.5-.5,0,yy+y),b=P(-W2*.5+.5,0,yy+y);g.beam(a,b,.025,c)}}
   solid(x,z,w+.3,d+.3,r);return P}
 /* 白壁の土蔵 */
-function kuraN(x,z,r,w=6.4,d=5,h=5.2){const P=locP(x,z,r),W=w/2,D=d/2,k=lin(pick(KAWARA));four(P,x,z,W,D,0,3.2,2,[2,0,1,3],'noka',[.95,.95,.93]);const c=P(0,0),s=B('solid',x,z);s.box(c[0],3.2,c[2],w,h-3.2,d,r,lin('#dcd8cd'));s.box(c[0],3.14,c[2],w+.16,.14,d+.16,r,lin('#e4e0d6'),{b:1});s.box(c[0],h-.42,c[2],w+.3,.42,d+.3,r,lin('#e4e0d6'),{b:1});
+function kuraN(x,z,r,w=6.4,d=5,h=5.2){const P=locP(x,z,r),W=w/2,D=d/2,k=lin(pick(KAWARA));four(P,x,z,W,D,0,3.2,2,[2,0,1,3],'noka',[.95,.95,.93]);const c=P(0,0),s=B('solid',x,z);MTG(s,'plaster').box(c[0],3.2,c[2],w,h-3.2,d,r,lin('#dcd8cd'));MTG(s);s.box(c[0],3.14,c[2],w+.16,.14,d+.16,r,lin('#e4e0d6'),{b:1});s.box(c[0],h-.42,c[2],w+.3,.42,d+.3,r,lin('#e4e0d6'),{b:1});
   const q=P(0,D+.05);B('prop',x,z).box(q[0],3.55,q[2],.9,.85,.14,r,lin('#23262a'));B('prop',x,z).box(q[0],4.45,q[2],1.3,.12,.4,r,lin('#2b2e32'),{b:1});
   kiri(P,x,z,r,W,D,h,k,0,.55,.45,.65,'#dcd8cd');solid(x,z,w,d,r)}
 /* 納屋・車庫（波板の屋根） */
 function shedN(x,z,r,w=7,d=5.4,h=3.1,o={}){const P=locP(x,z,r),W=w/2,D=d/2,k=lin(o.roof||pick(['#5e7a86','#7d8a86','#6d4a3a','#4e6a5a','#8a8f90']));four(P,x,z,W,D,0,h,3,[o.u??1,0,2,3]);kiri(P,x,z,r,W,D,h,k,1,.32,.35,.45,'#6b5846',0);solid(x,z,w,d,r)}
 const HEDGE=lin('#7ea650');
 function hedge(x0,z0,x1,z1,h=1.25,w=.75,c=HEDGE){const l=hypot(x1-x0,z1-z0);if(l<.6)return;const x=(x0+x1)/2,z=(z0+z1)/2,r=atan2(-(z1-z0),x1-x0),k=c.map(v=>v*rr(.8,1.15));B('hedge',x,z).box(x,0,z,l,h,w,r,k);B('hedge',x,z).box(x,h-.02,z,l-.12,.09,w-.16,r,k);fringe(x0,z0,x1,z1,h,w);solid(x,z,l,w,r)}
-function wallB(x0,z0,x1,z1,h=1.15,c='#a5a39b'){const l=hypot(x1-x0,z1-z0),n=max(1,round(l/14));for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f),r=atan2(-(z1-z0),x1-x0),g=B('solid',x,z);g.box(x,0,z,l/n,h,.14,r,lin(c));g.box(x,h,z,l/n+.02,.07,.2,r,lin('#8d8b84'));solid(x,z,l/n,.3,r)}}
+function wallB(x0,z0,x1,z1,h=1.15,c='#a5a39b'){const l=hypot(x1-x0,z1-z0),n=max(1,round(l/14));for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f),r=atan2(-(z1-z0),x1-x0),g=MTG(B('solid',x,z),'conc');g.box(x,0,z,l/n,h,.14,r,lin(c));g.box(x,h,z,l/n+.02,.07,.2,r,lin('#8d8b84'));MTG(g);solid(x,z,l/n,.3,r)}}
 const shrub=(x,z,s,c)=>{const k=(c?lin(c):HEDGE).map(v=>v*rr(.75,1.2)),f=isPink(k);B(f?'flower':'hedge',x,z).ball(x,s*.52,z,s*.93,k,0,.8,1);bushAt(x,s*.5,z,s*(f?.88:.98),f?'#6d9349':c,.82,f?18:26);if(s>.6)solid(x,z,s,s)};
 const treeN=(x,z,s,k,c)=>{trees.push([cur,x,z,s,rnd()*TAU,c,k]);solid(x,z,.5,.5)};
 /* 電柱（いなかなので灯りはたまにだけ） */
@@ -114,7 +114,7 @@ function niigata(){cur='N';const t=TOWN.N,S=B;
   /* 地面の残り */
   floorN(t.x0,t.z0,t.x1,t.z1,H,GY,'soilN');
   // 海ぎわの護岸（北と東）と、平野との境の用水（南と西）
-  const sea=(x0,z0,x1,z1)=>{const l=hypot(x1-x0,z1-z0),n=round(l/3),r=atan2(-(z1-z0),x1-x0),g=lin('#b3aea2');for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f);if(roadDist(x,z)<2.3)continue;const s=B('solid',x,z);s.box(x,-4,z,l/n+.03,4.7,.5,r,g,{ao:.7});solid(x,z,l/n+.2,1,r)}};
+  const sea=(x0,z0,x1,z1)=>{const l=hypot(x1-x0,z1-z0),n=round(l/3),r=atan2(-(z1-z0),x1-x0),g=lin('#b3aea2');for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f);if(roadDist(x,z)<2.3)continue;const s=MTG(B('solid',x,z),'conc');s.box(x,-4,z,l/n+.03,4.7,.5,r,g,{ao:.7});MTG(s);solid(x,z,l/n+.2,1,r)}};
   sea(-190,590.3,190,590.3);sea(189.7,590,189.7,960);
   for(const[a,b,c,d]of[[-189.5,590,-189.5,960],[-190,959.4,190,959.4]]){solid((a+c)/2,(b+d)/2,max(1,c-a),max(1,d-b));const r=c>a?0:PI/2,l=max(c-a,d-b),n=16;for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(a,c,f),z=lerp(b,d,f);B('solid',x,z).box(x,-1.2,z,l/n+.02,1.35,.35,r,lin('#aaa69b'),{ao:.7})}}
   /* はざ木：稲を干すために道ばたに植えた木 */
@@ -171,7 +171,7 @@ function elevator(x0,z0){const g=B('land',x0+22,z0),c=lin('#cfcdc5'),c2=lin('#b9
 
 /* 酒蔵：白壁、れんがの煙突、杉玉 */
 function brewery(x,z){const P=locP(x,z,PI),k=lin('#25282c'),S=B('solid',x,z),pr=B('prop',x,z);
-  const hall=(px,pz,r,w,d,h,u)=>{const Q=locP(px,pz,r),c=lin('#dedacf');four(Q,px,pz,w/2,d/2,0,3.2,2,u,'noka',[.95,.95,.93]);B('solid',px,pz).box(px,3.2,pz,w,h-3.2,d,r,c);B('solid',px,pz).box(px,3.14,pz,w+.16,.14,d+.16,r,lin('#e4e0d6'),{b:1});for(let i=0;i<round(w/4);i++)for(const s of[1,-1]){const q=Q((i+.5)*4-w/2+(w%4)/2,s*(d/2+.04));B('prop',px,pz).box(q[0],h-2,q[2],1.1,.95,.1,r,lin('#2b2723'),{e:i%3===1?.6:0});B('prop',px,pz).box(q[0],h-1,q[2],1.5,.1,.36,r,k,{b:1})}kiri(Q,px,pz,r,w/2,d/2,h,k,0,.48,.6,.9,'#dedacf');solid(px,pz,w,d,r);return Q};
+  const hall=(px,pz,r,w,d,h,u)=>{const Q=locP(px,pz,r),c=lin('#dedacf');four(Q,px,pz,w/2,d/2,0,3.2,2,u,'noka',[.95,.95,.93]);MTG(B('solid',px,pz),'plaster').box(px,3.2,pz,w,h-3.2,d,r,c);MTG(B('solid',px,pz));B('solid',px,pz).box(px,3.14,pz,w+.16,.14,d+.16,r,lin('#e4e0d6'),{b:1});for(let i=0;i<round(w/4);i++)for(const s of[1,-1]){const q=Q((i+.5)*4-w/2+(w%4)/2,s*(d/2+.04));B('prop',px,pz).box(q[0],h-2,q[2],1.1,.95,.1,r,lin('#2b2723'),{e:i%3===1?.6:0});B('prop',px,pz).box(q[0],h-1,q[2],1.5,.1,.36,r,k,{b:1})}kiri(Q,px,pz,r,w/2,d/2,h,k,0,.48,.6,.9,'#dedacf');solid(px,pz,w,d,r);return Q};
   const A=hall(x,z,PI,27,11,6.4,[0,2,0,1]);hall(x-2,z+16,PI,24,11,7.6,[1,1,3,3]);hall(x+17.5,z+15,PI/2,14,7,5.4,[2,0,1,1]);
   // 入口：小屋根、のれん、杉玉
   const ez=z-5.5;const EP=(a,b,y)=>A(a-4,b+6.6,y);kiri(EP,x,z,PI,2.6,1.2,3,k,0,.45,.3,.4,'#5a4636',0);for(const s of[-1,1])pr.box(x+4+s*2.4,0,ez-2,.2,3,.2,0,lin('#4a3626'));board('noren',x+4,1.55,ez-.12,PI,3.2,1.1,0);pr.box(x+4,0,ez-.06,3.2,2.7,.08,0,lin('#2d231a'));pr.ball(x+4,2.72,ez-1.5,.46,lin('#6a5a30'),0,1,1);glow(x+4,2.2,ez-1.3,3.6,'#ffc67c');pool(x+4,ez-3.2,4.4,'#ffb566',.8);board('sake',x-6,3.35,ez-.12,PI,6,3,0);

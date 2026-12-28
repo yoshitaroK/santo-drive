@@ -143,7 +143,7 @@ if(aTint>.5)vC*=instanceColor;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 /* 表面の種類ごとの処理 → 最後に共通の光の計算 */
-const FRAG=(body,sn='')=>COMMON+FACFN+`
+const FRAG=(body,sn='')=>COMMON+FACFN()+`
 varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;uniform sampler2D tA,tB,tC;
 #ifdef LEAF
 varying float vSd;

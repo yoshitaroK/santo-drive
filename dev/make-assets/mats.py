@@ -42,8 +42,8 @@ def make():
     L=[]
     def add(name,c,h,metres,depth):  # metres=1ますの実物の大きさ（めやす） depth=高さの差(m)
         c,h=wrs(c,N),wrs(h,N);L.append((name,np.clip(c,.002,.95),np.clip(h,0,1),metres,depth))
-    c,h=photo('red_bricks_04');c=flat(c,150,.55);add('red',grade(c,'#946a59',.62,1.05),h,2.56,.006)
-    c,h=photo('yellow_brick');add('stock',grade(flat(c,150,.5),'#9a8364',.80,1.08),h,2.13,.010)
+    c,h=photo('red_bricks_04');c=flat(c,150,.85);add('red',grade(c,'#91604a',.66,1.05),h,2.56,.006)
+    c,h=photo('yellow_brick');add('stock',grade(flat(c,150,.6),'#98846a',.66,1.08),h,2.13,.010)
     c,h=photo('red_bricks_04');c=flat(c,150,.5);add('grey',grade(c,'#807c76',.16,.95),h,2.56,.007)
     c,h=photo('white_stucco_02');c=flat(c,100,.5);l=.6*noise(1024,5,4)+.5*noise(1024,22,3,.35);cs=grade(c*(1+.10*l)[...,None],'#d3cbbb',.5,.9);C,H=ashlar(cs,h);add('ashlar',grade(C,'#d0c8b7'),H,2.56,.008)
     c,h=photo('painted_plaster_wall');add('plaster',grade(flat(c,130,.5),'#e6e1d6',.25,1.1),h,2.56,.0013)

@@ -42,13 +42,13 @@ function boatGeo(g,P,L,col,kind=0){const l=L/2,W=L*(kind===2?.075:.15),H=kind===
 
 function ports(){const old=cur;for(const a of trees)if(inPort(a[1],a[2]))a[3]=1e-4;/* 木は、乱数の順番を変えないように、見えない大きさにするだけ */portOn=1;M.port=portTex();for(const k of portList){cur=k;const p=PORTS[k];buildPort(p);if(k==='N')for(const w of p.way){const a=p.P(w[0],w[1]),b=p.P(w[2],w[3]);blocksN.push({x0:min(a[0],b[0]),x1:max(a[0],b[0]),z0:min(a[2],b[2]),z1:max(a[2],b[2]),up:1})}}cur=old;seaWalls()}
 function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'?lin(k):k,at=(m,a,b)=>{const q=P(a,b);return B(m,q[0],q[2])};
-  const bx=(m,a,y,b,w,h,d,k,o)=>{const q=P(a,b);B(m,q[0],q[2]).box(q[0],y,q[2],w,h,d,H,K(k),o)},cy=(m,a,y,b,r0,r1,h,k,n=10,o)=>{const q=P(a,b);B(m,q[0],q[2]).cyl(q[0],y,q[2],r0,r1,h,K(k),n,o)},bm=(m,A,C,t,k,e)=>at(m,A[0],A[2]).beam(P(A[0],A[2],A[1]),P(C[0],C[2],C[1]),t,K(k),e);
+  const bg=(m,q)=>{const[n,t]=m.split(':');return MTG(B(n,q[0],q[2]),t)},bx=(m,a,y,b,w,h,d,k,o)=>{const q=P(a,b),g=bg(m,q);g.box(q[0],y,q[2],w,h,d,H,K(k),o);g.mt=0},cy=(m,a,y,b,r0,r1,h,k,n=10,o)=>{const q=P(a,b),g=bg(m,q);g.cyl(q[0],y,q[2],r0,r1,h,K(k),n,o);g.mt=0},bm=(m,A,C,t,k,e)=>at(m,A[0],A[2]).beam(P(A[0],A[2],A[1]),P(C[0],C[2],C[1]),t,K(k),e);
   const so=(a,b,w,d)=>{const q=P(a,b);solid(q[0],q[2],w,d,H)},gl=(a,y,b,s,c)=>{const q=P(a,b);glow(q[0],y,q[2],s,c)},po=(a,b,s,c,k=1)=>{const q=P(a,b);pool(q[0],q[2],s,c,k)};
   const fl=(m,A0,B0,A1,B1,y,k=[1,1,1])=>{const q=P((A0+A1)/2,(B0+B1)/2);B(m,q[0],q[2]).flat([P(A0,B0),P(A1,B0),P(A1,B1),P(A0,B1)].map(v=>[v[0],v[2]]),y,k)};
   const bd=(id,a,y,b,face,w,h,back,cc)=>{const q=P(a,b);board(id,q[0],y,q[2],H+face,w,h,back,undefined,cc)};      // face：0=海を向く、PI=陸を向く
   const wall={T:'#9a9fa2',L:'#8f8574',D:'#c9c4b6',N:'#a6a59d',S:'#a9a59b',B:'#b99a6c'}[st],lampC={T:'#ffd9a0',L:'#ffcf8a',D:'#ffe2b0',N:'#e6f0ff',S:'#ffc27a',B:'#ffc987'}[st];
   // 岸壁の本体（海の中から立ち上がる）と、上の舗装
-  bx('solid',(a0+a1)/2,-5.4,D/2-.3,a1-a0,5.38,D+.6,wall,{ao:.5});
+  bx('solid:conc',(a0+a1)/2,-5.4,D/2-.3,a1-a0,5.38,D+.6,wall,{ao:.5});
   const pv={T:'curb',L:'paveL',D:'paveD',N:'curb',S:'paveS',B:'curb'}[st],pc=st==='N'?[.92,.92,.88]:st==='B'?[1,.84,.6]:[1,1,1];
   const R=6.5;fl(pv,a0,0,-R,D,.045,pc);fl(pv,R,0,a1,D,.045,pc);fl('road',-R,0,R,D,.06,lin('#f0f1f4'));for(const w of p.way)fl('road',w[0],w[1],w[2],w[3],w[1]<-9||st==='N'?.062:.062,lin('#f0f1f4'));
   // 歩道をこえる所は、ゆるい坂の板
@@ -65,7 +65,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
   for(let a=a0+4;a<a1-2;a+=7)if(abs(a-pa)>3.6&&abs(a)>4.4){cy('prop',a,0,D-1.1,.26,.2,.5,'#2d3236',10);cy('prop',a,.5,D-1.1,.34,.3,.16,'#2d3236',10)}
   for(let a=a0+2;a<a1;a+=5)bx('prop',a,-2.5,D+.18,.5,2.2,.4,'#17191b');
   // 桟橋
-  {const wood=st==='L'||st==='D',b1=D+PL,c=wood?'#8a6f50':'#b5b6b2',w=5.4;bx('solid',pa,-.62,D+PL/2,w,.6,PL,c,{b:1,ao:.7});wood?(()=>{for(let b=D+.5;b<b1;b+=1)bx('solid',pa,-.02,b,w,.05,.86,(floor(b)%3?'#96795a':'#7f6547'))})():fl('curb',pa-w/2,D,pa+w/2,b1,.045,[1,1,1]);
+  {const wood=st==='L'||st==='D',b1=D+PL,c=wood?'#8a6f50':'#b5b6b2',w=5.4;bx(wood?'solid:wood':'solid:conc',pa,-.62,D+PL/2,w,.6,PL,c,{b:1,ao:.7});wood?(()=>{for(let b=D+.5;b<b1;b+=1)bx('solid:wood',pa,-.02,b,w,.05,.86,(floor(b)%3?'#96795a':'#7f6547'))})():fl('curb',pa-w/2,D,pa+w/2,b1,.045,[1,1,1]);
     for(let b=D+3;b<b1;b+=6)for(const s of[-1,1])cy('solid',pa+s*2.1,-6,b,.34,.34,5.5,wood?'#5a4633':'#8d9090',8);
     edge(pa-w/2+.2,D,pa-w/2+.2,b1,.24);edge(pa+w/2-.2,D,pa+w/2-.2,b1,.24);edge(pa-w/2+.2,b1-.3,pa+w/2-.2,b1-.3,.24);
     const rc=st==='L'?'#23282c':st==='D'?'#eef0ee':'#e4e7e8';for(const s of[1]){const A=pa+s*(w/2-.2);for(let b=D+1;b<=b1-.2;b+=3)bx('prop',A,.2,b,.08,.9,.08,rc);for(const y of[.65,1.08])bx('prop',A,y,D+PL/2,.06,.06,PL-.8,rc)}
@@ -80,8 +80,8 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
   // 入り口の案内「フェリーのりば」
   if(st!=='N'){const b=st==='T'?-8:1.2,g=7.3;for(const s of[-1,1]){bx('prop',s*g,0,b,.26,6.7,.26,st==='D'?'#e9ebe9':'#59636b');so(s*g,b,.5,.5)}bx('prop',0,6.5,b,g*2+.3,.22,.22,st==='D'?'#e9ebe9':'#59636b');bd('ferry',0,5,b-.1,PI,6,1.5,0)}else{for(const s of[-1,1])bx('prop',-31+s*1.7,0,-7.3,.14,3.6,.14,'#59636b');{const q=P(-31,-7.3);board('ferry',q[0],2.2,q[2],PI/2,4.4,1.1,1)}}
   // 窓のある箱（待合所など）
-  const WIN=[.05,.038,.02],hall=(a,b,w,d,h,c,o={})=>{const y=o.y??.9,hh=o.hh??1.6,e=o.e??4;if(o.fac){const q=P(a,b);bld({x:q[0],z:q[2],r:H+PI,w,d,h,fac:o.fac,tint:c,noroof:1,bay:o.bay||2.6,fl:h});bx('solid',a,0,b,w+.16,.5,d+.16,'#8e9396')}else{bx('solid',a,0,b,w,h,d,c,{ao:.8});so(a,b,w,d)}if(!o.blind&&!o.fac){bx('prop',a,y,b,w*.88,hh,d+.07,WIN,{e});bx('prop',a,y,b,w+.07,hh,d*.84,WIN,{e});const n=max(2,round(w*.88/1.7));for(let i=0;i<=n;i++)bx('prop',a+(i/n-.5)*w*.88,y,b,.1,hh,d+.14,o.fr||'#eceeec');const m=max(2,round(d*.84/1.7));for(let i=0;i<=m;i++)bx('prop',a,y,b+(i/m-.5)*d*.84,w+.14,hh,.1,o.fr||'#eceeec')}
-    if(o.gable){const q=P(a,b);gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(a+u,b+v,Y),w+.8,d,h,o.gable,lin(o.roof||'#46545e'),.6,lin(o.gw||c))}else bx('solid',a,h,b,w+1.2,.32,d+1.2,o.roof||'#dfe2e1',{b:1})};
+  const WIN=[.05,.038,.02],hall=(a,b,w,d,h,c,o={})=>{const y=o.y??.9,hh=o.hh??1.6,e=o.e??4;if(o.fac){const q=P(a,b);bld({x:q[0],z:q[2],r:H+PI,w,d,h,fac:o.fac,tint:c,noroof:1,bay:o.bay||2.6,fl:h});bx('solid:conc',a,0,b,w+.16,.5,d+.16,'#8e9396')}else{bx(o.m||'solid:plaster',a,0,b,w,h,d,c,{ao:.8});so(a,b,w,d)}if(!o.blind&&!o.fac){bx('prop',a,y,b,w*.88,hh,d+.07,WIN,{e});bx('prop',a,y,b,w+.07,hh,d*.84,WIN,{e});const n=max(2,round(w*.88/1.7));for(let i=0;i<=n;i++)bx('prop',a+(i/n-.5)*w*.88,y,b,.1,hh,d+.14,o.fr||'#eceeec');const m=max(2,round(d*.84/1.7));for(let i=0;i<=m;i++)bx('prop',a,y,b+(i/m-.5)*d*.84,w+.14,hh,.1,o.fr||'#eceeec')}
+    if(o.gable){const q=P(a,b);gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(a+u,b+v,Y),w+.8,d,h,o.gable,lin(o.roof||'#46545e'),.6,lin(o.gw||c))}else bx('solid:cut',a,h,b,w+1.2,.32,d+1.2,o.roof||'#dfe2e1',{b:1})};
   const TA=st==='T'?-20:-17;
   if(st==='T'){ // 東京風：フェリーターミナルと倉庫
     hall(TA,8,13,9,4.6,'#eef4f6',{fac:'glass',roof:'#2f5f8f'});bd('port'+p.k,TA,5.1,8,PI,10,2.5,1);bx('prop',TA,4.55,8,14.3,.12,10.3,'#ffe3b0',{e:.5});gl(TA,3,2.6,9,'#ffd9a0');po(TA,1.6,9,'#ffe2b8',.8);po(TA,14.6,8,'#ffe2b8',.7);
@@ -90,11 +90,11 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     // 赤と白の鉄塔（港の目印）
     {const a=a0+3.4,b=D-3.4;for(let i=0;i<7;i++){const f=u=>1.5-u*.17,c=i%2?'#f4f4f0':'#dc4326';for(const[u,v]of[[1,1],[1,-1],[-1,-1],[-1,1]]){bm('land',[a+u*f(i),i*2.4,b+v*f(i)],[a+u*f(i+1),(i+1)*2.4,b+v*f(i+1)],.17,c);bm('land',[a+u*f(i),i*2.4,b+v*f(i)],[a+v*f(i+1),(i+1)*2.4,b-u*f(i+1)],.09,c)}}so(a,b,3.2,3.2);bx('prop',a,16.8,b,.6,.7,.6,'#ff6a4a',{e:2});gl(a,17.3,b,10,'#ff3a22')}}
   else if(st==='L'){ // ロンドン風：石の岸壁、れんがの税関、木の桟橋
-    for(let a=a0+3;a<a1;a+=3)bx('solid',a,-3,D+.05,2.7,2.6,.16,(floor(a)%2?'#8a8070':'#7b7263'));
-    {const q=P(TA,8);bld({x:q[0],z:q[2],r:H+PI,w:14,d:9,h:7.2,fac:'brick',tint:'#f0ddcb',noroof:1,bay:3.5,fl:3.6});gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(TA+u,8+v,Y),14.8,9,7.2,3,lin('#4a4d55'),.5,lin('#9a5a44'))}
-    bx('solid',TA,0,8,14.2,.7,9.2,'#b9b09c');bx('solid',TA,7,8,14.5,.3,9.5,'#d8d0bd',{b:1});for(const s of[-5.5,5.5])bx('solid',TA+s,8.4,8,1,3,1.4,'#8a4f3c');bd('cust',TA,3.7,3.32,PI,7,1.3,0,[.8,.8,.8]);bd('port'+p.k,TA,5,12.7,0,9,2.2,0);
+    for(let a=a0+3;a<a1;a+=3)bx('solid:wood',a,-3,D+.05,2.7,2.6,.16,(floor(a)%2?'#8a8070':'#7b7263'));
+    {const q=P(TA,8);bld({x:q[0],z:q[2],r:H+PI,w:14,d:9,h:7.2,fac:'brick',tint:'#f0ddcb',noroof:1,bay:3.5,fl:3.6});gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(TA+u,8+v,Y),14.8,9,7.2,3,lin('#4a4d55'),.5,MTL.red[3],'slate','red')}
+    bx('solid:ashlar',TA,0,8,14.2,.7,9.2,'#b9b09c');bx('solid:cut',TA,7,8,14.5,.3,9.5,'#d8d0bd',{b:1});for(const s of[-5.5,5.5])bx('solid:red',TA+s,8.4,8,1,3,1.4,'#8a4f3c');bd('cust',TA,3.7,3.32,PI,7,1.3,0,[.8,.8,.8]);bd('port'+p.k,TA,5,12.7,0,9,2.2,0);
     // 時計の塔（小さめ）
-    {const a=17,b=8;bx('solid',a,0,b,4,10,4,'#c9bfa8',{ao:.7});so(a,b,4,4);bx('solid',a,3.4,b,4.3,.3,4.3,'#ddd4c0',{b:1});bx('solid',a,10,b,4.6,.45,4.6,'#ddd4c0',{b:1});for(let i=0;i<4;i++){const q=P(a+[0,2.05,0,-2.05][i],b+[2.05,0,-2.05,0][i]);board('clock',q[0],6.8,q[2],H+i*PI/2,2.4,2.4,0,undefined,[.55,.5,.4])}const q=P(a,b);B('solid',q[0],q[2]).cyl(q[0],10.45,q[2],2.7,.05,4.2,lin('#56665e'),4);gl(a,8,b+2.6,6,'#ffe2a8');gl(a,8,b-2.6,6,'#ffe2a8')}
+    {const a=17,b=8;bx('solid:ashlar',a,0,b,4,10,4,'#c9bfa8',{ao:.7});so(a,b,4,4);bx('solid:cut',a,3.4,b,4.3,.3,4.3,'#ddd4c0',{b:1});bx('solid:cut',a,10,b,4.6,.45,4.6,'#ddd4c0',{b:1});for(let i=0;i<4;i++){const q=P(a+[0,2.05,0,-2.05][i],b+[2.05,0,-2.05,0][i]);board('clock',q[0],6.8,q[2],H+i*PI/2,2.4,2.4,0,undefined,[.55,.5,.4])}const q=P(a,b);B('solid',q[0],q[2]).cyl(q[0],10.45,q[2],2.7,.05,4.2,lin('#56665e'),4);gl(a,8,b+2.6,6,'#ffe2a8');gl(a,8,b-2.6,6,'#ffe2a8')}
     for(const a of[a0+4,a0+12,14,24])lampP(a,D-2.6,1);for(let i=0;i<3;i++){const a=22+i*2.6;cy('prop',a,0,16,.5,.5,1.05,'#7a5638',10);cy('prop',a,.3,16,.53,.53,.09,'#2c2f31',10);so(a,16,1,1)}for(const a of[-26,24])bench(a,D-4)}
   else if(st==='D'){ // DC風：白いボートハウスとヨット
     hall(TA,8,13,8,4,'#ffffff',{fac:'stone',bay:2.6,gable:2.4,roof:'#5d7f92',gw:'#f4f4ef'});bd('port'+p.k,TA,4.3,3.3,PI,8.4,2.1,0);bd('port'+p.k,TA,4.3,12.7,0,8.4,2.1,0);for(let i=0;i<6;i++)cy('solid',TA-6+i*2.4,0,2.6,.2,.17,3.7,'#fbfbf7',8);bx('solid',TA,3.7,2.8,13.6,.3,2.2,'#fbfbf7',{b:1});po(TA,1.6,8,'#ffe6bd',.8);
@@ -104,7 +104,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
   else if(st==='N'){ // 新潟風：漁港、漁船、網、小さな灯台
     const roof='#5e7a86';hall(TA-1,14,12,7,3.4,'#d9d4c4',{gable:1.8,roof,e:3.4,y:.9,hh:1.2,fr:'#6a5a48'});bd('port'+p.k,TA-1,3.5,10.3,PI,7,1.75,0,[.6,.6,.6]);bd('gyo',TA-1,2.35,17.6,0,6,1.1,0,[.6,.6,.6]);po(TA-1,8.8,7,'#ffd9a0',.8);
     // 屋根だけの荷さばき場
-    {const a=19,b=7;for(const u of[-6,0,6])for(const v of[-3,3])bx('prop',a+u,0,b+v,.2,3.5,.2,'#8c9498');const q=P(a,b);gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(a+u,b+v,Y),13.6,7,3.6,1.4,lin('#7f8f93'),.7,lin('#a9b2b2'));bx('prop',a,3.35,b,9,.08,.16,'#fff6dc',{e:2,b:1});gl(a,3.2,b,7,'#fff0cf');po(a,b,8,'#fff0cf',.9);so(a-6,b,.4,7);so(a+6,b,.4,7)}
+    {const a=19,b=7;for(const u of[-6,0,6])for(const v of[-3,3])bx('prop',a+u,0,b+v,.2,3.5,.2,'#8c9498');const q=P(a,b);gable(B('solid',q[0],q[2]),(u,v,Y=0)=>P(a+u,b+v,Y),13.6,7,3.6,1.4,lin('#7f8f93'),.7,lin('#a9b2b2'),'seam','seam');bx('prop',a,3.35,b,9,.08,.16,'#fff6dc',{e:2,b:1});gl(a,3.2,b,7,'#fff0cf');po(a,b,8,'#fff0cf',.9);so(a-6,b,.4,7);so(a+6,b,.4,7)}
     for(let i=0;i<9;i++){const a=15+i%3*1.3+(i>5?6:0),y=floor(i/3)%2*.42;bx('prop',a,y,6+(i%2)*1.2,.95,.4,.62,['#2f7ea8','#d9a62f','#e8e6dd','#3f8a5a'][i%4])}
     // ほしてある網
     for(const b of[17,20.5]){for(let i=0;i<=4;i++)bx('prop',14+i*3.4,0,b,.12,2.3,.12,'#7a624a');bx('prop',20.8,2.2,b,13.8,.09,.09,'#7a624a');for(let i=0;i<4;i++)for(let j=0;j<4;j++)bx('prop',14.5+i*3.4+j*.8,.35+((i+j)%3)*.12,b,.62,1.86,.05,['#2f5f62','#35706a','#2c5560','#3a6a58'][(i+j)%4])}so(20.8,18.7,14,4);
@@ -112,10 +112,10 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     {const a=26.6,b=D-3.2;cy('solid',a,0,b,1.9,1.8,.7,'#c9c8c0',14);cy('land',a,.7,b,1.25,.86,7.2,'#f7f7f3',16);cy('land',a,3.2,b,1.1,1.0,1,'#cf3a28',16);cy('land',a,7.9,b,1.25,1.25,.18,'#e6e6e0',16);cy('prop',a,8.08,b,.62,.62,1.15,'#fff3c4',10,{e:3});cy('land',a,9.23,b,.95,.06,.75,'#cf3a28',12);so(a,b,3.6,3.6);gl(a,8.7,b,26,'#fff0b0');gl(a,8.7,b,9,'#ffffff')}
     for(const[a,b,L,c,r]of[[14,D+2.6,9,'#2a6f9e',PI/2],[24.6,D+2.8,10.5,'#f0f0ea',PI/2],[-20,D+2.7,9.6,'#8f2f28',-PI/2]]){const s=sin(r),q=cos(r);boatGeo(at('prop',a,b),(x,y,z)=>{const v=P(a+x*q+z*s,b-x*s+z*q);return[v[0],-2.75+y,v[2]]},L,c,0);gl(a,1.6,b,3.4,'#ffe6b0')}}
   else if(st==='B'){ // 砂漠の港：砂色の待合所、青い丸屋根、見張りの塔、しまの日よけ、ヤシの木
-    const c='#dfc294',c2='#c59b64',bl='#2f8d97';hall(TA,8,13,9,4.6,c,{e:3,y:1,hh:1.5,roof:c2,fr:'#7a4f2e'});bd('port'+p.k,TA,4.7,3.2,PI,8.4,2.1,0);bd('port'+p.k,TA,4.7,12.8,0,8.4,2.1,0);for(const u of[-6.4,-5,5,6.4])for(const b of[3,13])bx('solid',TA+u,4.9,b,.8,.8,.5,c);
+    const c='#dfc294',c2='#c59b64',bl='#2f8d97';hall(TA,8,13,9,4.6,c,{m:'solid:mud',e:3,y:1,hh:1.5,roof:c2,fr:'#7a4f2e'});bd('port'+p.k,TA,4.7,3.2,PI,8.4,2.1,0);bd('port'+p.k,TA,4.7,12.8,0,8.4,2.1,0);for(const u of[-6.4,-5,5,6.4])for(const b of[3,13])bx('solid:mud',TA+u,4.9,b,.8,.8,.5,c);
     cy('solid',TA,4.9,8,2.7,2.6,1.2,c,18);{const q=P(TA,8);B('land',q[0],q[2]).ball(q[0],6.1,q[2],2.6,lin(bl),0,1,1)}po(TA,1.6,9,'#ffd9a0',.8);
     {const a=24,b=D-5;cy('solid',a,0,b,2.1,1.55,9,c,14);cy('solid',a,8.8,b,2.1,2.1,.5,c2,14);cy('prop',a,9.3,b,.95,.95,1.6,'#ffe6b0',10,{e:2.4});cy('land',a,10.9,b,1.8,.08,1.4,bl,14);so(a,b,4,4);gl(a,10.1,b,18,'#ffdc9a')}
-    for(let i=0;i<3;i++){const a=13.5+i*5,b=7;for(const u of[-1.8,1.8])for(const v of[-1.4,1.4])bx('prop',a+u,0,b+v,.12,2.5,.12,'#7a5534');for(let j=0;j<6;j++)bx('prop',a-1.65+j*.66,2.5,b,.66,.07,3.3,j%2?'#f3ead6':[bl,'#b5482f','#d39a2e'][i],{b:1});bx('solid',a,0,b,3.3,.9,1.2,'#9a6b3f');for(let j=0;j<4;j++){const q=P(a-1.2+j*.8,b);B('prop',q[0],q[2]).ball(q[0],1.1,q[2],.26,lin(['#d9632b','#e8b23a','#8f3f2a','#6f8f3a'][(i+j)%4]),0,1,1)}so(a,b,3.7,2.8);gl(a,2.3,b,4,'#ffd9a0')}
+    for(let i=0;i<3;i++){const a=13.5+i*5,b=7;for(const u of[-1.8,1.8])for(const v of[-1.4,1.4])bx('prop',a+u,0,b+v,.12,2.5,.12,'#7a5534');for(let j=0;j<6;j++)bx('prop',a-1.65+j*.66,2.5,b,.66,.07,3.3,j%2?'#f3ead6':[bl,'#b5482f','#d39a2e'][i],{b:1});bx('solid:wood',a,0,b,3.3,.9,1.2,'#9a6b3f');for(let j=0;j<4;j++){const q=P(a-1.2+j*.8,b);B('prop',q[0],q[2]).ball(q[0],1.1,q[2],.26,lin(['#d9632b','#e8b23a','#8f3f2a','#6f8f3a'][(i+j)%4]),0,1,1)}so(a,b,3.7,2.8);gl(a,2.3,b,4,'#ffd9a0')}
     for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const q=P(a,b),o=seed;palmB(q[0],q[2],6.4+a%1.7,1.05,0);seed=o}
     for(const a of[-24,14])bench(a,D-4)}
   else{ // 上海風：荷役クレーンとコンテナ

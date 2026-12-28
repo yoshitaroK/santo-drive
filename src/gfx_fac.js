@@ -6,7 +6,7 @@
    絵を作る側は dev/make-assets/mats.py と fac2.py。窓の位置の数字は、両方で同じにすること
    ============================================================ */
 /* 材質の番号・1枚の実物の大きさ(m)・高さの差(m)・平均の色（mats.json の写し） */
-const MTL={red:[0,2.56,.006,[.302,.145,.099]],stock:[1,2.133,.007,[.330,.231,.128]],grey:[2,2.56,.007,[.220,.205,.183]],ashlar:[3,2.56,.008,[.639,.586,.482]],plaster:[4,2.56,.0013,[.797,.759,.680]],conc:[5,3.2,.004,[.368,.354,.316]],tile2:[6,2.133,.005,[.224,.131,.090]],slate:[7,2.2,.012,[.104,.114,.128]],
+const MTL={red:[0,2.56,.006,[.289,.117,.066]],stock:[1,2.133,.007,[.320,.235,.145]],grey:[2,2.56,.007,[.220,.205,.183]],ashlar:[3,2.56,.008,[.639,.586,.482]],plaster:[4,2.56,.0013,[.797,.759,.680]],conc:[5,3.2,.004,[.368,.354,.316]],tile2:[6,2.133,.005,[.224,.131,.090]],slate:[7,2.2,.012,[.104,.114,.128]],
   clay:[8,2.6,.030,[.251,.078,.038]],siding:[9,2.133,.006,[.632,.593,.499]],wood:[10,1.2,.008,[.208,.145,.089]],tile1:[11,2.133,.004,[.590,.550,.464]],mud:[12,2.2,.012,[.465,.280,.122]],rock:[13,3.2,.050,[.459,.394,.280]],stone:[14,2.2,.002,[.659,.606,.505]],board:[15,2.4,.005,[.334,.330,.311]]};
 const g3=a=>`vec3(${a.map(v=>v.toFixed(4)).join()})`,gl3=h=>g3(lin(h));
 /* 高さの絵から、GPUで凹凸の向きとすみの暗さを作る */
@@ -49,10 +49,15 @@ function facMat(k,im,x={}){const f=FT[k],m=MTL[f.MT],w=lin(f.WT||'#ffffff'),n=v=
   for(const q of['SASH','RUB','RAIL','LACE','LANE'])if(f[q])D[q]=1;if(f.RY)D.RY=f.RY;if(f.CO)D.CO=f.CO;return mat('facade',t,D)}
 
 /* どの壁でも使う小さな計算（FRAG の共通部分に足す） */
-const FACFN=`
+const FACFN=()=>`
 uniform sampler2D uMtA,uMtN;
 /* 材質の絵の i 番のますを、くり返してはる。u=何枚目か（1.0で1枚分） */
 vec4 mtS(sampler2D t,float i,vec2 u,vec2 dx,vec2 dy){vec2 q=(vec2(mod(i,4.),floor(i*.25+.01))*512.+16.+vec2(fract(u.x),1.-fract(u.y))*480.)/2048.;const vec2 k=vec2(.234375);dx*=min(1.,.032/max(length(dx),1e-6));dy*=min(1.,.032/max(length(dy),1e-6));return textureGrad(t,vec2(q.x,1.-q.y),dx*k,dy*k);}
+/* 材質の表：xyz=平均の色 w=1枚の実物の大きさ(m) */
+const vec4 MK[16]=vec4[16](${Object.values(MTL).sort((a,b)=>a[0]-b[0]).map(m=>`vec4(${[...m[3],m[1]].map(v=>v.toFixed(4)).join()})`).join()});
+/* 平らな面に材質 i をはる。p=場所 n=面の向き pX,pY=となりの点との差。al=色（平均が元の色になるようにかける） */
+void mtW(float i,vec3 p,vec3 n,vec3 pX,vec3 pY,float bmp,inout vec3 al,inout vec3 N,inout float ao){vec3 T=abs(n.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),B=cross(n,T);vec4 k=MK[int(i+.5)];vec2 x=vec2(dot(pX,T),dot(pX,B))/k.w,y=vec2(dot(pY,T),dot(pY,B))/k.w,u=vec2(dot(p,T),dot(p,B))/k.w;
+float f=1.-smoothstep(.05,.15,max(length(x),length(y))*k.w);if(f<.004)return;vec4 b=mtS(uMtN,i,u,x,y);al*=mix(vec3(1.),g2l(mtS(uMtA,i,u,x,y).rgb)/k.xyz,f);vec2 q=(b.rg*2.-1.)*bmp*f;N=normalize(n+T*q.x+B*q.y);ao*=mix(1.,b.a,f);}
 #ifdef FACN
 float LN(float x,float w,float f){return clamp((min(x+.5*f,.5*w)-max(x-.5*f,-.5*w))/f,0.,1.);}
 /* 壁から h だけ出っぱった箱 [a,b]。m=奥へ1m進む間に横と縦へ動く量。cv=おおう割合 */
@@ -62,6 +67,15 @@ vec3 g=max(e.x,e.y)<=0.?vec3(0.,0.,1.):e.x>e.y?vec3(q.x<a.x?-1.:1.,0.,.12):vec3(
 float bxS(vec2 p,vec2 s,vec2 a,vec2 b,float h,vec2 f){if(h<=0.)return 1.;vec2 q=p+s*h,o=min(max(p,q),b)-max(min(p,q),a);vec2 v=q-p,i=1./(vec2(v.x<0.?-1.:1.,v.y<0.?-1.:1.)*max(abs(v),vec2(1e-5))),t0=(a-p)*i,t1=(b-p)*i,n=min(t0,t1),x=max(t0,t1);if(max(n.x,n.y)>min(x.x,x.y)+.05)return 1.;return 1.-clamp(min(o.x/f.x,o.y/f.y)+.5,0.,1.);}
 #endif
 `;
+/* 屋根・えんとつ・石の壁・柱・橋： 形を作るとき g.mt（材質の番号 MTI）を入れておくと、その材質になる。0 なら前のまま（単色とざらつき） */
+const MTI=Object.fromEntries(Object.entries(MTL).map(([k,m])=>[k,m[0]+2]));Object.assign(MTI,{flute:20,cut:21,seam:22,flat:23});   // flute=みぞのある柱 cut=みがいた石（目地なし） seam=金属の屋根板 flat=ビルの屋上
+SURF.solid=`float id=floor(vM+.5);vec3 pX=dFdx(vP),pY=dFdy(vP);float fx=fwidth(vU.x);if(id<1.5){`+DETAIL+`}else{float l1=texture2D(uNoise,vec2(vP.x+vP.z,vP.y*.55)*.021).r,l2=texture2D(uNoise,vec2((vP.x-vP.z)*.45,vP.y*.045)).r,d1=texture2D(uDet,vec2(vP.x+vP.z,vP.y)*.55).r;alb*=(.80+.40*l1);ro=.86;
+if(id<17.5){float i=id-2.;alb*=mix(1.,.80+.40*l2,step(abs(Ng.y),.5));mtW(i,vP,Ng,pX,pY,1.,alb,N,ao);ro=i==7.?.62:i==8.?.78:.86;}
+else if(id==20.){float q=vU.x*20.,f=(abs(fract(q)-.5)-.5)*2.,w=clamp(1.3-fx*20.*1.6,0.,1.);vec3 T=normalize(cross(vec3(0.,1.,0.),Ng));float s=fract(q)-.5;N=normalize(Ng-T*s*1.5*w);ao*=mix(1.,.62+.38*smoothstep(0.,.42,abs(s)*2.),w);alb*=.93+.14*d1;}   // 円柱のみぞ（20本）
+else if(id==21.){alb*=(.90+.20*d1)*(.86+.28*l2);}
+else if(id==22.){vec3 T=abs(Ng.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),Ng));float q=dot(vP,T)/.5,w=max(fwidth(q),1e-3),s=abs(fract(q)-.5),j=(1.-smoothstep(.04-w*.5,.04+w*.5,s))*clamp(1.4-w*2.,0.,1.);alb*=(1.-.35*j)*(.86+.28*l2);N=normalize(Ng+T*sign(fract(q)-.5)*j*.5);ro=.45;}
+else{vec2 w2=vP.xz;float q=texture2D(uNoise,w2*.031).r,s=min(abs(fract(w2.x)-.5),abs(fract(w2.y*.1)-.5)*10.),w=max(fwidth(w2.x)+fwidth(w2.y),1e-3);alb*=(.62+.76*q)*(.80+.40*d1)*(1.-.30*(1.-smoothstep(.02,.02+w,abs(s)))*clamp(1.3-w*3.,0.,1.));ro=.9;}   // 屋上の防水シート
+}`+SURF.solid.slice(DETAIL.length);
 SURF.fac0=SURF.facade;SNF.fac0=SNF.facade;   // 前からの描き方（新潟風の家・蔵、上海風の路地）
 SURF.facade=`vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));bool blk=vM>1.;vec2 U9=vU;if(blk)U9.x=(floor(vU.x*CELLS)+.82+.36*fract(vU.x*CELLS))/CELLS;   // blk=窓を描かない列（ドアの所）
 vec4 A=textureGrad(tA,U9,dFdx(vU),dFdy(vU)),Bb=textureGrad(tB,U9,dFdx(vU),dFdy(vU));if(blk)Bb.a=0.;
@@ -87,7 +101,7 @@ bool up=id.y>1.5;float wid=up?2.:4.,wmt=2.56;vec3 wtn=up?vec3(1.):vec3(.716,.597
 vec3 wA=g2l(A.rgb);vec2 nn=Bb.rg*2.-1.;float wo=1.,W=Bb.b*kn;ro=WR;
 if(kn>.002){vec2 u=wu/wmt,ux=wx/wmt,uy=wy/wmt;vec4 b=mtS(uMtN,wid,u,ux,uy);vec3 k=g2l(mtS(uMtA,wid,u,ux,uy).rgb)*wtn*(A.a*1.25);
 #ifdef LANE
-if(up){float y=p.y/cs.y,f=fw.y/cs.y,r=id.y>2.5?max(LN(y-.8975,.065,f),LN(y-.2075,.035,f)):max(LN(y-.9375,.065,f),LN(y-.7825,.035,f));k=mix(k,dot(k,vec3(.4))/.235*vec3(.34,.105,.065),r);   // 赤いれんがの段と、窓の上の立てたれんが
+if(up){float y=p.y/cs.y,f=fw.y/cs.y,r=id.y>2.5?max(LN(y-.8975,.065,f),LN(y-.2075,.035,f)):max(LN(y-.9375,.065,f),LN(y-.7825,.035,f));k=mix(k,dot(k,vec3(.4))/.235*vec3(.285,.112,.075),r);   // 赤いれんがの段と、窓の上の立てたれんが
 if(id.y>2.5){float w=(op.z-op.x+.06)*cs.x*.5,x=p.x-(op.x+op.z)*.5*cs.x,q=x/.075,c=LN(y-.846,.05,f)*clamp((w-abs(x))/fw.x+.5,0.,1.);k=mix(k,mix(vec3(.31,.10,.06)*(.8+.45*h11(floor(q)+7.)),vec3(.34,.31,.27),smoothstep(.86,.94,abs(fract(q)-.5)*2.)*step(fw.x,.03)),c);}}
 #endif
 #ifdef CO
@@ -114,7 +128,7 @@ vec2 oc=vec2(.5*(o0.x+o1.x),o1.y),oR=vec2(ow.x*.5,RY*cs.y);
 float ki=blk?0.:INN(p,fw)*(1.-fa),kg=0.,fr=0.,rS=1.,rO=1.,gz=0.,sF=0.;vec3 rN=Ng,rA=wA;vec2 q=p,pc=p;vec3 fc=FC;vec2 ri=iD;vec2 r0=p;float spd=0.;
 /* 壁から出っぱる物 */
 float bC=0.;vec3 bK=TC,bN=vec3(0.,0.,1.);
-#define HB(x0,x1,h) (blk&&float(x0)>.12&&float(x1)<.88?0.:float(h))
+#define HB(x0,x1,h) (blk&&float(x0)>.08&&float(x1)<.92?0.:float(h))
 #define P_(x0,y0,x1,y1,h,k) bxF(p,m,vec2(x0,y0)*cs,vec2(x1,y1)*cs,HB(x0,x1,h),fw,k,bC,bK,bN);
 if(fa<1.){PARTS}
 #undef P_

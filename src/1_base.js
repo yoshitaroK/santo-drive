@@ -50,7 +50,7 @@ class Rd{constructor(u,o=0){this.u=u;this.o=o}
   ix(n){const z=this.u16(n);let h=0;for(let i=0;i<n;i++){const v=z[i];z[i]=h-v;if(!v)h++}return z}}
 class Geo{
   constructor(){this.P=[];this.N=[];this.C=[];this.U=[];this.E=[];this.M=[];this.I=[];this.n=0}
-  v(x,y,z,a,b,c,u,w,k,e,m){this.P.push(x,y,z);this.N.push(a,b,c);this.C.push(k[0],k[1],k[2]);this.U.push(u,w);this.E.push(e||0);this.M.push(m||0);return this.n++}
+  v(x,y,z,a,b,c,u,w,k,e,m){this.P.push(x,y,z);this.N.push(a,b,c);this.C.push(k[0],k[1],k[2]);this.U.push(u,w);this.E.push(e||0);this.M.push(m||this.mt||0);return this.n++}
   quad(a,b,c,d,k,uv,e,m,k2){ // a左下 b右下 c右上 d左上（外から見て）
     const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
     let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=hypot(x,y,z)||1;x/=l;y/=l;z/=l;
