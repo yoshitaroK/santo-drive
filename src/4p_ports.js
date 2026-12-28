@@ -116,7 +116,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     cy('solid',TA,4.9,8,2.7,2.6,1.2,c,18);{const q=P(TA,8);B('land',q[0],q[2]).ball(q[0],6.1,q[2],2.6,lin(bl),0,1,1)}po(TA,1.6,9,'#ffd9a0',.8);
     {const a=24,b=D-5;cy('solid',a,0,b,2.1,1.55,9,c,14);cy('solid',a,8.8,b,2.1,2.1,.5,c2,14);cy('prop',a,9.3,b,.95,.95,1.6,'#ffe6b0',10,{e:2.4});cy('land',a,10.9,b,1.8,.08,1.4,bl,14);so(a,b,4,4);gl(a,10.1,b,18,'#ffdc9a')}
     for(let i=0;i<3;i++){const a=13.5+i*5,b=7;for(const u of[-1.8,1.8])for(const v of[-1.4,1.4])bx('prop',a+u,0,b+v,.12,2.5,.12,'#7a5534');for(let j=0;j<6;j++)bx('prop',a-1.65+j*.66,2.5,b,.66,.07,3.3,j%2?'#f3ead6':[bl,'#b5482f','#d39a2e'][i],{b:1});bx('solid',a,0,b,3.3,.9,1.2,'#9a6b3f');for(let j=0;j<4;j++){const q=P(a-1.2+j*.8,b);B('prop',q[0],q[2]).ball(q[0],1.1,q[2],.26,lin(['#d9632b','#e8b23a','#8f3f2a','#6f8f3a'][(i+j)%4]),0,1,1)}so(a,b,3.7,2.8);gl(a,2.3,b,4,'#ffd9a0')}
-    for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const T1=[a+.8,6.4,b];bm('prop',[a,0,b],[a+.3,3.2,b],.42,'#8d6d47');bm('prop',[a+.3,3.1,b],T1,.34,'#97774e');for(let i=0;i<9;i++){const t=i/9*TAU,m=[T1[0]+cos(t)*1.7,6.95,b+sin(t)*1.7];bm('prop',T1,m,.3,'#5c8a3f');bm('prop',m,[T1[0]+cos(t)*3.2,5.7,b+sin(t)*3.2],.22,'#4d7a36')}so(a,b,.8,.8)}
+    for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const q=P(a,b),o=seed;palmB(q[0],q[2],6.4+a%1.7,1.05,0);seed=o}
     for(const a of[-24,14])bench(a,D-4)}
   else{ // 上海風：荷役クレーンとコンテナ
     hall(TA,9,14,9,5,'#b9cbd8',{fac:'glass',roof:'#23292f'});bd('port'+p.k,TA,5.5,9,PI,10,2.5,1);for(const[y,c]of[[5.34,'#38c8ff'],[.3,'#ff5fae']])bx('prop',TA,y,9,15.3,.1,10.3,c,{e:1.6});gl(TA,3,2.6,12,'#6fd0ff');po(TA,2.2,9,'#8fd4ff',.8);
