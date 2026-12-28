@@ -74,8 +74,8 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     // 先の目印の灯
     cy('prop',pa+1.6,0,b1-1.4,.3,.22,2.6,st==='N'?'#f2f2ee':'#d23a22',10);cy('prop',pa+1.6,2.6,b1-1.4,.2,.2,.45,'#7dffb0',8,{e:2.4});gl(pa+1.6,2.9,b1-1.4,9,'#38ff9a')}
   // 街灯（高い柱）
-  function lampP(a,b,s,h=7){const old=st==='L';if(old){const g=at('prop',a,b),q=P(a,b),k=lin('#20262a');g.cyl(q[0],0,q[2],.15,.1,.6,k,8);g.cyl(q[0],.6,q[2],.07,.05,3,k,6);g.cyl(q[0],3.6,q[2],.13,.24,.5,lin('#fff1cf'),6,{e:2.2});g.cyl(q[0],4.1,q[2],.28,.03,.28,k,6);gl(a,3.9,b,5,'#ffcf8a');po(a,b,7,'#ffcf8a',.85)}
-    else{cy('prop',a,0,b,.1,.07,h,'#8b9399',7);bm('prop',[a,h-.1,b],[a+s*1.4,h+.15,b],.08,'#8b9399');bx('prop',a+s*1.4,h,b,.7,.13,.34,'#fff3d6',{e:2.2,b:1});gl(a+s*1.4,h-.1,b,5.5,lampC);po(a+s*1.4,b,h>5?10:6.5,lampC,.85)}so(a,b,.3,.3)}
+  function lampP(a,b,s,h=7){const old=st==='L';if(old){const q=P(a,b);propP('lampV:3.6:0',q[0],q[2],H);gl(a,3.9,b,5,'#ffcf8a');po(a,b,7,'#ffcf8a',.85)}
+    else{const q=P(a,b),v=P(a+s,b);propP('lampP:'+h,q[0],q[2],atan2(v[0]-q[0],v[2]-q[2]));gl(a+s*1.4,h-.1,b,5.5,lampC);po(a+s*1.4,b,h>5?10:6.5,lampC,.85)}so(a,b,.3,.3)}
   for(const[a,b,s]of[[-7.6,D-6,1],[-7.6,6,1],[a0+5,D-5,1],[a1-3,D-5,-1],[a1-3,5,-1]])if(a>a0&&a<a1&&!(st==='T'&&a>7&&b<D-4))lampP(a,b,s);
   // 入り口の案内「フェリーのりば」
   if(st!=='N'){const b=st==='T'?-8:1.2,g=7.3;for(const s of[-1,1]){bx('prop',s*g,0,b,.26,6.7,.26,st==='D'?'#e9ebe9':'#59636b');so(s*g,b,.5,.5)}bx('prop',0,6.5,b,g*2+.3,.22,.22,st==='D'?'#e9ebe9':'#59636b');bd('ferry',0,5,b-.1,PI,6,1.5,0)}else{for(const s of[-1,1])bx('prop',-31+s*1.7,0,-7.3,.14,3.6,.14,'#59636b');{const q=P(-31,-7.3);board('ferry',q[0],2.2,q[2],PI/2,4.4,1.1,1)}}
@@ -125,7 +125,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     {const a=19,b=D-4.8,w=5.4,c='#e2612c',c2='#e8ebec';for(const u of[-w,w])for(const v of[-3.4,3.4]){bx('land',a+u,.9,b+v,.75,17,.75,c);bx('prop',a+u,0,b+v,1.1,.95,1.5,'#24292d');so(a+u,b+v,1.2,1.6)}for(const v of[-3.4,3.4]){bx('land',a,9.5,b+v,w*2,.7,.6,c);bx('land',a,17.4,b+v,w*2,.8,.7,c)}
       for(const u of[-1.7,1.7])bx('land',a+u,18.2,b+7,.6,.95,34,c);for(let i=0;i<9;i++)bx('land',a,18.4,b-8+i*3.9,3.4,.25,.25,c2);for(const u of[-w,w]){bm('land',[a+u,18,b],[a,27,b],.5,c)}bm('land',[a,27,b],[a,19,b+23],.28,c2);bm('land',[a,27,b],[a,19,b-9.6],.28,c2);bx('land',a,18.8,b-8,4.6,2.8,5.4,c2);bx('prop',a,15.6,b+9,1.9,1.9,2.2,WIN,{e:20});for(const u of[-.8,.8])bm('prop',[a+u,18.2,b+15],[a+u,8.6,b+15],.07,'#22272b');bx('land',a,6,b+15,6.06,2.5,2.44,'#2f6d9a',{b:1});gl(a,27.6,b,10,'#ff3a22');gl(a,19.4,b+23.6,8,'#ff3a22');gl(a,16,b+4,14,'#ffe2ad');po(a,b,13,'#ffd9a0',1)}
     for(const a of[a0+4,a0+13])lampP(a,D-2.6,1)}
-  function bench(a,b){bx('prop',a,.42,b,1.9,.08,.5,'#8a6a48');bx('prop',a,.5,b-.24,1.9,.5,.06,'#8a6a48');for(const s of[-.75,.75])bx('prop',a+s,0,b,.08,.44,.44,'#2c3135');so(a,b,1.9,.6)}
+  function bench(a,b){const q=P(a,b),v=P(a,b+1);propP('bench:1.9:#8a6a48:#2c3135',q[0],q[2],atan2(v[0]-q[0],v[2]-q[2]));so(a,b,1.9,.6)}
   if(st==='T'||st==='N')bench(-9.6,D-9);if(st==='N')so(-51.1,.6,2.6,1.6);   // 橋のたもとの、防波堤と手すりのすき間（前からあった穴）をふさぐ
 }
 /* 港の岸壁か桟橋の上か（島の形 slabs には入っていない、歩ける所） */

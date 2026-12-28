@@ -76,8 +76,8 @@ function wallB(x0,z0,x1,z1,h=1.15,c='#a5a39b'){const l=hypot(x1-x0,z1-z0),n=max(
 const shrub=(x,z,s,c)=>{const k=(c?lin(c):HEDGE).map(v=>v*rr(.75,1.2)),f=isPink(k);B(f?'flower':'hedge',x,z).ball(x,s*.52,z,s*.93,k,0,.8,1);bushAt(x,s*.5,z,s*(f?.88:.98),f?'#6d9349':c,.82,f?18:26);if(s>.6)solid(x,z,s,s)};
 const treeN=(x,z,s,k,c)=>{trees.push([cur,x,z,s,rnd()*TAU,c,k]);solid(x,z,.5,.5)};
 /* 電柱（いなかなので灯りはたまにだけ） */
-function poleN(p,i,lamp){const g=B('prop',p.x,p.z),c=lin('#9f9b93'),r=atan2(p.nx,p.nz);g.cyl(p.x,0,p.z,.16,.11,9.4,c,7);for(const y of[8.3,8.9])g.box(p.x,y,p.z,.09,.09,1.9,r,lin('#7d7a74'));if(i%3===1)g.cyl(p.x+p.nx*.42,6.7,p.z+p.nz*.42,.27,.27,.85,lin('#9a9fa2'),8);for(const o of[-.8,0,.8])g.box(p.x+p.nx*o,8.98,p.z+p.nz*o,.08,.18,.08,r,lin('#e9e6dd'));
-  if(lamp){const x=p.x+p.nx*1.1,z=p.z+p.nz*1.1;g.beam([p.x,5,p.z],[x,5.25,z],.06,c);g.box(x,5.12,z,.24,.12,.62,r,lin('#f4fbff'),{e:2.2,b:1});glow(x,5.05,z,4.2,'#e6f2ff');pool(x,z,6.5,'#cfe0ee',.75)}solid(p.x,p.z,.3,.3)}
+function poleN(p,i,lamp){p.y=roadY(p.x,p.z);prop(`pole:${i%3===1?1:0}:0:-1:${lamp?1:0}`,p.x,p.z,atan2(p.nx,p.nz),{y:p.y});
+  if(lamp){const x=p.x+p.nx*1.02,z=p.z+p.nz*1.02;glow(x,5.05,z,4.2,'#e6f2ff');pool(x,z,6.5,'#cfe0ee',.75)}solid(p.x,p.z,.3,.3)}
 /* 矢羽根：雪で道のふちが見えなくなったときの目印 */
 function yabane(p,r){const g=B('prop',p.x,p.z),x=p.x+p.nx*1.35,z=p.z+p.nz*1.35;g.cyl(p.x,0,p.z,.055,.05,5.2,lin('#e6e8e6'),6);for(let i=0;i<5;i++)g.cyl(p.x,.3+i*.9,p.z,.062,.06,.42,lin('#c8372b'),6,{open:1});g.beam([p.x,5.1,p.z],[x,5.1,z],.07,lin('#e6e8e6'));board('ya',x,3.95,z,r,.42,1.25,1,undefined,[.30,.30,.30])}
 
@@ -125,7 +125,7 @@ function niigata(){cur='N';const t=TOWN.N,S=B;
   yard(-13.8,703,31,738.6);
   /* 道ばたのもの */
   stand(47,768.6);busStop(-38.5,767.3,0);
-  {const x=52.5,z=781.3;B('soilY',x,z).flat(rect(x-2.2,z-1.6,x+2.2,z+1.4),GY+.01,[1,1,1]);S('solid',x,z).box(x,0,z,2.7,.14,1.3,0,lin('#a9a59b'));S('prop',x,z).box(x,.14,z,1.05,1.85,.72,PI,lin('#c9302c'));board('vend',x,.2,z-.37,PI,1,1.74);glow(x,1.2,z-.6,3.6,'#dff2ff');glow(x,1.9,z-.5,1.6,'#ffffff');pool(x,z-1.6,3.2,'#d5ecff',1.2);S('prop',x,z).box(x+.95,.14,z+.1,.5,.95,.5,0,lin('#4a7fa8'));solid(x,z,1.8,1)}
+  {const x=52.5,z=781.3;B('soilY',x,z).flat(rect(x-2.2,z-1.6,x+2.2,z+1.4),GY+.01,[1,1,1]);S('solid',x,z).box(x,0,z,2.7,.14,1.3,0,lin('#a9a59b'));prop('vend:1',x,z,PI,{y:.14});glow(x,1.2,z-.6,3.6,'#dff2ff');glow(x,1.9,z-.5,1.6,'#ffffff');pool(x,z-1.6,3.2,'#d5ecff',1.2);S('prop',x,z).box(x+.95,.14,z+.1,.5,.95,.5,0,lin('#4a7fa8'));solid(x,z,1.8,1)}
   parkedN.push([37,763.4,.45,'tractor',PADY-.05],[25,785.4,PI/2+.04,'planter',PADY-.05]);
   // 電柱と電線（県道の北側、南北の道の西側、町道）
   const line=(e,k,o,st,off,lm)=>{const P=[];for(let s=e.tr[0]+4;s<e.len-e.tr[1]-2;s+=st)P.push(side(e,s,k,o));P.forEach((p,i)=>{poleN(p,i,lm&&i%lm===off);if(i)wireN(P[i-1],p)});return P};
@@ -133,9 +133,9 @@ function niigata(){cur='N';const t=TOWN.N,S=B;
   // 矢羽根
   for(const e of t.edges)if(e.r.sn&&!e.sw)for(const k of[1,-1])for(let s=e.tr[0]+14;s<e.len-e.tr[1]-10;s+=40){const p=side(e,s,k,.75),r=atan2(-p.dx*k,-p.dz*k);if(!p.bad)yabane({x:p.x,z:p.z,nx:p.nx,nz:p.nz},-k<0?r+PI:r+PI)}
   // 標識
-  for(const e of t.edges)for(const end of[0,1]){const a=armOf(e,end);if(e.len<30)continue;const s=v=>end?e.len-v:v,k=end?-1:1,r=(p)=>atan2(p.dx*(end?-1:1),p.dz*(end?-1:1));if(a.minor&&e.cls>1){const p=side(e,s(e.tr[end]+3),k,.7);if(!p.bad){post(p.x,p.z,2.7);board('stop',p.x,1.95,p.z,r(p),.72,.72)}}else if(e.r.sn&&e.len>60){const p=side(e,s(e.len*.36),k,e.sw?.6:.8);if(!p.bad){post(p.x,p.z,3);board('s40',p.x,2.3,p.z,r(p),.65,.65)}}}
+  for(const e of t.edges)for(const end of[0,1]){const a=armOf(e,end);if(e.len<30)continue;const s=v=>end?e.len-v:v,k=end?-1:1,r=(p)=>atan2(p.dx*(end?-1:1),p.dz*(end?-1:1));if(a.minor&&e.cls>1){const p=side(e,s(e.tr[end]+3),k,.7);if(!p.bad)prop('sgn:stop:2.32',p.x,p.z,r(p))}else if(e.r.sn&&e.len>60){const p=side(e,s(e.len*.36),k,e.sw?.6:.8);if(!p.bad)prop('sgn:s40:2.62',p.x,p.z,r(p))}}
   farPlain();padTex=new T.DataTexture(padD,PMAP,PMAP,T.RGBAFormat);padTex.needsUpdate=true}
-function wireN(a,b){const w=wires[cur],n=8;for(const[o,y,sg]of[[-.8,9.15,.6],[0,9.15,.65],[.8,9.15,.55],[.1,6.4,.85],[.2,6.1,1]]){let p=null;for(let i=0;i<=n;i++){const t=i/n,q=[lerp(a.x+a.nx*o,b.x+b.nx*o,t),y-sg*4*t*(1-t),lerp(a.z+a.nz*o,b.z+b.nz*o,t)];if(p)w.push(...p,...q);p=q}}}
+function wireN(a,b){const w=wires[cur],n=8;for(const[o,y,sg]of[[-.8,9.15,.6],[0,9.15,.65],[.8,9.15,.55],[.1,6.4,.85],[.2,6.1,1]]){let p=null;for(let i=0;i<=n;i++){const t=i/n,q=[lerp(a.x+a.nx*o,b.x+b.nx*o,t),y+lerp(a.y||0,b.y||0,t)-sg*4*t*(1-t),lerp(a.z+a.nz*o,b.z+b.nz*o,t)];if(p)w.push(...p,...q);p=q}}}
 
 /* お宮：石の鳥居、灯ろう、杉の木立、小さな社殿 */
 function shrine(x,z){const g=B('solid',x,z),st=lin('#8f8c84'),st2=lin('#7c7a72'),p=B('prop',x,z);
