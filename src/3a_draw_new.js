@@ -1,12 +1,12 @@
 /* ---------- 新しい2つの街の材料・看板・木 ---------- */
 const {pow,ceil}=Math;
 const SC='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","Hiragino Sans GB","WenQuanYi Zen Hei",sans-serif';
-function newMats(G,im,S){const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
+function newMats(G,im){const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
   matsB(G,po);M.roadN=gr('asph','vec2(.263)',{ROAD:1,STAIN:1,PUD:'.8',DMP:'1.',NK:'.8',ROU:'.86'},po(1));
   M.soilN=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});M.bank=gr('grass','vec2(.31)',{GRASS:1,SLOPE:1,NK:'1.2',DMP:'.0',ROU:'.96'});M.soilY=gr('soil','vec2(.30)',{NK:'1.',DMP:'.3',ROU:'.95'});
   M.paveN=gr('slab','vec2(.30,.42)',{PATTERN:1,PUD:'.3'},po(1));M.paveS=gr('brickp','vec2(.30)',{PATTERN:1,PUD:'.55'},po(1));M.soilS=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'});
   M.roof=mat('roof');M.hedge=mat('hedge',[imgTex(im.hedge)]);M.flower=mat('hedge',[imgTex(im.flower)],{FLOWER:1});M.vinyl=mat('vinyl');M.led=mat('led');M.sign2=sign2Tex();M.scr=mat('scr',[M.sign2.uniforms.tA.value]);
-  for(const k of['stone','arch','stucco'])M[k+'F']=mat('facade',[M[k].uniforms.tA.value,M[k].uniforms.tB.value],{CELLS:'4.',LCOOL:'.12',GF:'.05',FLOOD:1})}
+  for(const k of['stone','arch','stucco'])M[k+'F']=facMat(k,im,{FLOOD:1})}
 /* 看板のまとめ画像2（2048×2048）：縦看板・横看板・大画面の広告・案内標識・田舎の小物 */
 const NEONV=['小满面馆','霓虹练歌房','云雀茶馆','星屑咖啡','竹影旅社','夜航书店','锦溪生煎','月牙酒吧','石榴钟表','听雨小馆','青柚果饮','芦苇琴行','老槐馄饨','雾灯酒馆','银杏眼镜','木樨理发'];
 const NEONH=['小满面馆','云雀茶馆','霓虹练歌房','锦溪生煎','夜航书店','星屑咖啡 STARDUST','江月小海鲜','半夏花店','棠梨点心铺','琥珀唱片','蓝鹊文具','晴川五金','海棠照相馆','白露药房','老槐馄饨','竹影旅社 HOTEL'];

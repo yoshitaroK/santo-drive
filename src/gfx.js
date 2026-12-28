@@ -12,7 +12,7 @@ const U={uHero:{value:V2()},uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,
   uVis:{value:null},uLamp:{value:null},uReg:{value:V4(0,0,1/400,0)},uRefl:{value:null},uReflM:{value:new T.Matrix4()},uReflK:{value:0},
   uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375},uA2C:{value:0},
   uMirY:{value:.06},uMir:{value:0},uMirS:{value:0},uMtn:{value:0},uTod:{value:0},
-  uSnw:{value:1},uSnT:{value:null},uWx:{value:V4()}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2／積もった雪の量／雪の表面の絵／雲の色と濃さ
+  uSnw:{value:1},uSnT:{value:null},uWx:{value:V4()},uMtA:{value:null},uMtN:{value:null}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2／積もった雪の量／雪の表面の絵／雲の色と濃さ
 let renderer,maxAniso=1,GQ={shadow:4096,dyn:1024,msaa:4,ao:1,refl:.5,bloom:1,fxaa:1,env:128,tex:1024};
 const ASSET=window.ASSET||{};
 const loadImg=n=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('image '+n));i.src=ASSET[n]});
@@ -143,7 +143,7 @@ if(aTint>.5)vC*=instanceColor;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 /* 表面の種類ごとの処理 → 最後に共通の光の計算 */
-const FRAG=(body,sn='')=>COMMON+`
+const FRAG=(body,sn='')=>COMMON+FACFN+`
 varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;uniform sampler2D tA,tB,tC;
 #ifdef LEAF
 varying float vSd;

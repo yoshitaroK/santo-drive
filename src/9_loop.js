@@ -60,12 +60,12 @@ async function boot(saved){
   if(!renderer.extensions.get('EXT_color_buffer_float')&&!renderer.extensions.get('EXT_color_buffer_half_float')){fail('この端末のブラウザは、新しい3D表示に対応していません。別の端末かブラウザで開いてください。');return}
   BALL=[new T.IcosahedronGeometry(1,1),new T.SphereGeometry(1,12,9)];
   {const m=quality.mode,t=m==='low'?'low':m==='high'?'high':PHONE?'mid':'high';Object.assign(GQ,TIER[t])}
-  await step(5,'写真の素材を読み込んでいます');const FA=['ribbon','balcony','glass','punch','tile','brick','stock','stucco','stone','arch'],im={};
+  await step(5,'写真の素材を読み込んでいます');const im={};
   await Promise.all(Object.keys(ASSET).map(async k=>{im[k]=await loadImg(k)}));
-  await step(14,'壁の質感を作っています');const S=PHONE?512:1024,CE={ribbon:8,balcony:4,glass:8,punch:8,tile:4},COOL={ribbon:.7,glass:.75,punch:.45,stone:.3,arch:.3};
+  await step(14,'壁の質感を作っています');
   U.uNoise.value=noiseTex();const dc=imgTex(im.conc,{anisotropy:4});U.uDet.value=dc;
-  for(const k of FA){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:(CE[k]||4)+'.',LCOOL:(COOL[k]||.12).toFixed(2),GF:k==='glass'?'.14':'.05'})}
-  for(const k of['noka','kura','lane'])if(im['f_'+k]){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:'4.',LCOOL:k==='lane'?'.20':'.06',GF:'.05'})}
+  packMats(im);for(const k in FT)M[k]=facMat(k,im);
+  for(const k of['noka','kura'])if(im['f_'+k]){const[a,b]=packFacade(im['f_'+k],im['d_'+k],1024);M[k]=mat('fac0',[a,b],{CELLS:'4.',LCOOL:'.06',GF:'.05'})}
   const G={};for(const[k,s]of[['asph',5],['slab',6],['brickp',7],['grass',6],['soil',6],['conc',4]])G[k]=packGround(im[k],k==='conc'?512:1024,s);
   await step(24,'お店を開けています');M.shop=shopTex(im);M.sign=signTex();const rt=roadTex();
   const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
@@ -73,7 +73,7 @@ async function boot(saved){
   M.paveT=gr('brickp','vec2(.35)',{PATTERN:1,PUD:'.45'},po(1));M.paveL=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.45'},po(1));M.paveD=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'},po(1));
   M.curb=gr('conc','vec2(.6)',{},po(1));M.kerb=mat('kerb',G.conc,{},po(1));M.tact=mat('tact',[],{WETTABLE:1},po(3));M.cover=mat('cover',[imgTex(im.cover,{premultiplyAlpha:true}),imgTex(im.cover_n)],{WETTABLE:1},{...po(5),transparent:true,depthWrite:false});M.road=gr('asph','vec2(.263)',{ROAD:1,PUD:'1.',DMP:'1.',NK:'.8',ROU:'.86'},po(1));M.mark=gr('asph','vec2(.263)',{MARKING:1,PUD:'1.',DMP:'1.',NK:'.5',ROU:'.86'},po(3));
   M.rtext=mat('ground',[...G.asph,rt],{SCL:'vec2(.263)',NK:'.5',ROU:'.86',PUD:'1.',DMP:'1.',WETTABLE:1,MARKING:1,DECAL:1},po(4));
-  newMats(G,im,S);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.fine=mat('prop');M.pf=mat('pf',[imgTex(im.props)]);M.rail=mat('rail',[],{TWOSIDE:1},{side:T.DoubleSide,transparent:true,depthWrite:false});M.propI=SNOW?mat('prop',[],{NOSN:1}):M.prop;{const R=k=>{const r=PIC(k);return`vec4(${[(r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2,(r[3]-r[1])/2].map(v=>v.toFixed(5))})`};M.car=mat('car',[lampTex(im)],{CAR:1,RIMA:R('rimA'),RIMS:R('rimS')})};const lt=packLeaf(im.leaf_c,im.leaf_d);M.bush=M.leaf=mat('leaf',[...lt,imgTex(im.bark)],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide,alphaToCoverage:true});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
+  newMats(G,im);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.fine=mat('prop');M.pf=mat('pf',[imgTex(im.props)]);M.rail=mat('rail',[],{TWOSIDE:1},{side:T.DoubleSide,transparent:true,depthWrite:false});M.propI=SNOW?mat('prop',[],{NOSN:1}):M.prop;{const R=k=>{const r=PIC(k);return`vec4(${[(r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2,(r[3]-r[1])/2].map(v=>v.toFixed(5))})`};M.car=mat('car',[lampTex(im)],{CAR:1,RIMA:R('rimA'),RIMS:R('rimS')})};const lt=packLeaf(im.leaf_c,im.leaf_d);M.bush=M.leaf=mat('leaf',[...lt,imgTex(im.bark)],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide,alphaToCoverage:true});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
   await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();await step(76,'砂漠に砂丘を積んでいます');reseed('B');balka();{const sd=seed;reseed('port');ports();seed=sd}
   await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();petals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt[0]);initEnv();initPost();makeSky(im);makeSnow();reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();

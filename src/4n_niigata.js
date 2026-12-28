@@ -46,7 +46,7 @@ function kiri(P,x,z,r,W,D,y,k,kd=0,p=.5,ox=.5,oz=.7,wallc='#e9e4d8',rid=1){const
   if(rid)ridgeT(P,x,z,X+.04,yr,k,r,.26,.3)}
 const locP=(x,z,r)=>{const c=cos(r),s=sin(r);return(a,b,y=0)=>[x+a*c+b*s,y,z-a*s+b*c]};
 /* 壁1面。row 0=2階 1=1階 2=蔵 3=納屋、bay=3.2m ごとの柱間、u0=何番目の絵から */
-function wallN(P,x,z,a,b,y0,y1,row,u0=0,m='noka',k=[.9,.9,.9],t0=0){const L=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(L/3.2))/4,v0=1-(row+1)/4,h=min(.25,(y1-y0)/12.8);B(m,x,z).quad(P(...a,y0),P(...b,y0),P(...b,y1),P(...a,y1),k,[u0/4,v0+t0/12.8,u0/4+n,v0+t0/12.8+h],0,rnd()*.98+.01)}
+function wallN(P,x,z,a,b,y0,y1,row,u0=0,m='noka',k=[.9,.9,.9],t0=0){const L=hypot(b[0]-a[0],b[1]-a[1]),n=max(1,round(L/3.2))/4,v0=1-(row+1)/4,h=min(.25,(y1-y0)/12.8);B(m,x,z).quad(P(...a,y0),P(...b,y0),P(...b,y1),P(...a,y1),k,[u0/4,v0+t0/12.8,u0/4+n,v0+t0/12.8+h],floor(L/n*12.5)+(y1-y0)/h/32,rnd()*.98+.01)}
 const four=(P,x,z,W,D,y0,y1,row,u=[0,0,0,0],m,k,t0)=>{wallN(P,x,z,[-W,D],[W,D],y0,y1,row,u[0],m,k,t0);wallN(P,x,z,[W,D],[W,-D],y0,y1,row,u[1],m,k,t0);wallN(P,x,z,[W,-D],[-W,-D],y0,y1,row,u[2],m,k,t0);wallN(P,x,z,[-W,-D],[-W,D],y0,y1,row,u[3],m,k,t0)};
 const KAWARA=['#24272b','#2c2f33','#3a2822','#20242a','#33241f','#2a2d30'];
 /* 母屋（2階建て・入母屋） */
