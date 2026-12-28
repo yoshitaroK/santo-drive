@@ -20,7 +20,8 @@ function poseWalker(){const{v,f,S,SN,W,WN,Q,QN}=wkD,g=wkM.geometry.attributes,p=
 const wQuay=(x,z)=>{if(typeof portList!=='undefined')for(const k of portList){const p=PORTS[k];if(abs(x-p.x)>90||abs(z-p.z)>90)continue;const[a,b]=p.loc(x,z);if(a>p.a0&&a<p.a1&&b>-1&&b<p.D||abs(a-p.pa)<2.6&&b>p.D-1&&b<p.D+p.PL)return true}return false}; // 港の岸壁と桟橋（港がある版だけ）
 const wLand=(x,z)=>{if(wQuay(x,z))return true;for(const k in TOWN){const t=TOWN[k];if(x>t.x0-60&&x<t.x1+60&&z>t.z0-60&&z<t.z1+60)for(const s of t.slabs)if(inPoly(s,x,z))return true}for(const e of near2(x,z)){const p=e.poly.p,w=e.w/2+e.sw+.1;for(let i=1;i<p.length;i++)if(segD(x,z,p[i-1],p[i])<w)return true}return false};
 const wDry=(x,z)=>wLand(x+.32,z)&&wLand(x-.32,z)&&wLand(x,z+.32)&&wLand(x,z-.32);
-function groundY(x,z){let m=99,sw=0;for(const e of near2(x,z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(x,z,p[i-1],p[i])-e.w/2;if(d<m){m=d;sw=e.sw}}}return(m<=.1?.06:m<sw?.17:.02)-.5*depthN(x,z)}
+function groundY(x,z){let m=99,sw=0,E=null,j=0;for(const e of near2(x,z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(x,z,p[i-1],p[i])-e.w/2;if(d<m){m=d;sw=e.sw;E=e;j=i}}}
+  let y=m<=.1?.06:m<sw?PY:.02;if(y===PY&&m<CUT&&E.cut.length){const a=E.poly.p[j-1],b=E.poly.p[j],l=hypot(b[0]-a[0],b[1]-a[1])||1;y=swY(E,E.poly.c[j-1]+clamp(((x-a[0])*(b[0]-a[0])+(z-a[1])*(b[1]-a[1]))/l,0,l),m)}return y-.5*depthN(x,z)}   // 横断歩道の前は、歩道が車道の高さまで下がっている
 /* 丸い体を、回転した長方形の外へ押し出す。めり込んでいた深さを返す */
 function wBox(p,b,w,d,c,s,r){const dx=p.x-b.x,dz=p.z-b.z,u=dx*c-dz*s,v=dx*s+dz*c,cu=clamp(u,-w,w),cv=clamp(v,-d,d);let nu=u-cu,nv=v-cv,l=hypot(nu,nv),q;if(l>=r)return 0;
   if(l<1e-4){const a=w-abs(u),e=d-abs(v);if(a<e){nu=u<0?-1:1;nv=0;q=a+r}else{nu=0;nv=v<0?-1:1;q=e+r}}else{nu/=l;nv/=l;q=r-l}p.x+=(nu*c+nv*s)*q;p.z+=(-nu*s+nv*c)*q;return q}

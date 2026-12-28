@@ -283,6 +283,9 @@ ground:`
 #ifdef DECAL
 if(texture2D(tC,vU).a<.45)discard;
 #endif
+#ifdef ROAD
+vec2 fU=fwidth(vU),dWx=dFdx(vP.xz),dWy=dFdy(vP.xz);
+#endif
 vec2 w=vP.xz;float n1=texture2D(uNoise,w*.013).r,n2=texture2D(uNoise,w*.057+.37).r,n3=texture2D(uNoise,w*.0037+.7).r;
 vec2 u=w*SCL;vec3 c1=g2l(texture2D(tA,u).rgb),c2=g2l(texture2D(tA,mat2(.8,.6,-.6,.8)*u*.61+.31).rgb);float mx=smoothstep(.42,.6,n2);
 #ifdef PATTERN
@@ -295,7 +298,20 @@ if(vM>0.){float o=vU.x,hw=vM;float lw=hw>6.2?hw*.5:hw>2.6?hw:hw*2.;float lc=abs(
 if(vM>0.){float o=vU.x,s=vU.y,a=abs(o),q1=texture2D(uNoise,vec2(s*.021,o*.09)).r,q2=texture2D(uNoise,vec2(s*.16+.3,o*.035)).r,q3=texture2D(uDet,vec2(s*.21,o*.5)).r;float st=(1.-smoothstep(.25,2.1+q1*2.2,a))*(.30+.95*q2)*(.6+.55*q1);st=max(st,.55*smoothstep(.52,.70,q2)*(1.-smoothstep(2.2,3.9,a)));
 alb=mix(alb,(alb*1.1+.045)*vec3(1.52,.70,.40),clamp(st*1.05*(.7+.5*q3),0.,.9));float pp=1.-smoothstep(.155,.18,a);if(pp>0.){alb=mix(alb,vec3(.23,.155,.105)*(.75+.5*q3),pp*.85);vec2 z=vec2(o,(fract(s/1.4)-.5)*1.4);float rz=length(z);alb=mix(alb,vec3(.055,.045,.04),1.-smoothstep(.045,.065,rz));if(rz<.05){ro=.35;}}}
 #endif
-float pa=texture2D(uNoise,floor(w*.11)*.37+.1).r;vec2 pf=fract(w*.11);if(pa>.60&&min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y))>.12)alb*=.74;
+if(vE<.4){float pa=texture2D(uNoise,floor(w*.11)*.37+.1).r;vec2 pf=fract(w*.11);if(pa>.60&&min(min(pf.x,1.-pf.x),min(pf.y,1.-pf.y))>.12)alb*=.74;}
+else if(vM>0.&&uPass<.5&&D<110.){   // うめもどした跡・つぎ目・ひび止めの黒い線・コンクリートの溝（vE の種類は 3d_street.js の KERB）
+float o=vU.x,s=vU.y,hw=floor(vM*20.+.5)*.05,ek=floor(vE*2.+.25)*.5,ao_=abs(o),sd=step(0.,o),fo=fU.x+.002,fs=fU.y+.002,fd=1.-smoothstep(60.,110.,D),ty=floor(ek),gw=ty<1.5?.38:ty<3.5?.5:0.;if(ek-ty>.2)gw=0.;
+if(ty<4.5){vec4 rt=ty<1.5?vec4(.44,.30,.35,17.):ty<2.5?vec4(.26,.85,.75,11.):ty<3.5?vec4(.20,.40,.55,15.):vec4(.58,.38,.30,14.);
+float cl=floor((s+sd*7.3)/13.),h=h21(vec2(cl*1.31+hw,sd*3.7+ty)),h2=h21(vec2(cl*2.17+.7,sd+hw*1.9));
+if(h<rt.x){float l=2.2+6.5*h21(vec2(h*91.,2.)),wd=.8+1.2*h21(vec2(h2*53.,4.)),b0=.45+max(hw-gw-.7-wd,0.)*h21(vec2(h*17.,7.));vec2 q=abs(vec2(s+sd*7.3-cl*13.-1.2-l*.5-h2*3.,ao_-b0-wd*.5))-vec2(l,wd)*.5;float d=max(q.x,q.y),f=max(fo,fs),dk=step(h21(vec2(h2,h)*31.),.62);
+alb*=mix(1.,mix(1.17,.66,dk),(1.-smoothstep(-f,f,d))*fd);alb=mix(alb,vec3(.020,.020,.022),(1.-smoothstep(.014,.022+f,abs(d)))*clamp(.045/f,0.,1.)*fd*.8);}
+float q1=textureLod(uNoise,vec2(s*.031,.17+sd*.43),0.).r,ln=hw>6.2?hw*.5:hw*.93,c2=floor(s/rt.w),h3=h11(c2*.713+hw*3.1);
+float jd=min(ao_+(q1-.5)*.10,abs(ao_-ln+(q1-.5)*.22)),jw=.012+.018*q1;alb=mix(alb,vec3(.022),(1.-smoothstep(jw,jw+.008+fo,jd))*clamp(.036/fo,0.,1.)*fd*rt.z*smoothstep(.44,.56,textureLod(uNoise,vec2(s*.011+hw,.6),0.).r));   // 舗装のつぎ目
+if(h3<rt.y){float q2=textureLod(uNoise,vec2(o*.043+c2*.37,c2*.19),0.).r,q3=textureLod(uNoise,vec2(o*.21,c2*.31),0.).r,y=abs(s-(c2+.25+.5*h11(c2*.37))*rt.w-(q2-.5)*2.6-(q3-.5)*.35),wl=.022+.030*q3,k=(1.-smoothstep(wl,wl+.010+fs,y))*clamp(.07/fs,0.,1.)*fd*smoothstep(-.1,.35,sin(o*.9+c2*2.)+.75);alb=mix(alb,vec3(.017,.017,.019),k*.88);ro=mix(ro,.95,k*.9);}   // ひび止め
+float gx=hw-ao_;if(gx<gw+.02){float jl=ty<1.5?.6:ty<2.5?3.05:.5,js=(.5-abs(fract(s/jl)-.5))*jl;vec3 gc=vec3(.335,.325,.305)*(.55+.80*textureGrad(uDet,w*.55,dWx*.55,dWy*.55).r)*(.88+.24*h11(floor(s/jl)*.173+sd*7.));gc*=1.-.62*(1.-smoothstep(.003,.005+fs,js))*clamp(.012/fs,0.,1.);gc*=mix(.50,1.,smoothstep(0.,.17+.10*q1,gx))*(.78+.40*n1);
+alb=mix(alb,gc,1.-smoothstep(gw-.004-fo*.5,gw+.004+fo*.5,gx));alb*=1.-.60*(1.-smoothstep(.004,.008+fo,abs(gx-gw)))*clamp(.02/fo,0.,1.);}
+}else{float j=abs(fract(s/26.)-.5)*26.;j=13.-j;alb*=1.-.8*(1.-smoothstep(.045,.055+fs,j))*clamp(.09/fs,0.,1.);alb=mix(alb,vec3(.20,.195,.19),(smoothstep(.05,.056,j)-smoothstep(.13,.136+fs,j))*clamp(.12/fs,0.,1.)*.9);}   // 橋のつぎ目
+}
 #endif
 #ifdef MARKING
 {vec2 r=w*.27;float g=texture2D(uDet,w*.9).r*.6+texture2D(uNoise,w*.33).r*.55;float wr=smoothstep(.30,.50,g+.12);vec3 as=c1*vec3(1.);alb=mix(as,vC*.86*(.72+.4*n1)*(.8+.35*texture2D(uDet,w*.7).r),wr*.93);ro=mix(ro,.55,wr);}

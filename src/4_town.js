@@ -13,7 +13,7 @@ const side=(e,s,k,o)=>{const q=e.poly.at(s),f=k*(e.w/2+o),x=q.x-q.dz*f,z=q.z+q.d
 function decal(id,x,z,dx,dz,w,l,c=WHITE){const u=RD[id],X=-dz*w/2,Z=dx*w/2,Y=dx*l/2,W=dz*l/2;B('rtext',x,z).quad([x-X-Y,.095,z-Z-W],[x+X-Y,.095,z+Z-W],[x+X+Y,.095,z+Z+W],[x-X+Y,.095,z-Z+W],c,u)}
 
 function groundAndRoads(){
-  const curb={T:'#c6c5c0',L:'#b3afa6',D:'#d2cfc6',N:'#c9c7c0',S:'#bdbab2',B:'#cdb594'},asp={T:'#f2f3f8',L:'#eceaea',D:'#fffdf8',N:'#fbf6f0',S:'#f0f1f6',B:'#fff2dc'};
+  const asp={T:'#f2f3f8',L:'#eceaea',D:'#fffdf8',N:'#fbf6f0',S:'#f0f1f6',B:'#fff2dc'};
   for(const k in TOWN){if(k==='N'||k==='B')continue;cur=k;const t=TOWN[k];           // 新潟風の地面は niigata() で作る
     for(const sl of t.slabs){const cc=sl.map(p=>new T.Vector2(p[0],p[1])),g=B('soil'+k,(t.x0+t.x1)/2,(t.z0+t.z1)/2),b=g.n,c=k==='T'?[.8,.78,.75]:[1,1,1];
       for(const p of sl)g.v(p[0],0,p[1],0,1,0,p[0]/9,p[1]/9,c);for(const f of T.ShapeUtils.triangulateShape(cc,[]))g.up(b+f[0],b+f[1],b+f[2]);
@@ -22,25 +22,21 @@ function groundAndRoads(){
         s.quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
         for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3||inPort(x,z))continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}}}}
   // 一段高い歩道・縁石・車道
-  const PY=.17,offP=(e,s0,s1,o)=>{const q=new Poly(e.poly.sub(s0,s1)),r=[];for(let i=0;i<q.p.length;i++){const A=q.at(max(0,q.c[i]-.02)),C=q.at(min(q.len,q.c[i]+.02));let dx=A.dx+C.dx,dz=A.dz+C.dz;const l=hypot(dx,dz)||1;r.push([q.p[i][0]-dz/l*o,q.p[i][1]+dx/l*o])}return r};
+  for(const e of edges)e.cut=e.sw<1.3||e.ring?[]:[0,1].filter(i=>e.cw[i]).map(i=>({end:i,s:i?e.len-e.tr[1]-2.3:e.tr[0]+2.3,h:1.6}));
   for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=TOWN[e.t]?e.t:{TL:'T',TN:'T',NS:'S',LB:'L'}[e.t]||'D';cur=k;e.st=st;
     const s0=e.a.arms.length===1?0:e.tr[0],s1=e.b.arms.length===1?e.len:e.len-e.tr[1],h=e.w/2;
-    if(e.sw&&s1-s0>.5){const g=B('pave'+st,q.x,q.z),c=B('curb',q.x,q.z),kc=lin(curb[st]);
-      g.ribbon(e.poly,s0,s1,h+.16,h+e.sw,PY,[1,1,1]);g.ribbon(e.poly,s0,s1,-h-e.sw,-h-.16,PY,[1,1,1]);c.curb(offP(e,s0,s1,h),.03,PY+.004,.17,kc);c.curb(offP(e,s0,s1,-h).reverse(),.03,PY+.004,.17,kc);
-      // 歩道の外側の立ち上がり
-      for(const o of[1,-1]){const p=offP(e,s0,s1,o*(h+e.sw));if(o<0)p.reverse();for(let i=1;i<p.length;i++){const a=p[i],b=p[i-1];c.quad([a[0],-.05,a[1]],[b[0],-.05,b[1]],[b[0],PY,b[1]],[a[0],PY,a[1]],kc)}}}
-    B(e.t==='B'?(e.cls===3?'roadB':'dirtB'):e.r.sn?'roadN':'road',q.x,q.z).ribbon(e.poly,0,e.len,-h,h,.06,e.t==='N'&&e.cls===1?[1.35,1.3,1.2]:lin(asp[st]),h)}
+    if(e.sw&&s1-s0>.5){walkway(e,st,s0,s1);tactile(e,s0,s1)}
+    B(e.t==='B'?(e.cls===3?'roadB':'dirtB'):e.r.sn?'roadN':'road',q.x,q.z).ribbon(e.poly,0,e.len,-h,h,.06,e.t==='N'&&e.cls===1?[1.35,1.3,1.2]:lin(asp[st]),h,e.sw||k==='X'||e.cls===1&&KERB[k].st<4?KERB[k].st+(e.sw||k==='X'?0:.5):0)}
   for(const n of nodes){const t=n.t,k=TOWN[t]?t:'X',st=k==='X'?'T':k,rm=k!=='B'?'road':n.arms.some(a=>a.e.cls===3)?'roadB':'dirtB';cur=k;n.town=k;
-    const ends=hw=>n.arms.map(a=>{const q=a.end?a.e.poly.at(a.e.len-a.tr-hw):a.e.poly.at(a.tr+hw),d=a.end?-1:1,h=a.e.w/2,nx=-q.dz*d,nz=q.dx*d;return{q,L:x=>[q.x-nx*(h+x),q.z-nz*(h+x)],R:x=>[q.x+nx*(h+x),q.z+nz*(h+x)],sw:a.e.sw}});
+    const ends=hw=>n.arms.map(a=>{const q=a.end?a.e.poly.at(a.e.len-a.tr-hw):a.e.poly.at(a.tr+hw),d=a.end?-1:1,h=a.e.w/2,nx=-q.dz*d,nz=q.dx*d;return{q,d,e:a.e,L:x=>[q.x-nx*(h+x),q.z-nz*(h+x)],R:x=>[q.x+nx*(h+x),q.z+nz*(h+x)],sw:a.e.sw}});
     const E=ends(0),sw=max(...n.arms.map(a=>a.e.sw));
     if(n.arms.length===1){const p=[];for(let i=0;i<12;i++)p.push([n.x+cos(i/12*TAU)*(n.arms[0].e.w/2),n.z+sin(i/12*TAU)*(n.arms[0].e.w/2)]);B(rm,n.x,n.z).flat(p,.06,lin(asp[st]));continue}
-    const rp=[];for(const a of E)rp.push(a.L(0),a.R(0));B(rm,n.x,n.z).flat(rp,.059,lin(asp[st]));
-    if(sw)for(let i=0;i<E.length;i++){const a=E[i],b=E[(i+1)%E.length],p=a.R(0),q=b.L(0),L=hypot(p[0]-q[0],p[1]-q[1]);if(L<.4)continue;const wa=max(a.sw,.6),wb=max(b.sw,.6),g=B('pave'+st,n.x,n.z),c=B('curb',n.x,n.z),kc=lin(curb[st]);
+    const rp=[];for(const a of E)rp.push(a.L(0),a.R(0));{const g=B(rm,n.x,n.z),i0=g.n;g.flat(rp,.059,lin(asp[st]));if(rm==='road'&&k!=='N')for(let i=i0;i<g.n;i++)g.E[i]=5}
+    if(sw)for(let i=0;i<E.length;i++){const a=E[i],b=E[(i+1)%E.length],p=a.R(0),q=b.L(0),L=hypot(p[0]-q[0],p[1]-q[1]);if(L<.4)continue;const wa=max(a.sw,.6),wb=max(b.sw,.6);
       // 角を丸くする：2本の縁石の延長が交わる点へ向けて曲げる
       const D=a.q.dx*b.q.dz-a.q.dz*b.q.dx,pin=[],pou=[],P2=a.R(wa),Q2=b.L(wb);let C=null;if(abs(D)>.3){const u=((q[0]-p[0])*b.q.dz-(q[1]-p[1])*b.q.dx)/D;C=[p[0]+a.q.dx*u,p[1]+a.q.dz*u];if(hypot(C[0]-p[0],C[1]-p[1])>14||hypot(C[0]-q[0],C[1]-q[1])>14)C=null}
       const N=C?6:1;for(let j=0;j<=N;j++){const t=j/N,u=1-t;pin.push(C?[u*u*p[0]+2*u*t*C[0]+t*t*q[0],u*u*p[1]+2*u*t*C[1]+t*t*q[1]]:[lerp(p[0],q[0],t),lerp(p[1],q[1],t)]);pou.push([lerp(P2[0],Q2[0],t),lerp(P2[1],Q2[1],t)])}
-      for(let j=0;j<N;j++){const m=[pin[j],pin[j+1],pou[j+1],pou[j]],v=m.map(u=>g.v(u[0],PY,u[1],0,1,0,0,0,[1,1,1]));g.up(v[0],v[1],v[2]);g.up(v[0],v[2],v[3])}
-      c.curb(pin,.03,PY+.004,.17,kc)}}
+      cornerWalk(n,st,pin,pou,rm,lin(asp[st]));tactCorner(n,a,b)}}
   // 路面の線
   for(const e of edges){const q=e.poly.at(e.len/2);cur=TOWN[e.t]?e.t:'X';const g=B('mark',q.x,q.z),P=e.poly,y=.08;
     const s0=e.tr[0]+(e.cw[0]?5:.3),s1=e.len-e.tr[1]-(e.cw[1]?5:.3);if(s1-s0<2)continue;
@@ -69,7 +65,8 @@ function groundAndRoads(){
         if(e.t==='T'&&e.cls>=2&&e.len>60){const p=at(e.len/2-4,two?(m+.2+(e.w/2-m-.5)/4)*sd:lane);decal(e.cls===3?'n40':'n30',...p,1.7,3.6)}}}
     if(e.med){const s=B('solid',q.x,q.z);const pts=new Poly(P.sub(s0+1,s1-1)),h=pts.at(pts.len/2);s.box(h.x,.06,h.z,e.med,.22,pts.len,atan2(h.dx,h.dz),lin('#b9b7b0'))}}
   // マンホール
-  for(const e of edges)if(TOWN[e.t]&&e.len>30&&e.t!=='D'&&e.t!=='N'&&e.t!=='B')for(let i=0;i<2;i++){const s=rr(e.tr[0]+8,e.len-e.tr[1]-8),p=e.poly.at(s),o=rr(-.3,.3)*e.w;cur=e.t;const c=[];for(let k=0;k<10;k++)c.push([p.x-p.dz*o+cos(k*TAU/10)*.38,p.z+p.dx*o+sin(k*TAU/10)*.38]);B('mark',p.x,p.z).flat(c,.075,lin('#5a5a5c'))}
+  for(const e of edges)if(TOWN[e.t]&&e.len>30&&e.t!=='D'&&e.t!=='N'&&e.t!=='B')for(let i=0;i<2;i++){const s=rr(e.tr[0]+8,e.len-e.tr[1]-8),p=e.poly.at(s),o=rr(-.3,.3)*e.w;cur=e.t;manhole(e,s,o)}
+  for(const e of edges)if(TOWN[e.t]){cur=e.t;roadBits(e)}
 }
 
 const FK={ribbon:.8,balcony:.82,stucco:.85,stone:.86,arch:.86,punch:.95};

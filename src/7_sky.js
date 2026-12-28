@@ -51,8 +51,8 @@ function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01)
 /* ---------- 仕上げ：ためた形をメッシュにする ---------- */
 const chunks=[];let lensM,lensDirty=true,stars;
 function finish(){
-  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(g.build(),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
-    o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'?2:m.startsWith('road')?2:m==='mark'?4:m==='rtext'?5:0;if(m!=='rtext'&&m!=='mark'&&m!=='paddy'&&(m!=='prop'&&m!=='bush'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'||m==='bush'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='mark'||m==='roadSand'?300:560};chunks.push(c);
+  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(g.build(),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|kerb|tact|cover|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
+    o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'||m==='kerb'?2:m.startsWith('road')?2:m==='tact'?3:m==='mark'?4:m==='rtext'?5:m==='cover'?6:0;if(m!=='rtext'&&m!=='mark'&&m!=='tact'&&m!=='cover'&&m!=='paddy'&&(m!=='prop'&&m!=='bush'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='prop'||m==='bush'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='cover'?95:m==='tact'?170:m==='mark'||m==='roadSand'?300:560};chunks.push(c);
     if(!flat&&!far){o.layers.enable(3);if(m!=='prop'&&m!=='sign'&&m!=='bush')o.layers.enable(4);if(m==='leaf'||m==='bush')o.userData.dm=depthLeaf;o.userData.bs=c;stat.push(o)}}
   bins.clear();
   // 木（インスタンス描画）
