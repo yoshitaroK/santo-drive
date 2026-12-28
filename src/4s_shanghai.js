@@ -32,8 +32,8 @@ function glassT(x,z,r,w,d,h,o={}){const P=locP(x,z,r),g=B('led',x,z),W=w/2,D=d/2
 /* 同じ店が続かないように、16軒をまぜて順に出す */
 const SQ=[],nextShop=()=>{if(!SQ.length){for(let i=0;i<16;i++)SQ.splice(floor(rnd()*(i+1)),0,i)}return SQ.pop()};
 /* お店の列：(x0,z0) から (x1,z1) へ歩くとき、左手が道 */
-function shopRow(x0,z0,x1,z1,o={}){const L=hypot(x1-x0,z1-z0),n=max(1,round(L/(o.w||8.4))),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=dz,nz=-dx,H=o.h||4.2;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,A=[lerp(x0,x1,a)+nx*.05,lerp(z0,z1,a)+nz*.05],C=[lerp(x0,x1,b)+nx*.05,lerp(z0,z1,b)+nz*.05],s=nextShop(),u=s%4/4,v=1-((s>>2)+1)/4,mx=(A[0]+C[0])/2,mz=(A[1]+C[1])/2;
-    B('shop2',mx,mz).quad([C[0],0,C[1]],[A[0],0,A[1]],[A[0],H,A[1]],[C[0],H,C[1]],[1,1,1],[u+.0008,v+.0008,u+.2492,v+.2492],0,L/n);pool(mx+nx*2.6,mz+nz*2.6,L/n*.45,pick(['#ffb871','#ffc890','#ffd9b0']),o.p??.5)}}
+function shopRow(x0,z0,x1,z1,o={}){const L=hypot(x1-x0,z1-z0),n=max(1,round(L/(o.w||8.4))),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=dz,nz=-dx,H=o.h||4.2;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,A=[lerp(x0,x1,a)+nx*.05,lerp(z0,z1,a)+nz*.05],C=[lerp(x0,x1,b)+nx*.05,lerp(z0,z1,b)+nz*.05],s=nextShop(),mx=(A[0]+C[0])/2,mz=(A[1]+C[1])/2;
+    shopF(C,A,0,H,16+s);pool(mx+nx*2.6,mz+nz*2.6,L/n*.45,pick(['#ffb871','#ffc890','#ffd9b0']),o.p??.5)}}
 /* 大画面。r の向きを向く。幅 w、下 y、高さ h */
 function screenS(x,y,z,r,w,h){const s=sin(r),c=cos(r),X=c*w/2,Z=-s*w/2,f=.18;B('scr',x,z).quad([x-X+s*f,y,z-Z+c*f],[x+X+s*f,y,z+Z+c*f],[x+X+s*f,y+h,z+Z+c*f],[x-X+s*f,y+h,z-Z+c*f],[1,1,1],0,1,rnd());B('solid',x,z).box(x-s*.12,y-.35,z-c*.12,w+.7,h+.7,.5,r,lin('#15181c'),{b:1});
   for(const a of[-.3,.3]){const k=h*.7+4;pool(x+s*k+c*w*a,z+c*k-s*w*a,h*.75+3,pick(['#5a8cff','#ff6a9a','#8f6bff','#58c8ff']),.55)}glow(x+s*2,y+h/2,z+c*2,max(w,h)*1.15,'#6a8cff')}

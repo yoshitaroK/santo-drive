@@ -67,7 +67,7 @@ async function boot(saved){
   for(const k of FA){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:(CE[k]||4)+'.',LCOOL:(COOL[k]||.12).toFixed(2),GF:k==='glass'?'.14':'.05'})}
   for(const k of['noka','kura','lane'])if(im['f_'+k]){const[a,b]=packFacade(im['f_'+k],im['d_'+k],S);M[k]=mat('facade',[a,b],{CELLS:'4.',LCOOL:k==='lane'?'.20':'.06',GF:'.05'})}
   const G={};for(const[k,s]of[['asph',5],['slab',6],['brickp',7],['grass',6],['soil',6],['conc',4]])G[k]=packGround(im[k],k==='conc'?512:1024,s);
-  await step(24,'お店を開けています');M.shop=shopTex();M.sign=signTex();const rt=roadTex();
+  await step(24,'お店を開けています');M.shop=shopTex(im);M.sign=signTex();const rt=roadTex();
   const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
   M.soilT=gr('conc','vec2(.31)',{});M.soilL=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});M.soilD=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});
   M.paveT=gr('brickp','vec2(.35)',{PATTERN:1,PUD:'.45'},po(1));M.paveL=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.45'},po(1));M.paveD=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'},po(1));

@@ -2,40 +2,6 @@
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const JP='"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","IPAPGothic",sans-serif';
 function tex(c,rep=true){const t=new T.CanvasTexture(c);if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=min(maxAniso,rep?8:4);return t}
-/* 1階のお店（4×4枚）。店名はすべて架空 */
-const SHOPS=[['麺屋こまどり','#b8281e','#fff3d0','#2a1712'],['喫茶 月しずく','#5a3a22','#ffe9b8','#3a2415'],['ほしぞらマート','#1f7a4d','#fff','#e9f4ee'],['くすり みつば堂','#d9a400','#3b1b00','#f4f4f0'],
- ['居酒屋 よいどれ舟','#7c1f1a','#ffd67a','#2b1510'],['書店 灯台書房','#24476b','#fff','#d9d2c2'],['花 つゆくさ','#6d8f3a','#fff','#e8efe0'],['カラオケ うた丸','#8c2a86','#fff','#231a38'],
- ['TUPPENNY & MOSS','#16382a','#f0dfae','#16382a'],['The Gilded Otter','#14233f','#f1cf73','#14233f'],['PEMBLE TEA ROOMS','#6d1f28','#f7e8cf','#6d1f28'],['Marlow Books','#23262a','#f2efe6','#23262a'],
- ['CAPSTONE DELI','#7a3422','#fff4e0','#8b8272'],['Potomoor Coffee','#2f4b44','#fff','#8b8272'],['LARKSPUR GALLERY','#33363c','#f0eadb','#8b8272'],['Fifth & Elm Grill','#4a2430','#f3dfb8','#8b8272']];
-
-/* お店は「手前の枠と看板」と「店内」の2枚に分け、奥行きのある店内として描く */
-function shopTex(LS=SHOPS,zh=0){const S=2048,Q=512,F=canvas(S,S),I=canvas(S,S),g=F.getContext('2d'),e=I.getContext('2d');
-  const eat=zh?[0,1,4,7,8,9,10,12]:[0,1,4,7,9,10,12,13,15];
-  LS.forEach((s,i)=>{const x=i%4*Q,y=(i>>2)*Q,jp=zh||i<8,ea=eat.includes(i);
-    // 店内（奥の壁）
-    e.save();e.translate(x,y);e.beginPath();e.rect(0,0,Q,Q);e.clip();const wall=pick(ea?['#c9a878','#d8bd92','#b98d66','#c9bda0']:['#d9d2c2','#c9c6bd','#b8a78a','#e6e2d8']);const q=e.createLinearGradient(0,0,0,Q);q.addColorStop(0,wall);q.addColorStop(1,'#8a6a4c');e.fillStyle=q;e.fillRect(0,0,Q,Q);
-    if(ea){for(let k=0;k<4;k++){e.fillStyle=pick(['#e8d9b8','#7c2c22','#2f4a52','#d8b25a']);const X=26+k*122+rr(-8,8),w=rr(50,90),h=rr(40,80);e.fillStyle='#2a1a12';e.fillRect(X-4,116,w+8,h+8);e.fillStyle=pick(['#c9b48a','#6d8a86','#a8503a','#e6dcc4','#384a5c']);e.fillRect(X,120,w,h)}
-      e.fillStyle='#7a5232';e.fillRect(0,300,Q,14);e.fillStyle='#9a6a42';e.fillRect(0,314,Q,120);for(let k=0;k<16;k++){e.fillStyle='rgba(0,0,0,.18)';e.fillRect(k*32,314,2,120)}
-      for(let k=0;k<26;k++){e.fillStyle=pick(['#5a7a4a','#a8432e','#d9c79a','#3a4a5a','#8a5a2a','#c98d3a']);const w=rr(7,13),h=rr(22,46);e.fillRect(10+k*19,300-h,w,h)}
-      for(let k=0;k<4;k++){const X=60+k*125+rr(-20,20),Y=rr(300,325);const c=pick(['#2d3646','#5b2e2a','#4b4a3a','#30303a','#6e5a48']);e.fillStyle='#8a5f45';e.beginPath();e.ellipse(X,Y,17,21,0,0,TAU);e.fill();e.fillStyle='#1c1512';e.beginPath();e.ellipse(X,Y-7,19,17,0,PI,0);e.fill();e.fillStyle=c;e.beginPath();e.ellipse(X,Y+66,40,50,0,PI,0);e.fill();e.fillRect(X-40,Y+64,80,70)}
-      e.fillStyle='#3a2416';e.fillRect(0,430,Q,82)}
-    else if(zh&&SIN[i])SIN[i](e,Q);
-    else{for(let r=0;r<5;r++){const Y=130+r*76;e.fillStyle='#6d5238';e.fillRect(8,Y,Q-16,7);e.fillStyle='rgba(0,0,0,.28)';e.fillRect(8,Y+7,Q-16,14);let u=14;while(u<Q-30){const w=i===5||i===11?rr(6,13):rr(12,30),h=rr(26,58);e.fillStyle=pick(i===6?['#e4567a','#f3c64a','#f0a6c0','#7aa04c','#fff2f0','#b06ad0','#4f7a36']:['#c9573a','#e2bf62','#56806a','#efe6d6','#7f4a58','#4c7290','#b7c4c9','#d98d4a','#2f3a4a']);e.fillRect(u,Y-h,w,h);e.fillStyle='rgba(255,255,255,.25)';e.fillRect(u+2,Y-h+3,2,h-8);u+=w+rr(1,6)}}}
-    e.restore();
-    // 手前：看板・枠・扉（ガラスの所は透明）
-    g.save();g.translate(x,y);g.beginPath();g.rect(0,0,Q,Q);g.clip();const f=s[3],n=jp?4:3,top=124,bot=ea&&!jp?410:jp?470:418,w=(Q-24)/n;
-    const R=(c,a,b,ww,h)=>{g.fillStyle=c;g.fillRect(a,b,ww,h)},shade=(a,b,ww,h)=>{const z=g.createLinearGradient(0,b,0,b+h);z.addColorStop(0,'rgba(255,255,255,.16)');z.addColorStop(.12,'rgba(255,255,255,0)');z.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=z;g.fillRect(a,b,ww,h)};
-    R(f,0,0,Q,Q);shade(0,0,Q,Q);g.globalCompositeOperation='destination-out';if(zh)g.fillStyle='#000';for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n;g.fillRect(X,top,w-10,(door?492:bot)-top);}g.globalCompositeOperation='source-over';
-    for(let k=0;k<n;k++){const X=12+k*w+5,door=k===i%n,H=(door?492:bot)-top;g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=5;g.strokeRect(X-1,top,w-8,H);g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1.5;g.strokeRect(X-4,top-3,w-2,H+6);if(door){R('#b9a26a',X+w-32,300,5,64);R(f,X,418,w-10,10)}else if(!jp)R(f,X,top+58,w-10,6)}
-    if(!jp){for(let k=0;k<n;k++){const X=12+k*w+5;if(k===i%n)continue;g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=2;g.strokeRect(X+10,bot+22,w-30,58);g.strokeStyle='rgba(0,0,0,.35)';g.strokeRect(X+13,bot+25,w-36,52)}}
-    R(s[1],0,12,Q,96);shade(0,12,Q,96);R('rgba(0,0,0,.4)',0,108,Q,8);R('rgba(255,255,255,.2)',0,10,Q,3);
-    g.fillStyle=s[2];g.textAlign='center';g.textBaseline='middle';let z=jp?62:58;const ft=()=>g.font=`${jp?900:700} ${z}px ${zh?SC:jp?JP:'Georgia,"Times New Roman",serif'}`;ft();while(g.measureText(s[0]).width>Q-60){z-=2;ft()}g.fillText(s[0],Q/2,62);
-    if(i===0||i===4)for(let k=0;k<6;k++){R(i?'#27406b':'#8f2119',44+k*72,122,69,66);shade(44+k*72,122,69,66);g.fillStyle='#f3ead8';g.font='900 38px '+(zh?SC:JP);g.fillText((zh?i?'老汤手包馄饨':'现擀现煮汤面':i?'おさけやきとり':'らあめん営業中')[k],78+k*72,156)}
-    if(i===2){R('#e8842c',0,92,Q,8);R('#fff',0,100,Q,5)}
-    if(i===6||i===10||i===1)for(let k=0;k<16;k++){g.fillStyle=k%2?'#efe9dc':s[1];g.beginPath();g.moveTo(k*32,112);g.lineTo(k*32+32,112);g.lineTo(k*32+32,158);g.arc(k*32+16,158,16,0,PI);g.fill()}
-    g.restore()});
-  const o=c=>{const t=tex(c,false);t.anisotropy=min(maxAniso,8);return t};return mat('shop',[o(F),o(I)],zh?{SHK:'.42'}:undefined)}
-
 /* 看板・標識・文字のまとめ画像（2048×2048） */
 const SG={};      // 名前 → uv
 function signTex(){const S=2048,c=canvas(S,S),g=c.getContext('2d');g.fillStyle='#222';g.fillRect(0,0,S,S);g.textAlign='center';g.textBaseline='middle';

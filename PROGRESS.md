@@ -161,8 +161,9 @@
 | `src/1_base.js` | 道具、形を作る部品、道路網 |
 | `src/gfx.js` | 絵のエンジン（光、影、映り込み、仕上げの色） |
 | `src/gfx_new.js` | 新しい街の絵（山並み、田んぼの水と苗、川、瓦、生け垣、LEDの壁、大画面） |
-| `src/3_draw.js` | お店・看板・路面の文字の絵 |
-| `src/3a_draw_new.js` | 新しい街の看板・店の絵（2枚目の看板の板 `sign2`、中国語の店 `shop2`）、材質、木の形 |
+| `src/3_draw.js` | 看板・路面の文字の絵 |
+| `src/3a_draw_new.js` | 新しい街の看板の絵（2枚目の看板の板 `sign2`）、材質 |
+| `src/3c_shop.js` | お店の表、看板の文字、正面の窓と日よけ |
 | `src/4_town.js` | 東京風・ロンドン風・DC風の建物と小物、道路、橋の部品 |
 | `src/4n_niigata.js` | 新潟風の田舎、新しい橋3本（`newBridges`） |
 | `src/4s_shanghai.js` | 上海風の街 |
@@ -253,15 +254,18 @@
 まだ確かめていないこと: 本物のスマホでの速さと熱（この環境には本物のグラフィック装置がない）、上海風と新潟風の画質の自動調整が本物の iPhone でどこに落ち着くか
 
 ## 素材の出どころ（すべて CC0＝自由に使える）
-- 空と地面の写真: HDRI Haven の360°写真。`https://storage.googleapis.com/kubric-public/assets/HDRI_haven/<名前>.tar.gz`
-  - 空: 朝 driving_school、夕方 umhlanga_sunrise、夜 shanghai_bund。地面に使った名前は `dev/make-assets/ground2.py` の中
+- 空の写真（版 4.6 から）: Poly Haven の「空だけ」の360°写真。朝 kloofendal_48d_partly_cloudy_puresky、夕方 kloppenheim_06_puresky、夜 kloppenheim_07_puresky（8k の .hdr）
+- 地面の写真: HDRI Haven の360°写真。`https://storage.googleapis.com/kubric-public/assets/HDRI_haven/<名前>.tar.gz`。使った名前は `dev/make-assets/ground2.py` の中
 - 人: MakeHuman の体・服・髪・肌（npm の `ara3d-data` に入っているデータ）。元の絵にあったロゴは消してある
-- 作り直すスクリプトは `dev/make-assets/`（中の `/work/` は作業用フォルダのこと。使うときに合わせる）。空の向きは `sky_rotate.py m 166` のように変える
+- 作り直すスクリプトは `dev/make-assets/`（中の `/work/` は作業用フォルダのこと。使うときに合わせる）。前の空の道具（`sky.py`・`sky_rotate.py`）は、版 4.5 までのもの
 
 - 新潟風の山並み: 自作の `dev/make-assets/mountains.c`（地形を雑音と浸食で作り、遠くの眺めとして焼く）→ `mountains.py` で `assets/mtA.webp`・`mtB.webp`
 - 新潟風の農家と上海風の路地の壁: `dev/make-assets/fac_new.py`（`python3 -I fac_new.py 作業用フォルダ/`）
 - 木の葉と花: Poly Haven の立体の木（tree_small_02、island_tree_01、fir_sapling_medium、pine_sapling_medium）から枝先を切り出して描いた。桜の花びらは自作
 - 木の幹: Poly Haven の写真（japanese_zelkova_bark、bark_platanus、sakura_bark、japanese_cedar_bark）
+- 店の中の家具と小物: Poly Haven の立体の素材（いす: dining_chair_02、painted_wooden_chair_01、wooden_stool_01・02、metal_stool_01・02、bar_chair_round_01、ArmChair_01、chinese_armchair、chinese_stool、sofa_02・03 ／ 机と棚: round_wooden_table_01・02、coffee_table_round_01、chinese_tea_table、chinese_console_table、chinese_commode、chinese_cabinet、chinese_screen_panels、wine_barrel_01 ／ 明かり: Chandelier_01・03 ／ 小物: CashRegister_01、tea_set_01、ceramic_vase_01〜04、antique_ceramic_vase_01、brass_vase_01〜04、brass_pot_01、mantel_clock_01、alarm_clock_01、wicker_basket_01 ／ 食べ物: croissant、carrot_cake、strawberry_chocolate_cake ／ 植物: potted_plant_01・02・04、calathea_orbifolia_01）
+- 店の床・壁・木: Poly Haven の写真（beige_wall_001、checkered_pavement_tiles、concrete_wall_008、dark_paneled_wood、dark_wood、floor_tiles_06、herringbone_parquet、hinoki_planks、interior_tiles、japanese_cedar_planks、laminate_floor_02、long_white_tiles、marble_tiles、oak_veneer_01、red_brick_03、rosewood_veneer1、slate_floor、smooth_concrete_floor、wooden_floor_02、wooden_panels）
+- 店の中の人は、歩行者と同じ体。商品の箱・本・びん・品書き・額の絵は自作（実在の商品やロゴはない）
 
 ## 木・生け垣・花だんの作り（`src/3b_tree.js`、版 4.5）
 - 葉は「葉のついた枝先」16種類の絵。`assets/leaf_c.webp`＝色、`leaf_d.webp`＝すけ具合（左）と面の向き（右）。読み込んだあとGPUで1枚にまとめる（`packLeaf`）
@@ -273,6 +277,26 @@
 - 影は、点々にならないように `pcf()` を4点の「Bスプライン」に替えた
 - 葉では、つやと映りこみの計算を省いている（重なる枚数が多いので、これで前の木より軽い）
 - 素材の作り直し: `dev/make-assets/` の `tree_npz1.py` → `comp.py` → `pick.py` → `spray.py` → `leafpack.py`（葉）、`hedge.py`（生け垣と花）、`trees.py`（枝ぶり）。どれも `WORK=作業用フォルダ` を使い、`python3 -I` で動かす（Blender の `bpy` が必要）
+
+## お店の作り（`src/3c_shop.js`、版 4.6）
+- 店内は「部屋を撮った絵」を、奥行きのある箱に映して見せる（`src/gfx.js` の `shop`）。Blender で実寸の部屋（幅7.2m・奥行き5.4m・高さ3m）を作り、窓の7m手前から撮った。見る場所が変わると、奥の壁・床・天井がずれて見える
+- `assets/shop_r.webp`＝部屋18種類（2列×9段）、`shop_f.webp`＝手前のいすや人（すけている。奥行き1.6mの所に立てて重ねる）、`shop_w.webp`＝窓とドア（6種類×4枚、1枚は幅1.9m×高さ3m）
+- 部屋の番号: 0 ラーメン屋 / 1 喫茶店 / 2 コンビニ / 3 薬局 / 4 居酒屋 / 5 本屋 / 6 花屋 / 7 カラオケの受付 / 8 パブ / 9 雑貨屋 / 10 紅茶の店 / 11 デリ / 12 コーヒー店 / 13 画廊 / 14 中華の麺屋 / 15 茶館 / 16 点心・パン / 17 服とめがね
+- 店の表は `SHOPS`（東京・ロンドン・DC）と `SHOPS2`（上海）。店名、小さい文字、看板の色、照明の種類、正面の種類、わくの色、部屋の番号、日よけの色の順
+- 部屋の絵は実寸のまま、7.2mごとにくり返す（人や家具が横に伸びない）。横の壁は、店の両はしだけに出る
+- 1軒を立てるのは `shopF()`。看板の箱・柱・看板を照らす電球・日よけは立体。街の並びが変わらないように、乱数 `rnd()` は使わず `hash2()` を使う
+- 絵の作り直し: `dev/make-assets/` の `labels.py`（商品の箱・品書き・絵）→ `rooms.py`（部屋。`rooms2.py`・`roomlib.py`・`pedobj.py` を使う）→ `shop_tone.py`（明るさ）、`fronts.py`（窓とドア）→ `pack_shop.py`（3枚にまとめる）。窓の広告は `posters.py`（食べ物の写真）→ `adpaper.py`（文字）。`WORK=作業用フォルダ` を決めて `python3 -I` で動かす（Blender の `bpy` が必要）。素材は `phget.py` で `ph/<名前>_1k/` に取ってくる
+
+- 版 4.6 の確認の結果: 24組の試験すべて合格。街の作り（当たり判定7230・道238・木1077）は 4.5 と同じ。走っているときの面の数は平均 +3%、絵が使うメモリーは約350→390MB。バトル・船・メニュー・雪の設定も、新しい空で見て確かめた
+
+## 空と光（`src/7_sky.js`、版 4.6 で作り直した）
+- 前の空は、写真の地平線の建物を隠すために縦に2.4倍に伸ばしていて、雲がにじんでいた。建物の写っていない「空だけの写真」に替えて、伸ばさずに使う
+- `assets/sky_m.webp`（朝）・`sky_e.webp`（夕方）・`sky_n.webp`（夜）は 5120×1024。横は360°、縦は地平線から真上まで。縦は、よく見える地平線の近くほど細かい（`v=e*(1.6-.6*e)`、e＝高さ÷90°。`skyC()` と `sky2.py` の両方で同じ式を使う）
+- `assets/sky.json` は、太陽の方角・高さと、空から来る光の色（どの向きから何色が来るか）
+- 時間ごとの明るさと色は `TIMES`。太陽の高さは朝 42°・夕方 8.2°・夜（月）41.5° で、写真の太陽の場所と合わせてある
+- 仕上げの色: `g.lv`＝[黒にする境目, 引きのばし, めりはり]。前は、いちばん暗い所が明るすぎ（255段階で約35）、いちばん明るい所が暗すぎて（約210）、白っぽく見えていた。いまは約15〜235
+- 星は、雲の切れ間だけに出る
+- 作り直し: `python3 -I phget.py <名前> 8k hdri` で取り、`WORK=作業用フォルダ python3 -I sky2.py <出す場所>`。できた png を webp（品質88）にして `assets/` に置き、3つの json を `sky.json` にまとめる
 
 ## 指の操作のしくみ（`src/8a_hands.js`）
 - iPhone の Safari では「指が離れた」という知らせが届かないことがある（本人の画面写真2枚から推定。この環境に iPhone はなく、直接は確かめていない）
@@ -292,7 +316,7 @@
 
 ## 次にやるなら（案）
 - バトル: 車に乗る、2人組・4人組、建物の中に入る、オンライン（サーバーが必要）
-- 雨、車の選択、東京の神社、店の中をもっと細かく、人の種類を増やす
+- 雨、車の選択、東京の神社、人の種類を増やす
 
 ## 確認のしかた（開発用）
 テストでは Three.js を cdnjs からではなく、npm の three@0.128.0 の同じファイルから読む。

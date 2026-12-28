@@ -78,7 +78,7 @@ function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a
   const g0=o.shop!==undefined?4:0,y1=y0+h,nf=max(1,round((h-g0)/fl));
   const face=(a,b,len,front)=>{const u=floor(rnd()*4)/4,v=floor(rnd()*4)/4,n=max(1,round(len/bay))/4,b0=front&&g0?y0+g0:y0;g.quad(P(...a,b0),P(...b,b0),P(...b,y1),P(...a,y1),front&&g0?k:kb,[u,v,u+n,v+(front?nf:round((h)/fl))/4],0,rnd()*.98+.01)};
   face([-W,D],[W,D],w,1);face([W,D],[W,-D],d,o.shop2);face([W,-D],[-W,-D],w);face([-W,-D],[-W,D],d);
-  if(g0){const i=o.shop,u=i%4/4,v=1-((i>>2)+1)/4,S=B(cur==='S'?'shop2':'shop',x,z);S.quad(P(-W,D+.02,y0),P(W,D+.02,y0),P(W,D+.02,y0+4),P(-W,D+.02,y0+4),[1,1,1],[u+.0008,v+.0008,u+.2492,v+.2492],0,w);
+  if(g0){const l=P(-W,D+.02,0),q=P(W,D+.02,0);shopF([l[0],l[2]],[q[0],q[2]],y0,4,o.shop+(cur==='S'?16:0));
     const f=P(0,D+2.4,0);pool(f[0],f[2],w*.42,'#ffb871',.5,-c,s,.5)}
   if(!o.noroof){const S=B('solid',x,z),rc=o.roofc||[.22,.22,.225];S.quad(P(-W,D,y1),P(W,D,y1),P(W,-D,y1),P(-W,-D,y1),rc)}
   if(!o.nosolid&&!MUTE){solid(x,z,w,d,r)}return P}

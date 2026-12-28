@@ -1,33 +1,33 @@
 /* ---------- 7. 空と時間 ---------- */
 /* 空は写真（CC0）。A=太陽の方角、el=高さ、sun=日ざし、mul=空の明るさ */
 const TIMES=[
- {n:'朝',k:'m',el:32.4,sun:[13.4,11.9,8.6],mul:[1,1,1],bnc:[1.9,1.75,1.4],fog:[.62,.78,.98],fogS:[1.9,1.7,1.35],fd:.00055,night:0,head:0,wet:.22,lit:.10,disk:[90,80,60],
-  g:{ae:[.5,.62],ex:.98,bk:.10,sat:1.24,lf:[0,.001,.003],gn:[1.01,1,.985],vg:.40,ray:.5,sc:[1,.86,.6]}},
- {n:'夕方',k:'e',el:8.2,sun:[11.5,5.2,1.7],mul:[1,.93,.86],bnc:[.62,.50,.50],fog:[.62,.54,.62],fogS:[4.4,2.0,.72],fd:.0009,night:.42,head:.35,wet:.55,lit:.42,disk:[70,34,9],
-  g:{ae:[.35,.5],ex:1.45,bk:.16,sat:1.26,lf:[.004,.001,.005],gn:[1.02,.995,.965],vg:.48,ray:1.5,sc:[1.5,.72,.25]}},
- {n:'夜',k:'n',el:41.5,sun:[.13,.17,.27],mul:[.008,.012,.012],bnc:[.03,.03,.036],fog:[.020,.022,.032],fogS:[.024,.026,.036],fd:.0012,night:1,head:1,wet:.95,lit:.56,disk:[1.2,1.3,1.5],
-  g:{ae:[.06,.25],ex:2.1,bk:.24,sat:1.2,lf:[.001,.002,.006],gn:[1,1,1.01],vg:.5,ray:0,sc:[0,0,0]}}];
+ {n:'朝',k:'m',el:42,sun:[14.6,13.1,10.2],mul:[1,1,1],bnc:[1.9,1.75,1.4],fog:[.86,1.02,1.28],fogS:[1.9,1.75,1.5],fd:.00055,night:0,head:0,wet:.22,lit:.10,disk:[90,80,60],
+  g:{ae:[.5,.62],ex:.98,bk:.10,sat:1.24,lf:[0,.001,.003],gn:[1.01,1,.985],vg:.36,lv:[.045,1.14,.34],ray:.5,sc:[1,.86,.6]}},
+ {n:'夕方',k:'e',el:8.2,sun:[11.5,5.2,1.7],mul:[1,.93,.86],bnc:[.62,.50,.50],fog:[.66,.60,.68],fogS:[4.4,2.2,.80],fd:.0007,night:.42,head:.35,wet:.55,lit:.42,disk:[70,34,9],
+  g:{ae:[.35,.5],ex:1.45,bk:.16,sat:1.26,lf:[.004,.001,.005],gn:[1.02,.995,.965],vg:.42,lv:[.05,1.16,.36],ray:1.5,sc:[1.5,.72,.25]}},
+ {n:'夜',k:'n',el:41.5,sun:[.20,.26,.40],mul:[.012,.017,.025],bnc:[.03,.03,.036],fog:[.022,.027,.042],fogS:[.026,.031,.046],fd:.0012,night:1,head:1,wet:.95,lit:.56,disk:[1.2,1.3,1.5],
+  g:{ae:[.06,.25],ex:2.1,bk:.24,sat:1.2,lf:[.001,.002,.006],gn:[1,1,1.01],vg:.42,lv:[.02,1.12,.22],ray:0,sc:[0,0,0]}}];
 const sky={};let timeIdx=0,timeT=1,skyM,seaM,glowM,seaMeshes=[];
 function noiseTex(){const S=256,d=new Uint8Array(S*S*4),lay=[];for(const n of[8,16,32,64]){const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=rnd();lay.push([n,a])}
   const sm=t=>t*t*(3-2*t);for(let y=0;y<S;y++)for(let x=0;x<S;x++){let v=0,w=.5;for(const[n,a]of lay){const fx=x/S*n,fy=y/S*n,i=floor(fx),j=floor(fy),u=sm(fx-i),t=sm(fy-j),g=(p,q)=>a[(q%n)*n+p%n];v+=w*lerp(lerp(g(i,j),g(i+1,j),u),lerp(g(i,j+1),g(i+1,j+1),u),t);w*=.5}const o=(y*S+x)*4,b=clamp(v*270,0,255);d[o]=d[o+1]=d[o+2]=b;d[o+3]=255}
   const t=new T.DataTexture(d,S,S,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
 const SKYF=`uniform sampler2D sA;uniform float sAz,sNight;uniform vec3 sMul,sDisk;
-vec3 skyC(vec3 d,float lod){float el=asin(clamp(d.y,0.,1.))/1.5708;vec2 u=vec2((atan(d.x,-d.z)-sAz)/6.28318+.5,clamp(el,.004,.996));vec3 t=pow(textureLod(sA,u,lod).rgb,vec3(2.2));vec3 c=4.*t/(1.-min(t,vec3(.985)))*sMul;if(sNight>.5)c=mix(vec3(dot(c,vec3(.33))),c,.55);
+vec3 skyC(vec3 d,float lod){float el=asin(clamp(d.y,0.,1.))/1.5708;el=clamp(el,.002,.998);vec2 u=vec2((atan(d.x,-d.z)-sAz)/6.28318+.5,el*(1.6-.6*el));/* 地平線に近いほど細かい絵 */vec3 t=pow(textureLod(sA,u,uPass>.5?max(lod,2.5):lod).rgb,vec3(2.2));vec3 c=4.*t/(1.-min(t,vec3(.985)))*sMul;if(sNight>.5)c=mix(vec3(dot(c,vec3(.33))),c,.55);
 #ifdef SNOW
 if(uWx.w>.001){vec2 p=d.xz/(max(d.y,0.)+.22);float n=textureLod(uNoise,p*.045+uTime*.0007,lod).r*.62+textureLod(uNoise,p*.13-uTime*.0011+.4,lod).r*.38,g=max(dot(d,uSunD),0.);vec3 cl=uWx.rgb*(.62+.80*n)*(1.12-.20*max(d.y,0.))+uSunC*(.10*pow(g,24.)+.035*pow(g,3.))*(.5+n);c=mix(c,cl,uWx.w*clamp(.80+.55*(n-.38),0.,1.));}
 #endif
-float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.005,.16,d.y)*.92+.08*smoothstep(.05,.30,d.y));}`+MTNF;
+float s=max(dot(d,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(fc,c,smoothstep(-.004,.055,d.y));}`+MTNF;
 const skyT={};
 function makeSky(im){for(const q of TIMES){const t=new T.Texture(im['sky_'+q.k]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;skyT[q.k]=t}
   const mt_=n=>{const t=new T.Texture(im[n]);t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return{value:t}};
   const u={...U,mA:mt_('mtA'),mB:mt_('mtB'),sA:{value:null},sAz:{value:0},sNight:{value:0},sMul:{value:V3(1,1,1)},sDisk:{value:V3()}};sky.u=u;
   skyM=new T.Mesh(new T.SphereGeometry(2000,32,18),new T.ShaderMaterial({uniforms:u,side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.999999;}',
     fragmentShader:COMMON+SKYF+`varying vec3 d;void main(){if(uMir>.5){gl_FragColor=vec4(0.);return;}vec3 n=normalize(d);vec3 c=skyC(n,0.);float s=dot(n,uSunD);
-if(sNight>.5){float up=smoothstep(.05,.35,n.y);vec2 q=n.xz/(n.y+.35)*120.;vec2 i=floor(q),f=fract(q)-.5;float h=h21(i+3.1);
+if(sNight>.5){float up=smoothstep(.05,.35,n.y)*(1.-smoothstep(.35,.85,c.g/sMul.g));/* 星は、雲の切れ間だけ */vec2 q=n.xz/(n.y+.35)*120.;vec2 i=floor(q),f=fract(q)-.5;float h=h21(i+3.1);
 #ifdef SNOW
 up*=1.-uWx.w;
 #endif
-c+=step(.976,h)*smoothstep(.13,0.,length(f))*(h-.97)*22.*up*vec3(.8,.9,1.);c+=sDisk*smoothstep(.99990,.99994,s)+vec3(.05,.06,.09)*pow(max(s,0.),260.);c+=vec3(.030,.021,.017)*exp(-max(n.y,0.)*6.);}
+c+=step(.976,h)*smoothstep(.13,0.,length(f))*(h-.97)*22.*up*vec3(.8,.9,1.);c+=sDisk*smoothstep(.99990,.99994,s)+vec3(.05,.06,.09)*pow(max(s,0.),260.);c+=vec3(.022,.018,.021)*exp(-max(n.y,0.)*9.);}
 else c+=sDisk*smoothstep(.99990,.99996,s)+sDisk*.02*pow(max(s,0.),900.);c=mtn(n,c,0.);gl_FragColor=vec4(min(c,vec3(90.)),1.);}`}));skyM.renderOrder=-10;skyM.frustumCulled=false;skyM.layers.enable(1);scene.add(skyM);
   seaM=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader:COMMON+SKYF+`varying vec3 w;void main(){vec3 v=w-cameraPosition;float D=length(v);v/=D;vec2 p=w.xz;float t=uTime;vec2 g=vec2(0.);float am=1.,fr=.012;for(int i=0;i<4;i++){float e=.5/256./fr*fr;vec2 q=p*fr+t*vec2(.013,.009)*(i==1||i==3?-1.:1.)*(1.+float(i)*.4);float a=texture2D(uNoise,q).r;g+=am*vec2(texture2D(uNoise,q+vec2(.006,0.)).r-a,texture2D(uNoise,q+vec2(0.,.006)).r-a);p=mat2(.8,.6,-.6,.8)*p;fr*=2.7;am*=.62;}
@@ -39,7 +39,7 @@ c+=lampL(vec3(w.x,.3,w.z),vec3(0.,1.,0.))*F*.9;gl_FragColor=vec4(fogIt(min(c,vec
 function applyTime(i,keep){const q=wx>0?snowDay(TIMES[i],i,wx):TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el*PI/180;U.uSunD.value.set(sin(A)*cos(el),sin(el),-cos(A)*cos(el));U.uSunC.value.set(...q.sun);
   u.sA.value=skyT[q.k];u.sAz.value=A;u.sNight.value=q.night;u.sMul.value.set(...q.mul);u.sDisk.value.set(...q.disk);J.sh.forEach((c,k)=>U.uSH.value[k].set(c[0]*q.mul[0],c[1]*q.mul[1],c[2]*q.mul[2]));if(SNOW)snowSH(i,wx);
   U.uBnc.value.set(...q.bnc);U.uFogC.value.set(...q.fog);U.uFogS.value.set(...q.fogS);U.uFogD.value=q.fd;U.uNight.value=q.night;U.uHead.value=q.head;U.uWet.value=q.wet;U.uLit.value=q.lit;U.uTod.value=i;
-  const g=q.g;GRADE.ex=g.ex;GRADE.ae=g.ae;GRADE.bk=g.bk;GRADE.sat=g.sat;GRADE.lf.set(...g.lf);GRADE.gn.set(...g.gn);GRADE.vg=g.vg;GRADE.ray=g.ray;GRADE.sc.set(...g.sc);
+  const g=q.g;GRADE.ex=g.ex;GRADE.ae=g.ae;GRADE.bk=g.bk;GRADE.sat=g.sat;GRADE.lf.set(...g.lf);GRADE.gn.set(...g.gn);GRADE.lv.set(...(g.lv||[0,1,0]));GRADE.vg=g.vg;GRADE.ray=g.ray;GRADE.sc.set(...g.sc);
   if(glowM)glowM.uniforms.o.value=q.night*q.night*.55+q.night*.12;if(!keep)envT_=0}
 
 /* 遠くの海岸に見えるかすんだ街並み（5つの街を囲む輪）。新潟風の街の南と西は、海ではなく田んぼの平野にする */
