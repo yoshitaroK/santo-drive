@@ -17,7 +17,7 @@ const rnf=(a,b)=>a+Math.random()*(b-a),pickF=a=>a[Math.random()*a.length|0]; // 
 /* ---- 地面の高さ・物の高さ・歩ける所 ----
    G：地面の高さ（0.5mごと）。道や歩道の形そのものから作る　b.h：当たり判定の物の高さ。低い物は、飛びこえたり、かくれて撃ったりできる
    W：歩ける所（1mごと。1=歩ける 2=ぬかるみ）　CV：物かげ（まわりに背の高い物がある所） */
-const FLATM=/^(soil|pave|curb|road|dirt|bank)/,bMaps={};let BM=null;
+const FLATM=/^(soil|pave|curb|road|dirt|bank|grav)/,bMaps={};let BM=null;
 function eachTri(g,fn){const P=g.attributes.position.array,I=g.index.array;for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;fn(P[a],P[a+1],P[a+2],P[b],P[b+1],P[b+2],P[c],P[c+1],P[c+2])}}
 /* 三角形の内側にある点 (x,z) の高さ。外なら null */
 const triY=(x,z,ax,ay,az,bx,by,bz,cx,cy,cz)=>{const d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(abs(d)<1e-7)return null;const u=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/d,v=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/d,w=1-u-v,e=-1e-4;return u<e||v<e||w<e?null:u*ay+v*by+w*cy};

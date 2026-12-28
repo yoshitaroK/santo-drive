@@ -162,7 +162,7 @@ const onDrive=(e,s,k)=>e.cut.some(r=>r.drive&&r.k===k&&abs(s-r.s)<r.h+1.1);
 
 const lay=(key,x,z,r=0,w=0,d=w)=>{prop(key,x,z,r);if(w)solid(x,z,w,d,r)},keepS=f=>{const s=seed;f();seed=s},hedgeL=(...a)=>keepS(()=>hedge(...a));
 /* 鉢植え s=大きさ c=葉か花の色 */
-function potL(x,z,s,c,i=0,y=roadY(x,z)){prop(`potP:${s}:${floor(hash2(x,z+i)*5)}`,x,z,hash2(z,x)*6,{y});const f=isPink(lin(c));bushAt(x,y+.33*s+.17*s,z,.27*s,f?'#6d9349':c,1.05,14);if(f)B('flower',x,z).ball(x,y+.33*s+.20*s,z,.24*s,lin(c),0,.9,2)}
+function potL(x,z,s,c,i=0,y=roadY(x,z)){prop(`potP:${s}:${floor(hash2(x,z+i)*5)}`,x,z,hash2(z,x)*6,{y});const f=isPink(lin(c));bushAt(x,y+.33*s+.14*s,z,.27*s,f?'#6d9349':c,1.05,14);if(!f)B('hedge',x,z).ball(x,y+.33*s+.09*s,z,.17*s,lin(c),0,.9,2);else B('flower',x,z).ball(x,y+.33*s+.20*s,z,.24*s,lin(c),0,.9,2)}
 /* 小さな花の株（flowerAt より軽い） */
 function bloom(x,y,z,s,c){const k=lin(c),f=k[1]<max(k[0],k[2])*.9;B(f?'flower':'hedge',x,z).ball(x,y,z,s*.97,f?k:lin('#7ea650'),0,.72,2);bushAt(x,y-.05,z,s*(f?.90:1),f?'#6d9349':c,.72,f?14:18)}
 /* 自転車を n 台、横に並べる。r=前輪の向き */
@@ -231,4 +231,61 @@ function frontT(o){const{w}=o,H=i=>hash2(o.x*1.3+i*7.7,o.z-i*3.1),e=o.e,L=-w/2+.
     else q[0]==='c'?atF(o,q,a,.30,.46,.36):atF(o,q,a,q[0]==='n'?.36:.42,q[0]==='n'?.36:.52,q[0]==='n'?.36:.5,q[0]==='a'?(H(7)-.5)*.5:0)};
   const n=w>10?3:2,pi=floor(H(11)*3);if(H(12)<.82)one(T1[pi],L,-1);if(H(13)<.72)one(T1[(pi+1)%3],R,1);if(n>2&&H(14)<.5)one(T1[(pi+2)%3],L+w*.30,-1);
   if(e.cls<3&&H(15)<.3)atF(o,'cone',R-.9,.3,.36)}
-function life(){keepS(()=>{lotsT();for(const o of BLD)if(o.t==='T'){cur='T';frontT(o)}})}
+/* ---------- ロンドン風：家の前庭と店先 ---------- */
+Object.assign(SHAPE,{
+/* 窓の外の花の箱 w=長さ c=箱の色（花は flowB が植える） */
+wbox(g,f,G,w,c){const k=lin(['#1d2824','#e3dfd3','#4d3424'][c]);sbox(g,0,0,0,w,.17,.20,k,Mt.paint,0);sbox(f,0,.135,0,w+.03,.035,.23,k,Mt.paint,0);for(const x of[-w*.36,w*.36])sbox(f,x,-.10,-.03,.03,.10,.14,lin('#17191b'),Mt.paint,0)},
+/* 店の前の丸いテーブルと、いす2つ。c=いすの色 */
+cafe(g,f,G,c){const k=lin(['#1f4a3a','#7c2630','#22262a'][c]),m=Mt.paint,q=G('mid');lathe(g,[[.10,.715],[.30,.722],[.31,.735],[.31,.755],[.31,.755],[0,.757]],lin('#d3cec1'),Mt.stone,14);lathe(g,[[.020,.03],[.020,.72]],k,m,6);lathe(q,[[.20,0],[.19,.025],[.19,.025],[.03,.06]],k,m,10);
+  for(const s of[-1,1]){const x=s*.64;lathe(g,[[0,.435],[.18,.440],[.19,.455],[.19,.455],[0,.462]],k,m,10,{x});for(const a of[-1,1])for(const b of[-1,1])tube(q,[[x+a*.17,0,b*.16],[x+a*.12,.44,b*.12]],.010,k,m,3);
+    tube(g,[[x+s*.14,.45,-.15],[x+s*.20,.78,-.15],[x+s*.21,.88,-.07],[x+s*.21,.88,.07],[x+s*.20,.78,.15],[x+s*.14,.45,.15]],.011,k,m,4);tube(q,[[x+s*.15,.46,-.07],[x+s*.20,.76,-.05],[x+s*.205,.80,0],[x+s*.20,.76,.05],[x+s*.15,.46,.07]],.007,k,m,3)}
+  lathe(f,[[.036,.757],[.040,.83],[.032,.83]],lin('#efece4'),Mt.chrome,8,{x:.10,z:.07});lathe(f,[[.07,.757],[.075,.765],[0,.766]],lin('#efece4'),Mt.chrome,10,{x:.10,z:.07});lathe(f,[[.03,.757],[.045,.80],[.03,.86]],lin('#8c3a3a'),Mt.chrome,8,{x:-.10,z:-.05})},
+/* 花かごをつるす金具とかご。花は baskL が植える */
+hangB(g,f,G){const k=lin('#15181a'),m=Mt.paint,q=G('mid');sbox(g,0,2.78,.012,.05,.34,.02,k,m,0);tube(g,[[0,3.05,.02],[0,3.07,.30],[0,3.06,.56]],.012,k,m,4);tube(q,[[0,2.82,.02],[0,2.88,.20],[0,3.05,.36]],.009,k,m,4);lathe(g,[[0,2.18],[.13,2.21],[.21,2.30],[.24,2.42]],lin('#4a3f2a'),Mt.rub,9,{z:.55});for(let i=0;i<3;i++){const a=i/3*TAU;tube(f,[[sin(a)*.23,2.42,.55+cos(a)*.23],[0,3.04,.55]],.004,k,m,3)}},
+/* 半分に切った樽の植木鉢 */
+barrel(g,f){const w=lin('#6a4a2c'),b=lin('#2a2c2e');lathe(g,[[.27,0],[.315,.16],[.335,.30],[.34,.44],[.34,.44],[.30,.44],[.30,.40]],w,Mt.wood,12);lathe(g,[[.30,.385],[0,.40]],lin('#3a2c20'),Mt.rub,10);for(const[y,r]of[[.07,.292],[.33,.342]])lathe(f,[[r,y],[r+.006,y+.005],[r+.006,y+.045],[r,y+.05]],b,Mt.galv,12)},
+/* 四角い植木鉢 */
+tub(g,f,G,c){const k=lin(['#23282b','#cfc8b8','#6b3a2a'][c]),q=(w,y)=>[[-w,y,w],[w,y,w],[w,y,-w],[-w,y,-w]],A=q(.155,0),B=q(.205,.42),C=q(.175,.40),m=c===0?Mt.paint:Mt.stone;for(let i=0;i<4;i++){const j=(i+1)%4;g.quad(A[i],A[j],B[j],B[i],k,0,0,m);g.quad(B[i],B[j],C[j],C[i],k,0,0,m)}g.quad(...q(.18,.385),lin('#33261b'),0,0,Mt.rub);sbox(f,0,.375,.193,.36,.045,.03,k,m,0);tube(g,[[0,.38,0],[.01,1.02,0]],.016,lin('#6a5138'),Mt.wood,4)},
+/* 古本をのせた台車 */
+bookC(g,f,G){const w=lin('#3a4a3c'),m=Mt.paint,C=['#7a2a2a','#2a4a6a','#d8c9a0','#3a5a3a','#b98a3a','#4a3a5a','#1f2a34','#a85a3a'];for(const x of[-.56,.56])sbox(g,x,.12,0,.04,.95,.42,w,m,1);for(const y of[.30,.70])sbox(g,0,y,0,1.10,.03,.40,w,m,0);sbox(g,0,.30,-.19,1.10,.72,.02,w,m,1);
+  for(const y of[.33,.73]){sbox(g,0,y,-.03,1.04,.20,.20,lin('#8a7a62'),Mt.rub,1);let x=-.50;for(let i=0;x<.48;i++){const h=.18+.07*hash2(i,y),t=.028+.03*hash2(y,i);sbox(f,x+t/2,y,.05,t*.94,h,.15,lin(C[floor(hash2(i,y*3)*8)]),Mt.rub,0);x+=t}}for(const x of[-.5,.5])for(const z of[-.15,.15])lathe(f,[[.05,.02],[.06,.06],[.05,.10]],lin('#17191b'),Mt.rub,8,{x,z})}
+});
+/* 建物 o の正面で、右へ a・手前へ b の場所 */
+const ptF=(o,a,b)=>{const c=cos(o.r),s=sin(o.r),q=o.d/2+b;return[o.x+a*c+q*s,o.z-a*s+q*c]},putF=(o,key,a,b,rr=0,y=.045)=>{const p=ptF(o,a,b);prop(key,p[0],p[1],o.r+rr,{y});return p};
+/* 葉の札を1列に。x0,z0→x1,z1 の線の上に n 枚。nx,nz=外の向き u=上への向き（−1で下へたれる） */
+function leafRow(x0,z0,x1,z1,y,n,L,u,nx,nz,c){const l=hypot(x1-x0,z1-z0)||1,dx=(x1-x0)/l,dz=(z1-z0)/l,g=B('bush',(x0+x1)/2,(z0+z1)/2),k=leafTint(c);for(let i=0;i<n;i++){const a=hash2(x0+i*1.7,z0+y),b=hash2(z1+y,x1+i*2.3),f=(i+.2+.6*a)/n*l,h=L*(.8+.4*a),t=(b-.5)*1.1,d=[nx*.55+dx*t,u,nz*.55+dz*t],m=h/hypot(...d),v=.86+.28*b;leafCard(g,[x0+dx*f,y,z0+dz*f],d.map(q=>q*m),[dx*h,(a-.5)*.2,dz*h],i%6,.66,1,()=>[nx*.8,.65,nz*.8],k.map(q=>q*v))}}
+/* 花の帯：窓の箱や看板の上に。o の正面、右へ a・手前へ b・高さ y・長さ l */
+function flowB(o,a,b,y,l,c,big=1){const p=ptF(o,a,b),A=ptF(o,a-l/2,b),C=ptF(o,a+l/2,b),nx=sin(o.r),nz=cos(o.r),n=max(3,round(l/.26));B('flower',p[0],p[1]).box(p[0],y,p[1],l*.96,.15*big,.20*big,o.r,lin(c),{b:1});leafRow(A[0],A[1],C[0],C[1],y+.05*big,n,.27*big,.95,nx,nz,'#6d9349');leafRow(A[0]+nx*.07,A[1]+nz*.07,C[0]+nx*.07,C[1]+nz*.07,y+.05*big,n,.26*big,-.8,nx,nz,'#5f8a45')}
+/* つるした花かごの花 */
+function baskL(o,a,c,c2){const p=ptF(o,a,.55);prop('hangB',...ptF(o,a,0),o.r,{y:0});B('flower',p[0],p[1]).ball(p[0],2.52,p[1],.27,lin(c),0,.78,1);bushAt(p[0],2.46,p[1],.26,'#6d9349',.95,18);const q=ptF(o,a,.66);B('flower',q[0],q[1]).ball(q[0],2.40,q[1],.15,lin(c2),0,1,2)}
+/* 丸く刈った木（足のある鉢）と、低い丸い株 */
+const topiL=(x,z,y,s=1)=>{B('hedge',x,z).ball(x,y,z,.23*s,lin('#5d8344'),0,1,2);bushAt(x,y,z,.27*s,'#5a8040',1,22)};
+const GLC=['#c9506e','#8f7fc4','#e9e4ee','#d98aa0','#7f9bd6','#e0b03a','#b23a4a'],SHR=['#7ea650','#5f8a45','#6d9349','#86a552'];
+/* となりに家があるか。s=右か左か */
+const nextL=(o,s)=>{const p=ptF(o,s*(o.w/2+.5),-1.2);return BLD.some(q=>q!==o&&q.t===o.t&&abs(q.x-p[0])<9&&abs(q.z-p[1])<9&&(()=>{const c=cos(q.r),n=sin(q.r),dx=p[0]-q.x,dz=p[1]-q.z;return abs(dx*c-dz*n)<q.w/2+.1&&abs(dx*n+dz*c)<q.d/2+.1})())};
+/* 家の前庭。奥行きは 1.45m。左右に分けて、生け垣・花だん・敷石のどれかにする */
+function yardL(o){const{w}=o,W=w/2,H=i=>hash2(o.x*1.3+i*7.7,o.z-i*3.1),g=B('paveL',o.x,o.z),Q=(a,b,c,d)=>[ptF(o,a,b),ptF(o,c,b),ptF(o,c,d),ptF(o,a,d)],D=o.dx,hw=.87,up=o.fac==='stucco',row=[[-W,D-hw],[D+hw,W]],pal=floor(H(1)*7);
+  g.flat(Q(-W,0,W,1.72),.045,[.92,.90,.86]);
+  for(const s of[-1,1])if(!nextL(o,s)){const A=ptF(o,s*W,.02),C=ptF(o,s*W,1.45);railing(A[0],A[1],C[0],C[1],1.02);const m=ptF(o,s*W,.74);solid(m[0],m[1],.12,1.4,o.r)}
+  row.forEach(([a,b],j)=>{const l=b-a;if(l<.7)return;const m=(a+b)/2,q=ptF(o,m,1.45),h=H(2+j*9),sg=j?1:-1;solid(q[0],q[1],l,.14,o.r);if(l<1)return;const in0=j?a:b;   // in0=ドア側のはし
+    const kind=up?(h<.55?0:h<.8?1:2):h<.36?0:h<.70?1:2,A=ptF(o,a+.16,1.17),C=ptF(o,b-.16,1.17);
+    if(kind===0){const hh=.82+.28*H(3+j);B('hedge',q[0],q[1]).box((A[0]+C[0])/2,.03,(A[1]+C[1])/2,l-.32,hh,.40,o.r,lin(['#5f8a45','#6d9349','#557d3d'][floor(H(4)*3)]));const nx=sin(o.r),nz=cos(o.r),n=round(l/.17);for(const[f,y,u,L,k]of[[.17,hh,.95,.21,'#6d9349'],[-.17,hh,.95,.21,'#6d9349'],[.19,hh*.66,.25,.17,'#5f8a45']])leafRow(A[0]+nx*f,A[1]+nz*f,C[0]+nx*f,C[1]+nz*f,y,n,L,u,f<0?-nx:nx,f<0?-nz:nz,k)}
+    else if(kind===1){B('grav',q[0],q[1]).flat(Q(a+.05,.72,b-.05,1.40),.075,[.36,.25,.17]);const n=max(2,round((l-.3)/.50));for(let i=0;i<n;i++){const x=a+.30+(l-.60)*(n>1?i/(n-1):.5),e=hash2(o.x+i*2.1,o.z+j),p=ptF(o,x,1.02+.16*(e-.5));e<.62?bloom(p[0],.27,p[1],.29+.09*e,GLC[(pal+(i%3===1?2:0)+(e<.2?1:0))%7]):bushAt(p[0],.30,p[1],.33,SHR[i%4],1.05,16)}
+      if(H(5+j)<.45){const p=ptF(o,m+(H(6)-.5)*l*.3,1.04);B('prop',p[0],p[1]).cyl(p[0],.05,p[1],.020,.016,1.05,lin('#6a5138'),5,{m:Mt.wood});topiL(p[0],p[1],1.28,.95)}}
+    else{const n=1+floor(H(7+j)*2.4);for(let i=0;i<n;i++)putF(o,'binU:'+floor(hash2(o.x+i,o.z+j)*3),in0+sg*(.48+i*.66),.47,(hash2(o.z,o.x+i)-.5)*.16);if(l>2.2)for(let i=0;i<2;i++){const p=ptF(o,(j?b:a)-sg*(.36+i*.52),1.05);potL(p[0],p[1],[.95,1.1][i],i?GLC[pal]:SHR[pal%4],i,.045)}}
+    if(kind!==2&&H(8+j)<.30)putF(o,'binU:'+floor(H(9)*3),in0+sg*.42,.42,0);if(kind!==1&&H(10+j)<.5){const p=ptF(o,in0+sg*.30,1.02);if(up||H(11)<.5){prop('tub:'+(up?0:1),p[0],p[1],o.r,{y:.045});topiL(p[0],p[1],1.20)}else potL(p[0],p[1],1.1,GLC[(pal+1)%7],j,.045)}
+    if(!j&&H(12)<.09)putF(o,'tolet:'+(H(13)<.5?0:1),m,1.36,0,.0)});
+  // 窓の花の箱、青い札、つるバラ
+  const N=max(1,round(w/(o.bay||3.2))),bw=w/N,nf=max(1,round(o.h/3.2)),fh=o.h/nf,q=H(14),wc=floor(H(15)*3),wl=round(bw*.43*10)/10;if(q<.40)for(let i=0;i<N;i++){const a=((i+.5)/N-.5)*w;for(let j=q<.14?0:1;j<2;j++){if(!j&&abs(a-D)<.5)continue;const y=(j+.1758)*fh-.03,p=putF(o,`wbox:${wl}:${wc}`,a,.13,0,y);flowB(o,a,.13,y+.15,wl,GLC[pal===5?0:pal])}}
+  if(H(16)<.12)putF(o,'plaq',D+(D<0?1:-1)*bw*.5,.0,0,2.35);
+  if(q>.62&&H(17)<.34){const s=D<0?1:-1,x0=D+s*1.12,pk=H(18)<.55,V=[[0,.3],[.03,.75],[-.02,1.2],[.05,1.65],[0,2.1],[.06,2.55],[0,3.0],[-.10,3.42],[-.55,3.52],[-1.0,3.46],[-1.45,3.55],[-1.9,3.40],[.42,3.3],[.8,3.62]];B('prop',o.x,o.z).beam([...ptF(o,x0,.05)].reduce((u,v)=>[u,.03,v]),[...ptF(o,x0,.06)].reduce((u,v)=>[u,3.4,v]),.045,lin('#5a4630'));for(const[u,y]of V){const p=ptF(o,x0+s*u,.10),e=hash2(p[0]+y,p[1]);bushAt(p[0],y,p[1],.34,'#6d9349',.92,13);if(pk&&e<.75)B('flower',p[0],p[1]).ball(p[0]+sin(o.r)*.16,y+.05,p[1]+cos(o.r)*.16,.13+.05*e,lin(H(19)<.5?'#d98aa0':'#c9506e'),0,.9,2)}}}
+/* ロンドン風の店先。8雑貨 9パブ 10喫茶 11本屋 */
+function shopL(o){const{w,shop:t}=o,W=w/2,H=i=>hash2(o.x*1.3+i*7.7,o.z-i*3.1),ok=(a,b,r)=>{const p=ptF(o,a,b);return clr(p[0],p[1],r)?p:0},tb=(a,k,y=1.18)=>{const p=ok(a,.36,.24);if(!p)return;prop(k,p[0],p[1],o.r);topiL(p[0],p[1],roadY(p[0],p[1])+y);solid(p[0],p[1],.5,.5,o.r)};
+  if(t===9){flowB(o,0,.22,4.06,w*.93,'#c9364a',1.25);flowB(o,w*.18,.24,4.10,w*.30,'#e9e4ee',1.2);for(const a of[-.31,.02])baskL(o,a*w,a<0?'#c9506e':'#8f7fc4','#e9e4ee');for(const a of[-W+.42,W-.42]){const p=ok(a,.40,.3);if(p){prop('barrel',p[0],p[1],o.r);const y=roadY(p[0],p[1]);bushAt(p[0],y+.62,p[1],.34,'#5f8a45',1,20);bloom(p[0],y+.54,p[1],.33,a<0?'#c9506e':'#e0b03a');solid(p[0],p[1],.6,.6,o.r)}}atF(o,'aboard:abE',W*.45,.50,.52,.5,(H(1)-.5)*.5)}
+  else if(t===10){for(const a of w>7.4?[-W+1.25,W-1.25]:[W-1.25]){const p=ok(a,.56,.34);if(p&&ok(a-.6,.56,.24)&&ok(a+.6,.56,.24)){prop('cafe:1',p[0],p[1],o.r);solid(p[0],p[1],1.7,.6,o.r)}}tb(0,'tub:0')}
+  else if(t===8){tb(-W+.36,'tub:2');tb(W-.36,'tub:2');if(H(2)<.6)atF(o,'aboard:ab1',W*.40,.46,.52,.5,(H(1)-.5)*.5)}
+  else{const p=ok(-W*.45,.36,.26);if(p&&ok(-W*.45-.4,.36,.24)&&ok(-W*.45+.4,.36,.24)){prop('bookC',p[0],p[1],o.r);solid(p[0],p[1],1.2,.5,o.r)}tb(W-.36,'tub:0')}
+  // 上の階の窓の花（パブと喫茶）
+  if(t===9||t===10||H(3)<.25){const N=max(1,round(w/(o.bay||3.2))),bw=w/N,nf=max(1,round((o.h-4)/3.2)),fh=(o.h-4)/nf,wl=round(bw*.43*10)/10,y=4+.1758*fh-.03,c=floor(H(4)*7);if(t!==9)for(let i=0;i<N;i++){const a=((i+.5)/N-.5)*w;putF(o,`wbox:${wl}:0`,a,.13,0,y);flowB(o,a,.13,y+.15,wl,GLC[c===5?1:c])}}}
+
+function life(){keepS(()=>{lotsT();NEAR2=1;for(const o of BLD){cur=o.t;if(cur==='T')frontT(o);else if(cur==='L'){if(o.shop!==undefined)shopL(o);else if(o.dx!==undefined)yardL(o)}}NEAR2=0})}

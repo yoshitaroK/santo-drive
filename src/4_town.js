@@ -3,7 +3,9 @@ const M={},bins=new Map(),trees=[],glows=[],lamps=[],wires={T:[],L:[],D:[],N:[],
 let cur='X',MUTE=0,trash=null,OLD=0;            // MUTE=1 のあいだは、形を作っても捨てる（あとから橋を通した所の建物）
 /* バルカ共和国への橋の通り道（OLD=1：前からある街を、並びを変えずに作っているあいだ） */
 const onNew=(x,z)=>OLD&&z<-290&&z>-372&&(segD(x,z,[-372,-298],[-376,-346])<7.4||segD(x,z,[400,-342],[400,-370])<8.4);
-const B=(m,x,z)=>{if(MUTE||onNew(x,z)||inPort(x,z))return trash=new Geo();const S=cur==='F'?640:m==='fine'?64:160,k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
+/* NEAR2=1 の間に作った小物は、近く（95m くらい）だけ描く入れ物 prop2・bush2 などに入る */
+let NEAR2=0;const NEARM=/^(prop|bush|flower|hedge)$/;
+const B=(m,x,z)=>{if(MUTE||onNew(x,z)||inPort(x,z))return trash=new Geo();const n2=NEAR2&&NEARM.test(m),S=cur==='F'?640:n2||m==='fine'||m==='prop'&&/[TLDSB]/.test(cur)?80:160;if(n2)m+='2';const k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
 const glow=(x,y,z,s,c)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
 const pls=[],pool=(x,z,s,c,a=1)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
 const WHITE=lin('#e9e9e4'),YEL=lin('#e2a61c');
@@ -189,7 +191,7 @@ function london(){OLD=1;cur='L';const t=TOWN.L,stone='#d6caac';
     let q=P(-w/2+.35,0,0);MTG(S,bm).box(q[0],h+.8,q[2],.75,4,2.6,r,bk,{ao:.8});MTG(S,'cut').box(q[0],h+4.68,q[2],.90,.14,2.75,r,lin('#b9ae98'),{b:1});for(let i=0;i<3;i++){const u=P(-w/2+.35,-.8+i*.8,0);p.cyl(u[0],h+4.8,u[2],.17,.13,.7,lin('#c2714c'),6)}
     q=P(0,d/2+.1,0);S.box(q[0],h-.35,q[2],w,.45,.5,r,lin('#e9e2d0'),{b:1});
     for(const a of[-w*.22,w*.22]){const u=P(a,d/2-1.7,0);MTG(S,'cut').box(u[0],h+.6,u[2],1.4,1.7,2,r,lin('#efe9db'));MTG(S);const f=P(a,d/2-.66,0);p.box(f[0],h+.95,f[2],1,1.1,.06,r,lin('#5b6b78'),{e:rnd()<.5?1.3:0});}
-    if(o.shop===undefined){pick([0,0,0,0,0]);const u=P(o.dx,d/2,0),q=hash2(o.x,o.z),x1=o.dx-.98;prop(`doorL:${o.fac==='stucco'?2:floor(q*2)}:${floor(hash2(o.z,o.x)*6)}`,u[0],u[2],r,{y:0});const hw=.86,ry=d/2+1.45;for(const[a,b]of[[-w*.47,o.dx-hw],[o.dx+hw,w*.47]])if(b-a>.5){const A=P(a,ry,0),B=P(b,ry,0);railing(A[0],A[2],B[0],B[2],1.02)}const l=P(o.dx-1.02,d/2+.25,0);glow(l[0],2.42,l[2],2.6,'#ffcf87')}
+    if(o.shop===undefined){pick([0,0,0,0,0]);const u=P(o.dx,d/2,0),q=hash2(o.x,o.z),x1=o.dx-.98;prop(`doorL:${o.fac==='stucco'?2:floor(q*2)}:${floor(hash2(o.z,o.x)*6)}`,u[0],u[2],r,{y:0});const hw=.86,ry=d/2+1.45;for(const[a,b]of[[-w/2,o.dx-hw],[o.dx+hw,w/2]])if(b-a>.5){const A=P(a,ry,0),B=P(b,ry,0);railing(A[0],A[2],B[0],B[2],1.02)}const l=P(o.dx-1.02,d/2+.25,0);glow(l[0],2.42,l[2],2.6,'#ffcf87')}
     else if(rnd()<.8){const u=P(w*.42,d/2+.7,0);p.box(u[0],3.68,u[2],.96,1.0,.05,r+PI/2,lin('#15171a'));{const a=P(w*.42,d/2,0),b=P(w*.42,d/2+1.2,0);p.beam([a[0],4.78,a[2]],[b[0],4.78,b[2]],.045,lin('#15171a'));p.beam([a[0],4.45,a[2]],[lerp(a[0],b[0],.55),4.78,lerp(a[2],b[2],.55)],.03,lin('#15171a'))}
       {const id='pub'+floor(rnd()*4),n=[sin(r+PI/2),cos(r+PI/2)],t=[cos(r+PI/2),-sin(r+PI/2)],sg=B('sign',u[0],u[2]);for(const k of[1,-1]){const ox=n[0]*.03*k,oz=n[1]*.03*k,q=(a,y)=>[u[0]+ox+t[0]*a*k,y,u[2]+oz+t[1]*a*k];sg.quad(q(-.44,3.72),q(.44,3.72),q(.44,4.64),q(-.44,4.64),[1,1,1],SG[id])}}}};
   for(const c of[3,2])for(const e of t.edges)if(e.cls===c&&!e.ring)for(const k of[1,-1]){left=0;row(t,e,k,()=>{if(left<=0){run={fac:pick(FC),h:[9.6,12.8,12.8,16][floor(rnd()*4)]+(c===3?3.2:0),tint:pick(['#fff','#f6e9d8','#efe0d8','#ffefe0'])};left=floor(rr(3,7))}left--;const sh=c===3||rnd()<.22;return{w:rr(7,8.6),d:11,h:run.h+(sh?.8:0),set:sh?.2:1.7,fac:run.fac,tint:run.tint,shop:sh?8+floor(rnd()*4):undefined,gapx:left?0:rr(0,3),bay:2.7,fn:terr}})}
