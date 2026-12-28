@@ -260,6 +260,19 @@
 
 - 新潟風の山並み: 自作の `dev/make-assets/mountains.c`（地形を雑音と浸食で作り、遠くの眺めとして焼く）→ `mountains.py` で `assets/mtA.webp`・`mtB.webp`
 - 新潟風の農家と上海風の路地の壁: `dev/make-assets/fac_new.py`（`python3 -I fac_new.py 作業用フォルダ/`）
+- 木の葉と花: Poly Haven の立体の木（tree_small_02、island_tree_01、fir_sapling_medium、pine_sapling_medium）から枝先を切り出して描いた。桜の花びらは自作
+- 木の幹: Poly Haven の写真（japanese_zelkova_bark、bark_platanus、sakura_bark、japanese_cedar_bark）
+
+## 木・生け垣・花だんの作り（`src/3b_tree.js`、版 4.5）
+- 葉は「葉のついた枝先」16種類の絵。`assets/leaf_c.webp`＝色、`leaf_d.webp`＝すけ具合（左）と面の向き（右）。読み込んだあとGPUで1枚にまとめる（`packLeaf`）
+- 枝ぶりは `assets/trees.json`。枝（管）と葉の札（1本あたり約60〜150枚）の場所だけが入っていて、ページを開いたときに形にする（`treeGeo`）
+- 遠くの木は、枝と葉の札を減らした形に切りかわる（`7_sky.js` の `cull`。スマホ48m、PC95m）
+- 木の種類は `treeKind`（東京風＝ケヤキ・クスノキ・カツラ、ロンドン風＝プラタナス中心、新潟風＝杉・庭の松・はざ木、ピンクの色の木＝桜）
+- 街の並びが変わらないように、ここでは乱数 `rnd()` を使わず `hash2()` を使う
+- 葉のふちは「アルファ トゥ カバレッジ」（4倍の細かさでぬくしくみ）でなめらかにする。いちばん軽い画質では、ふつうの切りぬき
+- 影は、点々にならないように `pcf()` を4点の「Bスプライン」に替えた
+- 葉では、つやと映りこみの計算を省いている（重なる枚数が多いので、これで前の木より軽い）
+- 素材の作り直し: `dev/make-assets/` の `tree_npz1.py` → `comp.py` → `pick.py` → `spray.py` → `leafpack.py`（葉）、`hedge.py`（生け垣と花）、`trees.py`（枝ぶり）。どれも `WORK=作業用フォルダ` を使い、`python3 -I` で動かす（Blender の `bpy` が必要）
 
 ## 指の操作のしくみ（`src/8a_hands.js`）
 - iPhone の Safari では「指が離れた」という知らせが届かないことがある（本人の画面写真2枚から推定。この環境に iPhone はなく、直接は確かめていない）

@@ -97,7 +97,7 @@ WebGL2に対応した最近のブラウザと、インターネット接続が�
 ## 使っている素材
 
 - 3D表示: [Three.js](https://threejs.org/) r128（MIT）
-- 空と地面の写真: [Poly Haven](https://polyhaven.com/)（旧 HDRI Haven、CC0）
+- 空と地面の写真、木の葉と幹: [Poly Haven](https://polyhaven.com/)（旧 HDRI Haven、CC0）
 - 歩行者の体と服: [MakeHuman](http://www.makehumancommunity.org/) とそのコミュニティの素材（CC0）
 - 文字: Zen Kaku Gothic New（Google Fonts、OFL）
 
