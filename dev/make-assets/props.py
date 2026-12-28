@@ -4,7 +4,7 @@
 # すべて計算で描く（写真は使わない）。店・新聞・通りの名前はすべて架空
 import sys,json,math,os,numpy as np
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-OUT=sys.argv[1];S=4;N=1024
+OUT=sys.argv[1];S=4;N=1024;NH=1536
 JP='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf';EN='/usr/share/fonts/opentype/inter/Inter-%s.otf'
 rng=np.random.default_rng(5);cells=[]
 def F(p,z,w='Bold'):return ImageFont.truetype(JP if p=='j' else EN%w,int(z))
@@ -128,6 +128,86 @@ for i in range(19):
     y=30+i*9.6;c.r(5,y+8.4,90,.5,'#a9adb0');c.t(str(5+i),12,y+4,7,'#1b5fae','e','Bold')
     for j in range(int(3+3*math.sin(i*.5)**2)+(i%2)):c.t('%02d'%((j*11+i*3)%60),27+j*11.5,y+4,5.6,'#3a3d40','e','Medium')
 c.end('timeT',.04)
+# ---- 暮らしの小物（版 5.1）：駐車場・公園・店の前・家の前 ----
+YE='#f6c80e'
+c=C(84,150,YE);c.r(3,3,78,144,YE,5,BK,2);c.o(42,42,30,BK);c.t('P',43,43,48,YE,'e','Black');c.t('24h',42,86,20,BK,'e','Black');c.t('ほしパーク',42,107,14,BK,b=.07,fit=72);c.r(8,119,68,22,'#c4161c',3);c.t('コイン駐車場',42,130.5,10.5,WH,b=.06,fit=62);c.end('pkP',.06)
+c=C(64,36,'#0a0c0b');c.t('空',32,18.5,27,'#4dff74',b=.03);c.end('pkE',0)
+c=C(110,150,'#fbfbf6');c.r(0,0,110,34,YE);c.o(17,17,12,BK);c.t('P',17.4,17.4,18,YE,'e','Black');c.t('ほしパーク',68,12.5,13,BK,b=.06,fit=74);c.t('空き地通り 第2',68,26,8,BK,b=.04,fit=74)
+for i,(a,b,d) in enumerate((('8:00～20:00','60分','200'),('20:00～8:00','60分','100'))):y=38+i*30;c.r(5,y,100,27,'#eef1f3',3);c.t(a,31,y+8,8,BK,b=.04,fit=46);c.t(b,31,y+19,9,BK,b=.05);c.t(d,74,y+14.5,23,RED,'e','Black');c.t('円',99,y+19,9,RED,b=.06)
+c.r(5,99,100,27,RED,3);c.t('24時間 最大',31,112.5,8.5,WH,b=.05,fit=47);c.t('900',74,113,22,YE,'e','Black');c.t('円',99,118,9,YE,b=.06)
+for i in range(3):c.r(8,131+i*5.6,92-14*i,1.7,'#70757a')
+c.end('pkR',.07)
+c=C(72,130,'#e9ebea');c.r(0,0,72,20,'#1d5fae');c.t('精算機',36,10.5,13,WH,b=.06);c.r(8,26,56,32,'#15181a',3);c.r(11,29,50,26,'#20354a',1.5);c.t('車室番号を',36,37,7,'#cfe6f7',b=.03);c.t('押してください',36,47,7,'#cfe6f7',b=.03,fit=46)
+for i in range(12):x,y=10+(i%3)*10.5,64+i//3*9.2;c.r(x,y,8.6,7.4,'#f6f6f4' if i!=11 else '#d8322a',1.4,'#8e9498',.5);c.t('123456789C0E'[i],x+4.3,y+4,5.6,BK if i!=11 else WH,'e','Bold')
+c.r(46,64,18,6,'#2a2d30',1);c.r(54,65,2,4,'#0a0a0a');c.r(46,74,18,10,'#2f8a55',1.5);c.r(48,78,14,2,'#0c100d');c.o(55,93,4.6,'#b5babd');c.r(8,106,26,12,'#2a2d30',2);c.r(40,106,24,14,'#1a1c1e',2);c.end('pay',.08)
+c=C(150,50,'#2c6b45');c.r(2,2,146,46,'#2c6b45',4,'#e9e4cf',1.6);c.o(24,25,8,'#f4c63a')
+for i in range(8):a=i*math.pi/4;c.l([(24+math.cos(a)*11,25+math.sin(a)*11),(24+math.cos(a)*14.5,25+math.sin(a)*14.5)],2,'#f4c63a')
+c.t('ひだまり公園',93,21,18,'#f7f3e4',b=.05,fit=100);c.t('Hidamari Park',93,39,9,'#f7f3e4','e','SemiBold');c.end('kpN',.08)
+c=C(84,66,'#f4f1e6');c.r(1.5,1.5,81,63,'#f4f1e6',2,'#2c6b45',2);c.t('公園のやくそく',42,11,9,'#2c6b45',b=.05,fit=70)
+for i in range(6):c.o(10,22+i*7,1.4,RED);c.r(14,20.6+i*7,58-9*(i%3),2,'#4a4e52')
+c.end('kpR',.1)
+for i,(bg,k,m,e) in enumerate(((RED,WH,'営業中',YE),('#f4c21a','#8a1410','生ビール','#8a1410'),('#15171a','#f6e6c4','らーめん',RED),('#fbfaf5','#c4161c','大売出し','#1d3f8f'))):
+    c=C(44,150,bg);c.r(0,0,44,9,e);c.r(0,141,44,9,e);c.v(m,22,16,134,28,k,b=.08);c.g(0,0,44,150,lambda X,Y:1+.10*np.sin(Y*9+X*3+i));c.end('nb%d'%i,.05)
+def chalk(id,fr,T1,L,col='#f3efe2'):   # 店の前の立て看板（黒板）
+    c=C(78,112,fr);c.r(5,5,68,102,'#1e2a26',1.5);c.g(5,5,68,102,lambda X,Y:1+.16*np.sin(X*11+Y*5)*np.sin(Y*13-X*4));c.t(T1[0],39,16,T1[1],T1[2],T1[3],b=.05,fit=60);c.r(12,25,54,1,col)
+    for x,y,z,m,k,f in L:c.t(m,x,y,z,k,f,'Bold',b=.03 if f=='j' else 0,fit=62)
+    return c
+c=chalk('ab0','#7a4a28',('本日のランチ',10,'#ffd95a','j'),[(39,37,8.5,'日替わり定食','#f3efe2','j'),(39,49,12,'780円','#ff9f8a','j'),(39,64,8.5,'から揚げ定食','#f3efe2','j'),(39,76,12,'850円','#ff9f8a','j'),(39,95,8,'ごはん大盛り無料','#9fe0b0','j')]);c.end('ab0',.05)
+c=chalk('ab1','#2b2e31',('COFFEE & CAKE',9,'#ffd95a','e'),[(39,84,8.5,'ケーキセット','#f3efe2','j'),(39,97,11,'680円','#ff9f8a','j')]);c.p([(24,44),(54,44),(50,68),(28,68)],'#f3efe2');c.o(55,54,6.5,'#f3efe2');c.o(55,54,3.6,'#1e2a26');c.r(20,70,38,2.4,'#f3efe2',1)
+for x in(32,39,46):c.l([(x,40),(x+2,36),(x-1,32)],1.3,'#f3efe2')
+c.end('ab1',.05)
+c=C(78,112,WH);c.r(0,0,78,112,'#5b2c86');c.r(4,4,70,104,'#6f3aa0',3);c.o(39,40,22,'#f4e6ff');c.o(48,34,18,'#6f3aa0');c.t('占い',39,76,22,'#ffe27a',b=.07);c.t('20分 1000円',39,96,10,WH,b=.05,fit=62);c.end('ab2',.05)
+c=C(78,112,'#fbfbf7');c.r(0,0,78,26,'#e4572e');c.t('おすすめ',39,13.5,14,WH,b=.07,fit=66);c.r(8,31,62,34,'#d9a15a',3);c.o(39,48,24,'#f7f3ea',12);c.o(39,47,18,'#b5521c',8);c.o(32,45,5,'#e9d28a');c.o(45,49,6,'#5d8a35',4);c.t('特製カレー',39,76,12,BK,b=.06,fit=66);c.t('700円',39,96,20,RED,b=.08);c.end('ab3',.05)
+def paper(c,x,y,w,h,bg,hd,m,k):
+    c.r(x,y,w,h,bg);c.r(x,y,w,h*.24,hd);c.t(m,x+w/2,y+h*.125,h*.13,k,b=.05,fit=w*.86)
+    for i in range(int((h*.68)/5)):c.r(x+w*.1,y+h*.32+i*5,w*(.78-.2*((i*7)%3)/2),1.5,'#6d7276')
+c=C(150,96,'#3f6b52');c.g(0,0,150,96,lambda X,Y:1+.05*np.sin(X*40)*np.sin(Y*30));c.r(0,0,150,14,'#e9e6da');c.t('掲 示 板',75,7.4,10,'#2c4a3a',b=.05)
+paper(c,7,20,32,44,'#fbfaf4','#d8322a','夏まつり',WH);paper(c,44,19,30,42,'#fdf6c9','#1d5fae','防犯だより',WH);paper(c,79,22,30,42,'#f7fbff','#2f8a55','清そうの日',WH);paper(c,114,18,30,42,'#fff4ee','#e8842c','ラジオ体操',WH);paper(c,20,68,34,24,'#fbfaf4','#6f3aa0','まいご猫',WH);paper(c,96,68,40,24,'#fbfaf4','#33383c','工事のお知らせ',WH);c.end('kei',.06)
+c=C(96,68,'#dcdcd4');c.r(0,0,96,68,'#dcdcd4',3,'#b9b9b1',1);c.o(37,34,29,'#c3c4bd');c.o(37,34,27,'#24282a')
+for i in range(9):c.d.ellipse([(37-27+i*3)*S,(34-27+i*3)*S,(37+27-i*3)*S,(34+27-i*3)*S],outline='#b9bbb5',width=int(1.1*S))
+for i in range(4):a=i*math.pi/4;c.l([(37-math.cos(a)*27,34-math.sin(a)*27),(37+math.cos(a)*27,34+math.sin(a)*27)],1.1,'#b9bbb5')
+c.o(37,34,5,'#c9cac4');c.r(71,6,20,56,'#d2d2ca',1);c.t('KAZE',81,13,6,'#4b6a8f','e','Bold')
+for i in range(8):c.r(73,22+i*4.6,16,1.4,'#8f918b')
+c.end('acu',.14)
+c=C(64,84,'#fbfaf5');c.r(0,0,64,40,'#17365c');c.t('TO LET',32,21,17,WH,'e','ExtraBold',fit=56);c.t('Finch & Rowe',32,54,9,'#17365c','e','Bold',fit=56);c.r(10,64,44,2,'#c9a24a');c.t('Lettings',32,74,7,'#17365c','e','SemiBold');c.end('tl0',.06)
+c=C(64,84,'#a3182a');c.t('FOR',32,18,14,WH,'e','ExtraBold');c.t('SALE',32,36,19,WH,'e','ExtraBold',fit=56);c.r(0,52,64,32,'#fbfaf5');c.t('Harbour',32,62,10,'#a3182a','e','Bold');c.t('Homes',32,74,10,'#a3182a','e','Bold');c.end('tl1',.06)
+c=C(72,72,'#1f4f96');c.o(36,36,35,'#eef3fa');c.o(36,36,32.6,'#1f4f96');c.t('ADA',36,20,8.5,WH,'e','SemiBold');c.t('MERRIWEATHER',36,30,7.6,WH,'e','SemiBold',fit=58);c.t('1834–1901',36,39.5,6.6,WH,'e','Medium');c.t('Clockmaker',36,48.5,7,WH,'e','Medium');c.t('lived here',36,57,6.4,WH,'e','Medium');c.end('plq',.03)
+c=chalk('abE','#23262a',('TODAY',12,'#ffd95a','e'),[(39,36,9,'Pie & Mash','#f3efe2','e'),(39,47,11,'9.50','#ff9f8a','e'),(39,61,9,'Fish & Chips','#f3efe2','e'),(39,72,11,'11.00','#ff9f8a','e'),(39,86,9,'Sunday Roast','#f3efe2','e'),(39,97,11,'14.00','#ff9f8a','e')]);c.end('abE',.05)
+c=C(62,150,'#e79bb0');c.g(0,0,62,150,lambda X,Y:1.06-.2*Y)
+for x,y,q in((31,30,20),(12,64,9),(50,70,11),(20,128,12),(48,120,8)):
+    for i in range(5):a=i*math.tau/5-math.pi/2;c.o(x+math.cos(a)*q*.56,y+math.sin(a)*q*.56,q*.44,'#fdf0f3')
+    c.o(x,y,q*.2,'#c9456a')
+c.t('CHERRY',31,84,12,'#7a1f3d','e','Black',fit=54);c.t('BLOSSOM',31,97,12,'#7a1f3d','e','Black',fit=54);c.t('WEEKS',31,110,12,'#7a1f3d','e','Black',fit=54);c.end('bnD0',.04)
+c=C(62,150,'#1c2f55');c.r(0,0,62,8,'#c9a24a');c.r(0,142,62,8,'#c9a24a')
+c.p([(31,22),(54,40),(8,40)],'#efe9d8');c.r(8,42,46,4,'#efe9d8')
+for x in(11,20,29,38,47):c.r(x,48,4.4,26,'#efe9d8')
+c.r(6,76,50,5,'#efe9d8');c.t('MUSEUM',31,98,12,'#efe9d8','e','ExtraBold',fit=54);c.t('ROW',31,113,14,'#efe9d8','e','ExtraBold');c.t('Free entry',31,130,8,'#c9a24a','e','SemiBold');c.end('bnD1',.04)
+c=chalk('abC','#8d1c1a',('今日特价',13,'#ffd95a','j'),[(39,40,11,'生煎包','#f3efe2','j'),(39,54,12,'12元','#ff9f8a','j'),(39,72,11,'葱油面','#f3efe2','j'),(39,86,12,'15元','#ff9f8a','j')]);c.end('abC',.05)
+c=C(64,40,'#e0ac1c');c.r(0,0,64,40,'#e0ac1c',2,'#a87c0c',1.6);c.r(18,3,28,8,'#7a5a08',3);c.r(20,4.5,24,5,'#15130c',2);c.t('ほしビール',32,24,10.5,'#a51a14',b=.08,fit=54);c.r(4,33,56,2,'#a87c0c');c.end('crB',.12)
+c=C(44,64,'#c9ccc8');c.r(1,1,42,62,'#c9ccc8',3,'#8f948f',1);c.o(22,22,15,'#eef2f2');c.r(12,15,20,6,'#15181a',1);c.t('04718',22,18,5.6,WH,'e','Bold');c.o(22,29,3.6,'#b0b4b6');c.r(10,42,24,12,'#f3f3ee',1);c.t('電気',22,48,8,BK,b=.04);c.end('emt',.12)
+c=C(42,92,'#1d5fae');c.r(1.5,1.5,39,89,'#1d5fae',3,WH,1.4);c.v('駐輪場',21,8,58,15,WH,b=.06)
+for x in(12,30):c.d.ellipse([(x-6)*S,(76-6)*S,(x+6)*S,(76+6)*S],outline=WH,width=int(1.3*S))
+c.l([(12,76),(18,66),(27,66),(30,76)],1.4,WH);c.l([(18,66),(21,76),(27,66)],1.4,WH);c.l([(12,76),(21,76)],1.4,WH);c.l([(27,66),(26,62),(30,61)],1.4,WH);c.end('byk',.06)
+c=C(58,82,'#fbf6e6');c.r(0,0,58,82,'#1f3f86')
+for i in range(9):a=i*math.tau/9;c.l([(29+math.cos(a)*7,28+math.sin(a)*7),(29+math.cos(a)*19,28+math.sin(a)*19)],3,['#ffd23a','#ff6a4a','#7ce0ff'][i%3])
+c.t('夏まつり',29,60,13,'#fff2b8',b=.08,fit=50);c.t('8月2日 塔の広場',29,74,6.4,WH,b=.04,fit=50);c.end('ps0',.06)
+c=C(58,82,'#f5d21b');c.r(2,2,54,78,'#f5d21b',2,BK,1.6);c.r(14,16,26,15,BK,3);c.o(38,23.5,6,'#dfe4e6');c.o(38,23.5,3,BK);c.t('防犯カメラ',29,46,11,BK,b=.08,fit=50);c.t('作動中',29,63,15,RED,b=.09,fit=50);c.end('ps1',.08)
+c=C(58,82,'#ece5d4');c.o(29,30,20,'#d1472f');c.p([(6,52),(20,30),(30,44),(40,34),(54,52)],'#24473d');c.t('山の写真展',29,63,9.6,BK,b=.06,fit=50);c.t('ギャラリー月',29,75,6.6,BK,b=.04,fit=46);c.end('ps2',.06)
+c=C(58,82,'#fdfdfb');c.r(0,0,58,22,RED);c.t('貸店舗',29,11.5,14,WH,b=.08);c.t('1階 12坪',29,36,10,BK,b=.05,fit=50);c.r(8,45,42,18,'#e9ecee');c.r(12,49,12,14,'#a9bccb');c.r(28,49,18,9,'#a9bccb');c.t('三日月不動産',29,73,7.4,'#1d3f8f',b=.06,fit=50);c.end('ps3',.08)
+c=C(64,64,'#f7f6f0');c.o(32,32,32,'#f7f6f0')
+for i in range(12):a=i*math.pi/6;q=5 if i%3 else 8;c.l([(32+math.cos(a)*(28-q),32+math.sin(a)*(28-q)),(32+math.cos(a)*28,32+math.sin(a)*28)],1.6 if i%3 else 3,BK)
+c.l([(32,32),(20,21)],3.6,BK);c.l([(32,34),(44,14)],2.4,BK);c.o(32,32,3,BK);c.end('clk',.04)
+def rug(id,A,B,D,E,sd):   # 砂漠の街の敷物
+    c=C(92,140,A);c.r(4,4,84,132,B);c.r(8,8,76,124,A);c.r(11,11,70,118,D)
+    for k in range(12):
+        for x in(6,86):c.p([(x,6+k*11.4),(x+2,11+k*11.4),(x,16+k*11.4),(x-2,11+k*11.4)],E)
+    for k in range(3):
+        y=33+k*37
+        for q,col in((22,A),(17,E),(12,B),(6,D)):c.p([(46,y-q),(46+q*1.35,y),(46,y+q),(46-q*1.35,y)],col)
+        for x in(18,74):
+            for q,col in((8,E),(5,A)):c.p([(x,y+18-q),(x+q,y+18),(x,y+18+q),(x-q,y+18)],col)
+    c.g(0,0,92,140,lambda X,Y:1+.05*np.sin(Y*420)+.04*np.sin(X*300));c.end(id,.12)
+rug('rug0','#7d1f1c','#d8b27a','#a3352a','#1f3352',0);rug('rug1','#1f3a52','#d9c39a','#2f5f74','#b5472a',1);rug('rug2','#8a5a22','#efe0bd','#b9822f','#5c1f1a',2)
 # ---- 歩行者用の信号の絵（白い所だけが光る） ----
 c=C(64,64,'#000');man(c,32,61,58,'#fff',0);c.end('icS',0);c=C(64,64,'#000');man(c,32,61,58,'#fff',1);c.end('icW',0)
 c=C(64,64,'#000');c.r(20,27,25,28,'#fff',8)
@@ -136,9 +216,9 @@ c.l([(24,48),(13,36)],6.4,'#fff');c.end('icH',0)
 c=C(160,32,'#000')
 for i in range(10):c.t(str(i),16*i+8,16.5,27,'#fff','e','Bold',sx=.86)
 c.end('dg',0)
-print('面積の割合',round(sum((a[1].size[0]+4)*(a[1].size[1]+4) for a in cells)/N/N,3),file=sys.stderr)
+print('面積の割合',round(sum((a[1].size[0]+4)*(a[1].size[1]+4) for a in cells)/N/NH,3),file=sys.stderr)
 # ---- 1枚に並べる（大きい順に、いちばんぴったりのすき間へ） ----
-A=Image.new('RGB',(N,N),(120,122,120));PF={};free=[(0,0,N,N)]   # free=まだ空いている四角
+A=Image.new('RGB',(N,NH),(120,122,120));PF={};free=[(0,0,N,NH)]   # free=まだ空いている四角
 for id,im in sorted(cells,key=lambda a:(-max(a[1].size),-a[1].size[0]*a[1].size[1])):
     w,k=im.size;W,H=w+4,k+4;fit=[(min(r[2]-W,r[3]-H),max(r[2]-W,r[3]-H),r) for r in free if r[2]>=W and r[3]>=H]
     if not fit:raise SystemExit('入りきらない '+id)
@@ -152,6 +232,6 @@ for id,im in sorted(cells,key=lambda a:(-max(a[1].size),-a[1].size[0]*a[1].size[
         if y+H<Y+R:n.append((X,y+H,Q,Y+R-y-H))
     free=[r for i,r in enumerate(n) if not any((q[0]<=r[0] and q[1]<=r[1] and q[0]+q[2]>=r[0]+r[2] and q[1]+q[3]>=r[1]+r[3]) and (q!=r or j<i) for j,q in enumerate(n) if j!=i)]
     a=np.pad(np.asarray(im),((2,2),(2,2),(0,0)),'edge');A.paste(Image.fromarray(a),(x,y));PF[id]=[x+2,y+2,w,k]
-y=sum(v[2]*v[3] for v in PF.values())/N/N
+y=sum(v[2]*v[3] for v in PF.values())/N/NH
 A.save(OUT+'/props.webp',quality=88,method=6);print('const PF='+json.dumps(PF,separators=(',',':')).replace('"','')+';');print('使った割合',round(y,3),os.path.getsize(OUT+'/props.webp'),file=sys.stderr)
 if len(sys.argv)>2:A.save(sys.argv[2])

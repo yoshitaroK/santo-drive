@@ -35,7 +35,7 @@ function cover(id,x,z,dx,dz,y=.085,sx=1,sy=1,c,me=.3,fa=0){if(SNOW&&id[0]!=='m')
 function acr(P,s){const A=P.at(max(0,s-.02)),C=P.at(min(P.len,s+.02)),q=P.at(clamp(s,0,P.len));let dx=A.dx+C.dx,dz=A.dz+C.dz;const l=hypot(dx,dz)||1;return{x:q.x,z:q.z,dx:dx/l,dz:dz/l}}
 const spanS=(P,s0,s1,ex=[])=>{const r=[s0,s1];for(const s of[...P.c,...ex])if(s>s0+.02&&s<s1-.02)r.push(s);r.sort((a,b)=>a-b);return r.filter((s,i)=>!i||s-r[i-1]>.015)};
 /* 歩道の高さ。横断歩道の前だけ、車道の高さまで下げる。v=車道のふちからの距離 */
-const swY=(e,s,v)=>{let y=PY;if(e.cut&&v<CUT)for(const r of e.cut){const a=(abs(s-r.s)-r.h)/CFL;if(a<1)y=min(y,lerp(.078,PY,clamp(max(a,(v-.16)/(CUT-.16)),0,1)))}return y};
+const swY=(e,s,v,k)=>{let y=PY;if(e.cut&&v<CUT)for(const r of e.cut){if(r.k&&r.k!==k)continue;const a=(abs(s-r.s)-r.h)/CFL;if(a<1)y=min(y,lerp(.078,PY,clamp(max(a,(v-.16)/(CUT-.16)),0,1)))}return y};
 /* 面の表を、頂点にもたせた向きのほうへそろえて四角を足す */
 function qn(g,a,b,c,d){const P=g.P,N=g.N,q=(i,j)=>P[i*3+j],ux=q(b,0)-q(a,0),uy=q(b,1)-q(a,1),uz=q(b,2)-q(a,2),vx=q(d,0)-q(a,0),vy=q(d,1)-q(a,1),vz=q(d,2)-q(a,2);
   const k=(uy*vz-uz*vy)*N[a*3]+(uz*vx-ux*vz)*N[a*3+1]+(ux*vy-uy*vx)*N[a*3+2];k>0?g.I.push(a,b,c,a,c,d):g.I.push(a,c,b,a,d,c)}
@@ -46,7 +46,7 @@ function kerbStrip(g,L,k,bl){let A=null;for(const p of L){const R=[],v=(o,y,a,b,
 /* まっすぐな所の歩道と縁石 */
 function walkway(e,st,s0,s1){const K=KERB[st],P=e.poly,h=e.w/2,g=B('pave'+st,P.at(e.len/2).x,P.at(e.len/2).z),c=B('kerb',P.at(e.len/2).x,P.at(e.len/2).z),kc=lin(K.kc),ex=[];for(const r of e.cut)ex.push(r.s-r.h-CFL,r.s-r.h,r.s+r.h,r.s+r.h+CFL);
   const S=spanS(P,s0,s1,ex),O=e.cut.length&&e.sw>CUT+.1?[.16,CUT,e.sw]:[.16,e.sw];
-  for(const k of[1,-1]){let A=null;const L=[];for(const s of S){const q=acr(P,s),nx=-q.dz*k,nz=q.dx*k,R=O.map(o=>g.v(q.x+nx*(h+o),swY(e,s,o),q.z+nz*(h+o),0,1,0,0,0,[1,1,1]));if(A)for(let j=1;j<R.length;j++)qn(g,A[j-1],R[j-1],R[j],A[j]);A=R;L.push({x:q.x+nx*h,z:q.z+nz*h,nx,nz,u:s,y:swY(e,s,0)+.004,yi:swY(e,s,.16)+.004})}
+  for(const k of[1,-1]){let A=null;const L=[];for(const s of S){const q=acr(P,s),nx=-q.dz*k,nz=q.dx*k,R=O.map(o=>g.v(q.x+nx*(h+o),swY(e,s,o,k),q.z+nz*(h+o),0,1,0,0,0,[1,1,1]));if(A)for(let j=1;j<R.length;j++)qn(g,A[j-1],R[j-1],R[j],A[j]);A=R;L.push({x:q.x+nx*h,z:q.z+nz*h,nx,nz,u:s,y:swY(e,s,0,k)+.004,yi:swY(e,s,.16,k)+.004})}
     kerbStrip(c,L,kc,K.bl);
     // 歩道の外側の立ち上がり
     let D=null;for(const s of S){const q=acr(P,s),nx=-q.dz*k,nz=q.dx*k,x=q.x+nx*(h+e.sw),z=q.z+nz*(h+e.sw),R=[g2(c,x,-.05,z,nx,nz,s,.02,kc,K.bl),g2(c,x,PY,z,nx,nz,s,.13,kc,K.bl)];if(D)qn(c,D[0],R[0],R[1],D[1]);D=R}}}
@@ -65,8 +65,8 @@ function tq(g,a,b,w,dot,c,y=PY+.006){const L=hypot(b[0]-a[0],b[1]-a[1]);if(L<.05
 const tOf=e=>e.tl===undefined?(e.tl=(e.t==='T'||e.t==='S')&&e.sw>=2.2&&!e.ring&&!e.bridge?max(1.55,e.sw*(e.t==='S'?.66:.62)):0):e.tl;   // 線を引く所（車道のふちからの距離）。0なら引かない
 function tactile(e,s0,s1){const t=e.t;if(!PADC[t]||e.sw<1.3)return;const P=e.poly,h=e.w/2,m=P.at(e.len/2),g=B('tact',m.x,m.z),oL=tOf(e),T0=TACT[t],W=T0&&T0.w,pt=(s,o,k,y)=>{const q=acr(P,s);return[q.x-q.dz*(h+o)*k,q.z+q.dx*(h+o)*k,y]};
   for(const k of[1,-1]){
-    if(oL){const c=lin(T0.c),cs=e.cut.map(r=>r.s),S=spanS(P,s0,s1,cs.flatMap(s=>[s-.3,s+.3]));for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],mid=(a+b)/2,j=cs.some(s=>abs(mid-s)<.29);tq(g,pt(a,oL,k),pt(b,oL,k),j?max(.6,W):W,j?1:0,c,PY+(j?.007:.006))}}
-    for(const r of e.cut){const sig=armOf(e,r.end).n.sig,c=lin(t==='L'&&!sig?PADC.Lb:PADC[t]),d=t==='L'?.8:.6,a=.24,H=t==='D'?1.2:1.5,Y=o=>swY(e,r.s,o)+.006;
+    if(oL){const c=lin(T0.c),cs=e.cut.filter(r=>!r.drive).map(r=>r.s),S=spanS(P,s0,s1,cs.flatMap(s=>[s-.3,s+.3]));for(let i=1;i<S.length;i++){const a=S[i-1],b=S[i],mid=(a+b)/2,j=cs.some(s=>abs(mid-s)<.29);tq(g,pt(a,oL,k),pt(b,oL,k),j?max(.6,W):W,j?1:0,c,PY+(j?.007:.006))}}
+    for(const r of e.cut){if(r.drive)continue;const sig=armOf(e,r.end).n.sig,c=lin(t==='L'&&!sig?PADC.Lb:PADC[t]),d=t==='L'?.8:.6,a=.24,H=t==='D'?1.2:1.5,Y=o=>swY(e,r.s,o)+.006;
       tq(g,pt(r.s,a,k,Y(a)),pt(r.s,min(a+d,CUT),k,Y(min(a+d,CUT))),H*2,1,c);
       if(oL&&oL-.3>a+d+.05)tq(g,pt(r.s,a+d,k,Y(a+d)),pt(r.s,min(CUT,oL-.3),k,Y(min(CUT,oL-.3))),W,0,c),oL-.3>CUT&&tq(g,pt(r.s,CUT,k),pt(r.s,oL-.3,k),W,0,c)}}}
 /* 交差点の角で、2本の道の線をつなぐ。a,b=となりあう道 {q,d,e,k}（k=どちら側か） */

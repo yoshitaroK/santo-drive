@@ -292,6 +292,10 @@ vec2 u=w*SCL;vec3 c1=g2l(texture2D(tA,u).rgb),c2=g2l(texture2D(tA,mat2(.8,.6,-.6
 mx=0.;
 #endif
 alb=mix(c1,c2,mx)*vC;vec4 b=texture2D(tB,u);vec2 nn=(b.rg*2.-1.)*NK*exp(-D*.018);alb*=(.74+.52*n1)*(.86+.28*n3);ro=ROU-.12*n2;
+#ifdef LOT
+{vec2 z9=vec2(13.,11.),c9=floor(w/z9),f9=w-c9*z9,k9=w/vec2(2.4,1.9),j9=(.5-abs(fract(k9)-.5))*vec2(2.4,1.9),fw=fwidth(w);float h9=h21(c9*.37+1.7),e9=max(fw.x,fw.y)+.002,s9=1.-smoothstep(.006,.012+e9,min(j9.x,j9.y)),d9=min(min(f9.x,z9.x-f9.x),min(f9.y,z9.y-f9.y));   // 区画ごとに、コンクリート・古い舗装・砂利
+vec3 as=g2l(texture2D(tC,w*.263).rgb)*vC*(.78+.5*n1),co=alb*.46*(.86+.24*h21(floor(k9)*.71))*(1.-.6*s9*clamp(.02/e9,0.,1.));alb=h9<.46?as*1.25:h9<.84?co:as*vec3(2.5,2.3,2.0);alb*=1.-.35*(1.-smoothstep(.03,.05+e9,d9));}
+#endif
 #ifdef ROAD
 if(vM>0.){float o=vU.x,hw=vM;float lw=hw>6.2?hw*.5:hw>2.6?hw:hw*2.;float lc=abs(mod(abs(o),lw)-lw*.5);float tr=exp(-pow((lc-.78)*2.6,2.));float ed=smoothstep(hw-1.1,hw,abs(o));alb*=1.-.20*tr*(.5+n1)-.10*exp(-lc*lc*3.);alb=mix(alb,vec3(.085,.075,.062),ed*.55*(.35+n1));ro-=tr*.10;}
 #ifdef STAIN

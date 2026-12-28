@@ -23,7 +23,7 @@ function moveCam(dt){const fx=me.fx,fz=me.fz;if(!looking&&(lookY||lookP)&&(lookT
   if(bump>0&&!menuOpen){camera.position.y+=sin(performance.now()*.06)*bump*.07;bump=max(0,bump-dt*2.4)}
   camera.getWorldDirection(camF);camF.y=0;camF.normalize()}
 let camD=6.3;
-const onWalk=()=>{let m=99,sw=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(me.x,me.z,p[i-1],p[i])-e.w/2;if(d<m){m=d;sw=e.sw}}}return m>.15&&m<sw};
+const onWalk=()=>{let m=99,sw=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const d=segD(me.x,me.z,p[i-1],p[i])-e.w/2;if(d<m){m=d;sw=e.sw}}}return m>.15&&m<sw||m>.15&&lotAt(me.x,me.z)};
 function drawMe(dt){const lat=me.v*Math.tan(me.st)/WB*me.v;me.roll+=(clamp(lat*.0065,-.07,.07)-me.roll)*min(1,dt*7);me.pitch+=(clamp(-me.ax*.0055,-.045,.06)-me.pitch)*min(1,dt*7);{const g=(f,s)=>-.5*depthN(me.x+me.fx*f-me.fz*s,me.z+me.fz*f+me.fx*s),a=g(1.2,.7),b=g(1.2,-.7),c=g(-1.2,.7),d=g(-1.2,-.7),h=(a+b+c+d)/4,k=min(1,dt*12);me.gy=(me.gy??.06)+((onWalk()?.17:.06)+h-(me.gy??.06))*k;me.tp=(me.tp||0)+((c+d-a-b)/4.8-(me.tp||0))*k;me.tr=(me.tr||0)+((b+d-a-c)/2.8-(me.tr||0))*k}me.y=me.gy+(abs(me.v)>1?sin(performance.now()*.031)*.006:0);
   heroG.position.set(me.x,me.y,me.z);heroG.rotation.set(me.tp,me.h,me.tr,'YXZ');const b=view===2?cockpit:heroG.body;b.rotation.set(me.pitch,0,me.roll*(1));U.uHero.value.set(1,(input.brake||input.keys.ArrowDown||input.keys.s||input.keys[' '])&&me.v>-.2?1:0);
   me.spin+=me.v*dt/.32;wheelsM.forEach((w,i)=>{w.rotation.y=i<2?-me.st:0;w.rotation.x=me.spin});steerM.rotation.z=input.steer*2.2;if(cockpit.visible){const k=min(120,abs(me.v)*3.6),gr=k<18?k/18:k<36?.35+(k-18)/28:k<62?.38+(k-36)/42:.42+(k-62)/95;rpmS+=((.09+.62*min(1,gr)+(input.gas?.05:0))-rpmS)*min(1,dt*6);needleV.rotation.z=(135-270*k/120)*PI/180;needleR.rotation.z=(135-270*rpmS)*PI/180;gaugeM.color.setScalar(lerp(.42,.26,U.uNight.value))}
@@ -61,7 +61,7 @@ async function boot(saved){
   if(!renderer.capabilities.isWebGL2){fail('このブラウザは古く、新しい3D表示に対応していません。最新のブラウザで開いてください。');return}
   renderer.outputEncoding=T.LinearEncoding;renderer.toneMapping=T.NoToneMapping;renderer.info.autoReset=false;maxAniso=renderer.capabilities.getMaxAnisotropy();scene.autoUpdate=false;
   if(!renderer.extensions.get('EXT_color_buffer_float')&&!renderer.extensions.get('EXT_color_buffer_half_float')){fail('この端末のブラウザは、新しい3D表示に対応していません。別の端末かブラウザで開いてください。');return}
-  BALL=[new T.IcosahedronGeometry(1,1),new T.SphereGeometry(1,12,9)];
+  BALL=[new T.IcosahedronGeometry(1,1),new T.SphereGeometry(1,12,9),new T.IcosahedronGeometry(1,0)];BALL[2].setAttribute('normal',BALL[2].attributes.position.clone());
   {const m=quality.mode,t=m==='low'?'low':m==='high'?'high':PHONE?'mid':'high';Object.assign(GQ,TIER[t])}
   await step(5,'写真の素材を読み込んでいます');const im={};
   await Promise.all(Object.keys(ASSET).map(async k=>{im[k]=await loadImg(k)}));
@@ -72,14 +72,14 @@ async function boot(saved){
   const G={};for(const[k,s]of[['asph',5],['slab',6],['brickp',7],['grass',6],['soil',6],['conc',4]])G[k]=packGround(im[k],k==='conc'?512:1024,s);
   await step(24,'お店を開けています');M.shop=shopTex(im);M.sign=signTex();const rt=roadTex();
   const po=n=>({polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*2}),gr=(k,scl,d,o)=>mat('ground',G[k],{SCL:scl,NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,...d},o);
-  M.soilT=gr('conc','vec2(.31)',{});M.soilL=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});M.soilD=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});
+  M.soilT=mat('ground',[G.conc[0],G.conc[1],G.asph[0]],{SCL:'vec2(.31)',NK:'.55',ROU:'.88',PUD:'.0',DMP:'.55',WETTABLE:1,LOT:1});M.grav=gr('asph','vec2(.52)',{NK:'1.5',DMP:'.3',ROU:'.95'});M.soilL=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});M.soilD=gr('grass','vec2(.278)',{GRASS:1,NK:'1.1',DMP:'.0',ROU:'.96'});
   M.paveT=gr('brickp','vec2(.35)',{PATTERN:1,PUD:'.45'},po(1));M.paveL=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.45'},po(1));M.paveD=gr('slab','vec2(.24,.268)',{PATTERN:1,PUD:'.4'},po(1));
   M.curb=gr('conc','vec2(.6)',{},po(1));M.kerb=mat('kerb',G.conc,{},po(1));M.tact=mat('tact',[],{WETTABLE:1},po(3));M.cover=mat('cover',[imgTex(im.cover,{premultiplyAlpha:true}),imgTex(im.cover_n)],{WETTABLE:1},{...po(5),transparent:true,depthWrite:false});M.road=gr('asph','vec2(.263)',{ROAD:1,PUD:'1.',DMP:'1.',NK:'.8',ROU:'.86'},po(1));M.mark=gr('asph','vec2(.263)',{MARKING:1,PUD:'1.',DMP:'1.',NK:'.5',ROU:'.86'},po(3));
   M.rtext=mat('ground',[...G.asph,rt],{SCL:'vec2(.263)',NK:'.5',ROU:'.86',PUD:'1.',DMP:'1.',WETTABLE:1,MARKING:1,DECAL:1},po(4));
   newMats(G,im);M.solid=mat('solid');M.land=mat('solid',[],{LAND:1});M.prop=mat('prop');M.fine=mat('prop');M.pf=mat('pf',[imgTex(im.props)]);M.rail=mat('rail',[],{TWOSIDE:1},{side:T.DoubleSide,transparent:true,depthWrite:false});M.propI=SNOW?mat('prop',[],{NOSN:1}):M.prop;{const R=k=>{const r=PIC(k);return`vec4(${[(r[0]+r[2])/2,(r[1]+r[3])/2,(r[2]-r[0])/2,(r[3]-r[1])/2].map(v=>v.toFixed(5))})`};M.car=mat('car',[lampTex(im)],{CAR:1,RIMA:R('rimA'),RIMS:R('rimS')})};const lt=packLeaf(im.leaf_c,im.leaf_d);M.bush=M.leaf=mat('leaf',[...lt,imgTex(im.bark)],{LEAF:1,TWOSIDE:1},{side:T.DoubleSide,alphaToCoverage:true});if(im.ped)IMG.ped=imgTex(im.ped,{wrapS:T.ClampToEdgeWrapping,wrapT:T.ClampToEdgeWrapping});
   await step(34,'道路を引いています');reseed('ground');groundAndRoads();await step(40,'東京風の街を建てています');reseed('T');tokyo();await step(48,'ロンドン風の街を建てています');reseed('L');london();await step(56,'DC風の街を建てています');reseed('D');washington();
   await step(64,'新潟風の田んぼに水を張っています');reseed('N');niigata();await step(72,'上海風の街を建てています');reseed('S');shanghai();await step(76,'砂漠に砂丘を積んでいます');reseed('B');balka();{const sd=seed;reseed('port');ports();seed=sd}
-  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();petals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt[0]);initEnv();initPost();makeSky(im);makeSnow();reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();
+  await step(80,'橋をかけています');reseed('bridge');bridges();newBridges();signals();life();petals();reseed('far');farCity();await step(86,'空と光を用意しています');initLight(lt[0]);initEnv();initPost();makeSky(im);makeSnow();reseed('sky');finish();{const sd=seed;reseed('misc');makeRice();seed=sd}await step(92,'車と人を出しています');makeFleet();makeParked();makePeds();makeWalker();makeHero();makeShip();makeMap();
   bindUI();setQuality(quality.mode);setTime(saved.t??+store.get('t',0)%3,true);goTown('T');
   if(saved.p){Object.assign(me,saved.p);me.fx=sin(me.h);me.fz=cos(me.h)}
   await step(97,'エンジンをかけています');tick(.016);draw();

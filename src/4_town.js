@@ -22,7 +22,7 @@ function groundAndRoads(){
         MTG(s,k==='L'||k==='D'||k==='S'?'ashlar':'conc').quad([a[0],-5,a[1]],[q[0],-5,q[1]],[q[0],0,q[1]],[a[0],0,a[1]],w2,0,0,0,w);
         for(let j=0;j<m;j++){const f=(j+.5)/m,x=lerp(a[0],q[0],f),z=lerp(a[1],q[1],f);if(roadDist(x,z)<2.3||inPort(x,z))continue;const r=atan2(-(q[1]-a[1]),q[0]-a[0]);s.box(x,0,z,L/m+.05,.95,.4,r,w,{ao:.8});solid(x,z,L/m+.2,1,r)}MTG(s)}}}
   // 一段高い歩道・縁石・車道
-  for(const e of edges)e.cut=e.sw<1.3||e.ring?[]:[0,1].filter(i=>e.cw[i]).map(i=>({end:i,s:i?e.len-e.tr[1]-2.3:e.tr[0]+2.3,h:1.6}));
+  for(const e of edges)e.cut=e.sw<1.3||e.ring?[]:[0,1].filter(i=>e.cw[i]).map(i=>({end:i,s:i?e.len-e.tr[1]-2.3:e.tr[0]+2.3,h:1.6}));driveCuts();
   for(const e of edges){const k=TOWN[e.t]?e.t:'X',q=e.poly.at(e.len/2),st=TOWN[e.t]?e.t:{TL:'T',TN:'T',NS:'S',LB:'L'}[e.t]||'D';cur=k;e.st=st;
     const s0=e.a.arms.length===1?0:e.tr[0],s1=e.b.arms.length===1?e.len:e.len-e.tr[1],h=e.w/2;
     if(e.sw&&s1-s0>.5){walkway(e,st,s0,s1);tactile(e,s0,s1)}
@@ -73,7 +73,7 @@ const FK={ribbon:.8,balcony:.82,stucco:.85,stone:.86,arch:.86,punch:.95};
 /* 建物ごとの色。石としっくいは、材質の絵にもう色があるので、うすめる */
 const tintF=o=>{const k=lin(o.tint||'#ffffff'),m=/^(ston|arch|stuc)/.test(o.fac)?.6:0,q=(k[0]+k[1]+k[2])/3;return k.map(v=>lerp(v,q,m))};
 /* 建物1つ。正面はローカルの +z 側 */
-function bld(o){const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,fk=FK[o.fac]||1,k=tintF(o).map(v=>v*fk),kb=k;
+function bld(o){if(!MUTE){o.t=cur;BLD.push(o)}const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,fk=FK[o.fac]||1,k=tintF(o).map(v=>v*fk),kb=k;
   const g0=o.shop!==undefined?4:0,y1=y0+h,nf=max(1,round((h-g0)/fl));
   const face=(a,b,len,front)=>{const u=floor(rnd()*4)/4,v=floor(rnd()*4)/4,n=max(1,round(len/bay))/4,b0=front&&g0?y0+g0:y0,nv=max(1,front?nf:round(h/fl)),sd=rnd()*.98+.01,em=floor(len/n*12.5)+(y1-b0)/nv/8,K=front&&g0?k:kb,
       q=(t0,t1,ya,yb,m)=>{const A=(t,y)=>P(lerp(a[0],b[0],t),lerp(a[1],b[1],t),y),f=(y1-b0);g.quad(A(t0,ya),A(t1,ya),A(t1,yb),A(t0,yb),K,[u+n*t0,v+nv/4*(ya-b0)/f,u+n*t1,v+nv/4*(yb-b0)/f],em,m)};
@@ -120,9 +120,9 @@ function tokyo(){cur='T';const t=TOWN.T;
     if(rnd()<.6)sign('h'+floor(rnd()*16),P,-w*.36,w*.36,4.15,4.15+w*.18,d/2+.12);
     if(h>20&&rnd()<.5){const u=at(0,d/2-.8);board('b'+floor(rnd()*4),u[0],h+1.6,u[1],r,min(w*.9,12),min(w*.45,6),0);for(const a of[-.3,.3]){const v=at(a*w,d/2-1.1);p.box(v[0],h,v[1],.2,6,.2,r,lin('#555'))}}
     if(h>30){const u=at(w/2-.4,d/2-.4);glow(u[0],h+1.6,u[1],4,'#ff2a1a')}
-    for(let i=0;i<4;i++){const y=5+3.2*i;if(y<h-3){q=at(-sd*(w/2+.3),-d*.2+i*.2);p.box(q[0],y,q[1],.55,.75,.9,r,lin('#dfe1de'))}}};
-  const small=o=>{const wood=o.h<8;o.fac=pick(['punch','balcony','tile','punch']);o.tint=pick(['#fff','#f1e3cc','#cfd6da','#e8d2bd','#c7b49c']);if(!o.house)o.shop=pick([0,1,4,4,5,6,7,0]);else o.door=-o.w*.2;o.noroof=wood;const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,p=B('prop',o.x,o.z);
-    if(wood)gable(S,P,w,d,h,2.1,lin(pick(['#3f4a56','#5a5550','#6b4236','#39465a'])),.6,lin('#d8cdb9'),'slate','siding');
+    for(let i=0;i<4;i++){const y=5+3.2*i;if(y<h-3){q=at(-sd*(w/2+.22),-d*.2+i*.2);prop('acU:1',q[0],q[1],r-sd*PI/2,{y})}}};
+  const small=o=>{const wood=o.h<8;o.fac=pick(['punch','balcony','tile','punch']);o.tint=pick(['#fff','#f1e3cc','#cfd6da','#e8d2bd','#c7b49c']);if(!o.house)o.shop=pick([0,1,4,4,5,6,7,0]);else o.door=-o.w*.2;o.noroof=wood;if(wood){o.fac='siding';o.tint=['#e7edff','#c9d6ee','#fbf3e6','#c0a594','#c6d2cc','#8792a3','#a98468','#e7edff'][floor(hash2(o.x,o.z)*8)]}const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,p=B('prop',o.x,o.z);
+    if(wood)gable(S,P,w,d,h,2.1,lin(pick(['#3f4a56','#4a4643','#43332d','#39465a'])),.6,tintF(o).map((v,i)=>v*MTL.siding[3][i]),'slate','siding');
     else{for(const[a,b,ww,dd]of[[0,d/2-.1,w,.25],[0,-d/2+.1,w,.25],[w/2-.1,0,.25,d],[-w/2+.1,0,.25,d]]){const q=P(a,b,0);MTG(S,'conc').box(q[0],h-.05,q[2],ww,.7,dd,r,lin('#bdb9b0'))}MTG(S)}
     if(!o.house){for(const a of[-w*.38,w*.38]){const q=P(a,d/2+.45,0);if(o.shop===0||o.shop===4){const u=P(a,d/2,0),k=lin('#1c1815');p.lantern(q[0],3,q[2],.34,.92,1);p.beam([u[0],3.66,u[2]],[q[0],3.66,q[2]],.04,k);p.beam([q[0],3.46,q[2]],[q[0],3.66,q[2]],.02,k);glow(q[0],3,q[2],2.6,'#c04a26')}}
       const id=floor(rnd()*16),q=P(w*.42,d/2+.7,0);if(rnd()<.75&&h>7){board('v'+id,q[0],4.2,q[2],r+PI/2,.95,min(3.4,h-4.4),1);glow(q[0],6,q[2],4.5,pick(neon))}
@@ -138,7 +138,7 @@ function tokyo(){cur='T';const t=TOWN.T;
       const a=q.x-3.4;for(const X of[q.x-4.6,q.x+4.6]){prop('lampU',X,q.z+6,0,{y:7.24});glow(X,7.2,q.z+6,3.4,'#ffdf9e');pool(X,q.z+6,6.5,'#ffcf8a',.6)}}}
   // 電柱と電線、街灯、街路樹
   for(const e of t.edges){if(e.cls===3){for(const k of[1,-1]){let i=0;for(let s=e.tr[0]+8;s<e.len-e.tr[1]-7;s+=10.5,i++){const p=side(e,s,k,1);if(i%3===1)lampJ(p);else pit(0,p),treeAt(t,p.x,p.z,rr(.8,1.05),pick(['#7fa04a','#8fae52','#6d9446']));}
-        const p0=e.tr[0]+6,p1=e.len-e.tr[1]-6;for(let s=p0;s<p1-2;s+=2.1){const a=side(e,s,k,.35),b=side(e,s+1.75,k,.35);if(a.bad||b.bad)continue;prop('guard',a.x,a.z,atan2(-(b.z-a.z),b.x-a.x))}}}
+        const p0=e.tr[0]+6,p1=e.len-e.tr[1]-6;for(let s=p0;s<p1-2;s+=2.1){const a=side(e,s,k,.35),b=side(e,s+1.75,k,.35);if(a.bad||b.bad||onDrive(e,s+.87,k))continue;prop('guard',a.x,a.z,atan2(-(b.z-a.z),b.x-a.x))}}}
     else{const k=e.id%2?1:-1,o=e.cls===1?.3:.5,P=[];for(let s=max(6,e.tr[0]+2);s<e.len-4;s+=min(24,max(14,(e.len-10)/max(1,round((e.len-10)/24)))))P.push(side(e,offCw(e,s),k,o));P.forEach((p,i)=>{pole(p,i);if(i)wire(P[i-1],p)});
       if(P.length&&e.cls===2)for(let s=e.tr[0]+14;s<e.len-12;s+=26)lampJ(side(e,s,-k,.5),1);
       if(e.cls===1)for(let s=12;s<e.len-10;s+=rr(13,24)){const p=side(e,s,-k,.32);if(rnd()<.6){const r=atan2(p.nx,p.nz);prop('vend:'+floor(hash2(p.x,p.z)*3),p.x,p.z,r);if(hash2(p.z,p.x)<.6)prop('bin:J',p.x+p.dx*.98-p.nx*.06,p.z+p.dz*.98-p.nz*.06,r);glow(p.x+p.nx*.5,1.2,p.z+p.nz*.5,3,'#d9f0ff');solid(p.x,p.z,1,.6,atan2(p.nx,p.nz))}}}}

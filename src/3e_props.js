@@ -38,19 +38,19 @@ function plate(g,pts,z,k,m,e,uv,back){const s=back?-1:1,c=g.n;let a=1e9,b=-1e9,u
 const ngon=(n,r,o=0,x=0,y=0,sy=1)=>Array.from({length:n},(_,i)=>{const a=(i/n+o)*TAU;return[x+cos(a)*r,y+sin(a)*r*sy]}),rct=(x0,y0,x1,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
 /* 板のふち（厚み） */
 function rim(g,pts,z0,z1,k,m){let a=pts[pts.length-1];for(const b of pts){const n=nr3([b[1]-a[1],a[0]-b[0],0]),i=g.v(a[0],a[1],z0,n[0],n[1],0,0,0,k,0,m);g.v(b[0],b[1],z0,n[0],n[1],0,0,0,k,0,m);g.v(b[0],b[1],z1,n[0],n[1],0,0,0,k,0,m);g.v(a[0],a[1],z1,n[0],n[1],0,0,0,k,0,m);g.I.push(i,i+1,i+2,i,i+2,i+3);a=b}}
-/* 小物の絵（assets/props.webp 1024×1024。作るのは dev/make-assets/props.py）の中の場所 [x,y,横,たて] */
-const PF={vend0:[2,2,183,327],vend1:[2,333,183,327],vend2:[2,664,183,327],flag0:[189,2,80,259],flag1:[189,265,80,259],stD0:[189,528,250,52],stD1:[443,2,250,52],stD2:[697,2,250,52],stD3:[443,58,250,52],stD4:[697,58,250,52],stD5:[443,114,250,52],nmT0:[697,114,248,64],nmT1:[443,170,248,64],nmT2:[695,182,248,64],nmT3:[443,238,248,64],ad0:[273,2,78,229],ad1:[355,2,78,229],ad2:[273,235,78,229],ad3:[355,235,78,229],ad4:[189,584,78,229],ad5:[271,584,78,229],post:[437,306,115,216],timeT:[189,817,86,185],tele:[695,250,170,31],dg:[273,468,160,32],sgnOne:[869,250,152,76],news0:[279,817,84,150],news1:[353,584,84,150],news2:[695,285,84,150],news3:[556,306,84,150],busT:[783,330,136,136],sgnMph:[644,439,104,130],sgnPark:[923,330,96,130],sgn40:[443,526,128,128],sgn30:[752,470,128,128],sgn20:[884,470,128,128],sgnTomare:[575,573,128,128],sgnGive:[441,658,128,128],sgnStop:[367,790,128,128],sgnNoEntry:[499,790,128,128],sgnNoPark:[707,602,128,128],sgnCross:[839,602,128,128],sgnPedD:[631,734,128,128],chui:[949,114,52,121],tagW:[367,922,36,100],meter:[407,922,56,95],collect:[575,460,60,84],binR:[467,922,72,72],binK:[543,922,72,72],icS:[951,2,64,64],icW:[619,922,64,64],icH:[687,866,64,64],tagY:[644,306,32,54]};
-const PFT=1024,pfuv=id=>{const[x,y,w,h]=PF[id];return[(x+.7)/PFT,1-(y+h-.7)/PFT,(x+w-.7)/PFT,1-(y+.7)/PFT]};
+/* 小物の絵（assets/props.webp 1024×1536。作るのは dev/make-assets/props.py）の中の場所 [x,y,横,たて] */
+const PF={vend0:[2,2,183,327],vend1:[189,2,183,327],vend2:[376,2,183,327],flag0:[563,2,80,259],flag1:[647,2,80,259],stD0:[731,2,250,52],stD1:[731,58,250,52],stD2:[731,114,250,52],stD3:[731,170,250,52],stD4:[731,226,250,52],stD5:[563,282,250,52],nmT0:[2,333,248,64],nmT1:[254,333,248,64],nmT2:[506,338,248,64],nmT3:[758,338,248,64],ad0:[2,401,78,229],ad1:[84,401,78,229],ad2:[166,401,78,229],ad3:[248,401,78,229],ad4:[330,401,78,229],ad5:[412,401,78,229],post:[494,406,115,216],timeT:[613,406,86,185],tele:[817,282,170,31],dg:[703,406,160,32],sgnOne:[867,406,152,76],pkR:[703,442,110,150],kei:[817,486,150,96],news0:[613,595,84,150],news1:[494,626,84,150],news2:[817,586,84,150],news3:[701,596,84,150],pkP:[582,749,84,150],bnD0:[905,586,62,150],bnD1:[789,740,62,150],kpN:[855,740,150,50],nb0:[971,486,44,150],nb1:[670,750,44,150],nb2:[718,750,44,150],nb3:[855,794,44,150],rug0:[903,794,92,140],rug1:[903,938,92,140],rug2:[2,1082,92,140],busT:[2,904,136,136],sgnMph:[2,634,104,130],sgnPark:[2,768,96,130],pay:[102,768,72,130],sgn40:[110,634,128,128],sgn30:[242,634,128,128],sgn20:[2,1226,128,128],sgnTomare:[98,1082,128,128],sgnGive:[142,948,128,128],sgnStop:[178,780,128,128],sgnNoEntry:[2,1358,128,128],sgnNoPark:[310,766,128,128],sgnCross:[442,780,128,128],sgnPedD:[310,898,128,128],chui:[374,634,52,121],ab0:[766,894,78,112],ab1:[574,903,78,112],ab2:[656,904,78,112],ab3:[442,912,78,112],abE:[524,1019,78,112],abC:[442,1028,78,112],tagW:[985,2,36,100],acu:[738,1010,96,68],meter:[430,634,56,95],byk:[971,640,42,92],kpR:[606,1020,84,66],tl0:[274,1030,64,84],tl1:[342,1030,64,84],collect:[838,1010,60,84],ps0:[902,1082,58,82],ps1:[964,1082,58,82],ps2:[694,1082,58,82],ps3:[756,1082,58,82],binR:[818,1098,72,72],binK:[606,1090,72,72],plq:[524,1135,72,72],clk:[600,1166,64,64],icS:[894,1168,64,64],icW:[668,1168,64,64],icH:[736,1168,64,64],emt:[524,912,44,64],crB:[2,1490,64,40],pkE:[70,1490,64,36],tagY:[274,912,32,54]};
+const PFT=1024,PFH=1536,pfuv=id=>{const[x,y,w,h]=PF[id];return[(x+.7)/PFT,1-(y+h-.7)/PFH,(x+w-.7)/PFT,1-(y+.7)/PFH]};
 
 const MODEL={},SHAPE={};
 /* ひな形を、街の中の場所へ写す。r=向き（+z が (sin r, cos r) を向く） */
-const FINE=new Map();  // 細かい部分： 同じ形は1つだけ持ち、近くにある分だけを、まとめて描く（形のデータを、置いた数だけ持つと重い）
+const FINE=new Map();  // 細かい部分（fine=すぐ近くだけ、mid=その2倍の遠さまで）： 同じ形は1つだけ持ち、近くにある分だけを、まとめて描く（形のデータを、置いた数だけ持つと重い）
 const PLC=new Map();   // 置いた場所の表（あとから足す小物が、前に置いた物と重ならないように）
 const clearOf=(x,z,R)=>{for(let i=floor((x-R)/8);i<=floor((x+R)/8);i++)for(let j=floor((z-R)/8);j<=floor((z+R)/8);j++){const L=PLC.get(i*4096+j);if(L)for(let k=0;k<L.length;k+=2)if(hypot(L[k]-x,L[k+1]-z)<R)return false}return true};
 function prop(key,x,z,r=0,o={}){let t=MODEL[key];if(key.startsWith('sgn')&&!clearOf(x,z,.5)){x+=sin(r)*.9;z+=cos(r)*.9}if(!/^(guard|head|pedH|lampU|cdS|pit|fin)/.test(key)){const k=floor(x/8)*4096+floor(z/8);PLC.has(k)?PLC.get(k).push(x,z):PLC.set(k,[x,z])}if(!t){t=MODEL[key]={};const G=n=>t[n]||(t[n]=new Geo()),[n,...a]=key.split(':');SHAPE[n](G('prop'),G('fine'),G,...a.map(v=>isNaN(+v)?v:+v))}
   const c=cos(r),s=sin(r),S=o.s||1,y=o.y??roadY(x,z),K=o.k;
   for(const m in t){const a=t[m],n=a.n;if(!n)continue;
-    if(m==='fine'){if(MUTE||onNew(x,z)||inPort(x,z))continue;let e=FINE.get(a);if(!e){let h=n;for(const L of[a.P,a.C,a.M])for(const v of L)h=(h*31+round(v*2e3))|0;e=[...FINE.values()].find(v=>v.h===h)||{h,g:a,P:[],A:[]};FINE.set(a,e)}e.P.push(x,z);e.A.push(c*S,0,-s*S,0,0,S,0,0,s*S,0,c*S,0,x,y,z,1);continue}
+    if(m==='fine'||m==='mid'){if(MUTE||onNew(x,z)||inPort(x,z))continue;let e=FINE.get(a);if(!e){let h=n+(m==='mid'?.5:0);for(const L of[a.P,a.C,a.M])for(const v of L)h=((h*31+round(v*2e3))|0)+(m==='mid'?.5:0);e=[...FINE.values()].find(v=>v.h===h)||{h,g:a,P:[],A:[],far:m==='mid'?2:1};FINE.set(a,e)}e.P.push(x,z);e.A.push(c*S,0,-s*S,0,0,S,0,0,s*S,0,c*S,0,x,y,z,1);continue}
     const g=B(m,x,z),b=g.n,P=a.P,N=a.N,C=a.C,U=a.U;
     for(let i=0;i<n;i++){const j=i*3,p=P[j]*S,q=P[j+2]*S;g.P.push(x+p*c+q*s,y+P[j+1]*S,z-p*s+q*c);g.N.push(N[j]*c+N[j+2]*s,N[j+1],-N[j]*s+N[j+2]*c);K?g.C.push(C[j]*K[0],C[j+1]*K[1],C[j+2]*K[2]):g.C.push(C[j],C[j+1],C[j+2]);g.U.push(U[i*2],U[i*2+1]);g.E.push(a.E[i]);g.M.push(a.M[i])}
     g.n+=n;for(const i of a.I)g.I.push(b+i)}}
@@ -203,9 +203,9 @@ function railing(x0,z0,x1,z1,h,y=0,k=lin('#15181b')){const l=hypot(x1-x0,z1-z0),
 
 SHAPE.fin=(g,f)=>lathe(f,[[.018,0],[.036,.03],[.036,.05],[.015,.09],[0,.13]],lin('#15181b'),Mt.paint,6);
 /* 細かい部分を描く用意と、近くの分をえらぶ仕事（cull から、ときどき） */
-function makeFine(){for(const e of new Set(FINE.values())){const n=e.P.length/2;e.A=new Float32Array(e.A);e.m=new T.InstancedMesh(e.g.build(),M.fine,min(n,120));e.m.frustumCulled=false;e.m.count=0;e.m.visible=false;e.m.instanceMatrix.setUsage(T.DynamicDrawUsage);e.g=null;scene.add(e.m);fines.push(e)}for(const t in MODEL)delete MODEL[t].fine;FINE.clear()}
+function makeFine(){for(const e of new Set(FINE.values())){const n=e.P.length/2;e.A=new Float32Array(e.A);e.m=new T.InstancedMesh(e.g.build(),M.fine,min(n,120));e.m.frustumCulled=false;e.m.count=0;e.m.visible=false;e.m.instanceMatrix.setUsage(T.DynamicDrawUsage);e.g=null;scene.add(e.m);fines.push(e)}for(const t in MODEL)delete MODEL[t].fine,delete MODEL[t].mid;FINE.clear()}
 const fines=[];
-function stepFine(x,z){const R=GQ.fast?34:55,fx=camF.x,fz=camF.z;for(const{P,A,m}of fines){const I=m.instanceMatrix,cap=I.count;let c=0;for(let i=0;i<P.length&&c<cap;i+=2){const dx=P[i]-x,dz=P[i+1]-z;if(dx<R&&dx>-R&&dz<R&&dz>-R&&dx*dx+dz*dz<R*R&&dx*fx+dz*fz>-7){const j=i*8;I.array.set(A.subarray(j,j+16),c*16);c++}}if(c||m.count){m.count=c;m.visible=c>0;I.needsUpdate=true}}}
+function stepFine(x,z){const R0=GQ.fast?34:55,fx=camF.x,fz=camF.z;for(const{P,A,m,far}of fines){const R=R0*far,I=m.instanceMatrix,cap=I.count;let c=0;for(let i=0;i<P.length&&c<cap;i+=2){const dx=P[i]-x,dz=P[i+1]-z;if(dx<R&&dx>-R&&dz<R&&dz>-R&&dx*dx+dz*dz<R*R&&dx*fx+dz*fz>-7){const j=i*8;I.array.set(A.subarray(j,j+16),c*16);c++}}if(c||m.count){m.count=c;m.visible=c>0;I.needsUpdate=true}}}
 
 /* 高架下の灯り（下向き） */
 SHAPE.lampU=(g,f)=>{const k=lin('#8f9497');rbox(g,0,.02,0,1.28,.13,.32,.02,k,Mt.paint,{nc:1});const i=g.n;for(const[u,v]of[[-.58,-.12],[.58,-.12],[.58,.12],[-.58,.12]])g.v(u,.012,v,0,-1,0,0,0,lin('#fff2cf'),1.8,Mt.lamp);g.I.push(i,i+1,i+2,i,i+2,i+3)};
@@ -243,7 +243,7 @@ function signals(){for(const n of nodes){if(!n.sig)continue;cur=TOWN[n.town]?n.t
 
 /* 灯り：LEDの粒が並んで見える板。1回でまとめて描く */
 let lensM,lensDirty=true,sigT=-1;
-function makeLights(tx){const g=new T.PlaneGeometry(2,2),n=heads.length,R=new Float32Array(n*4),K=new Float32Array(n);heads.forEach((h,i)=>{h.i=i;if(h.ic){const[x,y,w,q]=h.ic==='d'?[PF.dg[0],PF.dg[1],16,32]:PF[h.ic];R.set([x/PFT,1-(y+q)/PFT,w/PFT,q/PFT],i*4)}K[i]=!h.ic?0:h.n.town==='L'?1:h.ic==='d'?3:2});
+function makeLights(tx){const g=new T.PlaneGeometry(2,2),n=heads.length,R=new Float32Array(n*4),K=new Float32Array(n);heads.forEach((h,i)=>{h.i=i;if(h.ic){const[x,y,w,q]=h.ic==='d'?[PF.dg[0],PF.dg[1],16,32]:PF[h.ic];R.set([x/PFT,1-(y+q)/PFH,w/PFT,q/PFH],i*4)}K[i]=!h.ic?0:h.n.town==='L'?1:h.ic==='d'?3:2});
   g.setAttribute('aR',new T.InstancedBufferAttribute(R,4));g.setAttribute('aK',new T.InstancedBufferAttribute(K,1));
   const m=new T.ShaderMaterial({uniforms:{tA:{value:tx},uNight:U.uNight},vertexShader:'attribute vec4 aR;attribute float aK;varying vec2 q;varying vec4 r;varying vec3 c;varying float k;void main(){q=position.xy;r=aR;k=aK;c=instanceColor;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position.xy*(aK>2.5?vec2(.5,1.):vec2(1.)),0.,1.);}',
    fragmentShader:`uniform sampler2D tA;uniform float uNight;varying vec2 q;varying vec4 r;varying vec3 c;varying float k;void main(){vec2 u=q*.5+.5;float m=textureGrad(tA,r.xy+u*r.zw,dFdx(u)*r.zw,dFdy(u)*r.zw).r,d=dot(q,q),n=k<.5?13.:k>2.5?14.:20.;vec2 z=vec2(k>2.5?n*.5:n,n),e=fract(u*z)-.5;vec2 fu=fwidth(u)*z;float w=max(fu.x,fu.y);
@@ -306,9 +306,11 @@ else{float b=smoothstep(.40,.5,abs(fract(uTime*.72)-.5)*2.);alb=vC*.55;ro=.16;em
 }else{`)+'}';
 Object.assign(SURF,{
 pf:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb)*vC;ro=.32;ao=mix(.66,1.,smoothstep(.10,.60,vP.y));em=alb*vE*mix(.0,2.6,smoothstep(.15,1.,uNight));`,
-/* 棒の並ぶ柵： vU=(横, 高さ)m vM=柵の高さ vE=0 先のとがった鉄柵、1 橋の手すりの棒 */
+/* 棒の並ぶ柵： vU=(横, 高さ)m vM=柵の高さ vE=0 先のとがった鉄柵、1 橋の手すりの棒、2 金あみ、3 針金のかご */
 rail:`float px=max(fwidth(vU.x),1e-4),py=max(fwidth(vU.y),1e-4),br=step(.5,vE),h=floor(vM*100.+.5)*.01,Q=mix(.115,.125,br),u=(abs(fract(vU.x/Q)-.5))*Q,y=vU.y,t=(y-h+.14)/.14;
 float hw=mix((.0085+.0110*sin(clamp(t*1.25,0.,1.)*3.1416))*(1.-smoothstep(.50,1.,t)),.0095,br),b=clamp((hw-u)/px+.5,0.,1.)-clamp((-hw-u)/px+.5,0.,1.);b=mix(b,min(1.,2.*hw/Q),smoothstep(Q*.35,Q*.9,px));
-vec2 hy=abs(vec2(y-h+.16,y-.13));vec2 r=clamp((.017-hy)/py+.5,0.,1.)-clamp((-.017-hy)/py+.5,0.,1.);oA=max(b,(1.-br)*max(r.x,r.y))*(1.-smoothstep(85.,112.,D));if(oA<.02)discard;
+vec2 hy=abs(vec2(y-h+.16,y-.13));vec2 r=clamp((.017-hy)/py+.5,0.,1.)-clamp((-.017-hy)/py+.5,0.,1.);oA=max(b,(1.-br)*max(r.x,r.y));
+if(vE>1.5){float fi=step(2.5,vE),s9=mix(.056,.040,fi),r9=mix(.0021,.0019,fi);vec2 p9=mix(vec2(vU.x+vU.y,vU.x-vU.y)*.7071,vU,fi),w9=mix(vec2((px+py)*.7071),vec2(px,py),fi),q9=(.5-abs(fract(p9/s9)-.5))*s9,k9=clamp((r9-q9)/w9+.5,0.,1.)*min(vec2(1.),2.*r9/w9+.25);k9=mix(k9,vec2(2.6*r9/s9),smoothstep(s9*.35,s9*.9,w9));oA=1.-(1.-k9.x)*(1.-k9.y);}
+oA*=1.-smoothstep(85.,112.,D);if(oA<.02)discard;
 vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));N=normalize(Ng+Tn*clamp((fract(vU.x/Q)-.5)*Q/hw,-1.,1.)*.8*b);ro=.34;ao=mix(.6,1.,smoothstep(0.,.5,y));`});
 SNF.rail='k=0.;';

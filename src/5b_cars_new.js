@@ -11,5 +11,5 @@ function planterG(){const g=new Geo(),c=boxShell(g,0,.45,1.62,.62,.62,1.12,.12,B
 const FARM={tractor:tractorG,planter:planterG};
 /* 止まっている車（走る車と同じ形をいっしょに描く） */
 const parked=[];
-function makeParked(){for(const[x,z,h,ty,y]of parkedN)parkCar(x,z,h,ty,'N',undefined,y)}
+function makeParked(){for(const[x,z,h,ty,y]of parkedN)parkCar(x,z,h,ty,'N',undefined,y);for(const[x,z,h,ty,c,t]of parkedL)parkCar(x,z,h,ty,t,c,LOTY+.01)}
 function parkCar(x,z,h,ty,town,col,y=GY+.01){const S=SIZE[ty],dx=sin(h),dz=cos(h);parked.push({x,z,y,dx,dz,type:ty,town,col:carCol(col||pick(PAL[ty])),len:S[0],wid:S[1]});solid(x,z,S[1],S[0],h)}
