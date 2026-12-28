@@ -58,7 +58,14 @@ else if(kd<2.5){float fx=fract(vU.x/.23),fy=fract(vU.y/.18),t=abs(fx-.5)*2.;floa
 else{float fy=fract(vU.y/.32);N=normalize(Ng-Bn*.12*nr);ao=mix(.9,.62+.38*smoothstep(1.,.86,fy),nr);alb*=(.7+.6*n1)*(.8+.4*n2);ro=.6;}
 em=vC*vE*mix(0.,1.,uNight);`,
 /* 刈り込んだ生垣・低い木 */
-hedge:`vec3 a=abs(Ng);vec2 q=a.x>.62?vP.zy:a.y>.62?vP.xz:vP.xy;float fd=1.-smoothstep(22.,70.,D),n2=texture2D(uNoise,q*.19).r;vec3 c=vec3(.10,.13,.05);float h=.25;for(int i=0;i<3;i++){float k=float(i);vec2 u=q*(1.55-.22*k)+vec2(k*.37+floor(q.y*1.55)*.5*0.,k*.61);if(i==1)u=vec2(u.y,-u.x);vec4 l=texture2D(tA,u);float m=smoothstep(.35,.55,l.a);c=mix(c,g2l(l.rgb)*1.25,m);h=mix(h,.55+.22*k,m);}c=mix(vec3(.17,.24,.07),c,.30+.70*fd);h=mix(.62,h,fd);alb*=c*(.72+.6*n2);N=normalize(Ng+vec3(c.g-.2,h-.45,c.r-.12)*1.6*fd);ro=.66;trans=.4;spK=.45;ao=h*mix(.6,1.1,smoothstep(0.,.7,vP.y));`,
+hedge:`vec3 a=abs(Ng);vec2 q=a.x>.62?vP.zy:a.y>.62?vP.xz:vP.xy;float n2=texture2D(uNoise,q*.19).r;vec2 u=q*1.18;vec3 l=mix(g2l(texture2D(tA,u).rgb),g2l(texture2D(tA,vec2(u.y,-u.x)*.86+.37).rgb),smoothstep(.42,.58,texture2D(uNoise,q*.47+.2).r));
+float h=dot(l,vec3(.3,.6,.1)),k=smoothstep(.02,.15,h),fd=exp(-D*.03);vec3 px=dFdx(vP),py=dFdy(vP),r1=cross(py,Ng),r2=cross(Ng,px);float dt=dot(px,r1);N=normalize(abs(dt)*Ng-sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)*.5*fd+Ng*1e-9);
+#ifdef FLOWER
+float m=smoothstep(.07,.16,l.b);alb=mix(l*vec3(.95,1.02,.9),vec3(dot(l,vec3(.4)))*(vC*1.5+.05),m);trans=.5;
+#else
+alb=l*mix(vec3(1.),vC/vec3(.198,.323,.069),.5);trans=.35;
+#endif
+alb*=.8+.4*n2;ro=.6;spK=.45;ao=mix(.45,1.,k)*mix(.55,1.05,smoothstep(0.,.6,vP.y));`,
 /* ビニールハウスのフィルム */
 vinyl:`float n1=texture2D(uNoise,vec2(vP.x+vP.z,vP.y)*.33).r,n2=texture2D(uNoise,vec2(vP.z*.16,vP.y*.5+vP.x*.1)).r;N=normalize(Ng+vec3(n1-.5,(n2-.5)*.5,n1-.5)*.42);ro=.16+.25*n1;trans=.6;alb*=.72+.35*n2;alb=mix(alb,vec3(.13,.24,.07),.62*smoothstep(1.35,.25,vP.y+n1*.7));em=vec3(1.,.85,.6)*.0;`,
 /* 稲の苗 */

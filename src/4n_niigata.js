@@ -71,9 +71,9 @@ function kuraN(x,z,r,w=6.4,d=5,h=5.2){const P=locP(x,z,r),W=w/2,D=d/2,k=lin(pick
 /* 納屋・車庫（波板の屋根） */
 function shedN(x,z,r,w=7,d=5.4,h=3.1,o={}){const P=locP(x,z,r),W=w/2,D=d/2,k=lin(o.roof||pick(['#5e7a86','#7d8a86','#6d4a3a','#4e6a5a','#8a8f90']));four(P,x,z,W,D,0,h,3,[o.u??1,0,2,3]);kiri(P,x,z,r,W,D,h,k,1,.32,.35,.45,'#6b5846',0);solid(x,z,w,d,r)}
 const HEDGE=lin('#7ea650');
-function hedge(x0,z0,x1,z1,h=1.25,w=.75,c=HEDGE){const l=hypot(x1-x0,z1-z0);if(l<.6)return;const x=(x0+x1)/2,z=(z0+z1)/2,r=atan2(-(z1-z0),x1-x0),k=c.map(v=>v*rr(.8,1.15));B('hedge',x,z).box(x,0,z,l,h,w,r,k);B('hedge',x,z).box(x,h-.02,z,l-.12,.09,w-.16,r,k);solid(x,z,l,w,r)}
+function hedge(x0,z0,x1,z1,h=1.25,w=.75,c=HEDGE){const l=hypot(x1-x0,z1-z0);if(l<.6)return;const x=(x0+x1)/2,z=(z0+z1)/2,r=atan2(-(z1-z0),x1-x0),k=c.map(v=>v*rr(.8,1.15));B('hedge',x,z).box(x,0,z,l,h,w,r,k);B('hedge',x,z).box(x,h-.02,z,l-.12,.09,w-.16,r,k);fringe(x0,z0,x1,z1,h,w);solid(x,z,l,w,r)}
 function wallB(x0,z0,x1,z1,h=1.15,c='#a5a39b'){const l=hypot(x1-x0,z1-z0),n=max(1,round(l/14));for(let i=0;i<n;i++){const f=(i+.5)/n,x=lerp(x0,x1,f),z=lerp(z0,z1,f),r=atan2(-(z1-z0),x1-x0),g=B('solid',x,z);g.box(x,0,z,l/n,h,.14,r,lin(c));g.box(x,h,z,l/n+.02,.07,.2,r,lin('#8d8b84'));solid(x,z,l/n,.3,r)}}
-const shrub=(x,z,s,c)=>{const g=B('hedge',x,z);g.ball(x,s*.55,z,s,(c?lin(c):HEDGE).map(v=>v*rr(.75,1.2)),0,.8,1);if(s>.6)solid(x,z,s,s)};
+const shrub=(x,z,s,c)=>{const k=(c?lin(c):HEDGE).map(v=>v*rr(.75,1.2)),f=isPink(k);B(f?'flower':'hedge',x,z).ball(x,s*.52,z,s*.93,k,0,.8,1);bushAt(x,s*.5,z,s*(f?.88:.98),f?'#6d9349':c,.82,f?18:26);if(s>.6)solid(x,z,s,s)};
 const treeN=(x,z,s,k,c)=>{trees.push([cur,x,z,s,rnd()*TAU,c,k]);solid(x,z,.5,.5)};
 /* 電柱（いなかなので灯りはたまにだけ） */
 function poleN(p,i,lamp){const g=B('prop',p.x,p.z),c=lin('#9f9b93'),r=atan2(p.nx,p.nz);g.cyl(p.x,0,p.z,.16,.11,9.4,c,7);for(const y of[8.3,8.9])g.box(p.x,y,p.z,.09,.09,1.9,r,lin('#7d7a74'));if(i%3===1)g.cyl(p.x+p.nx*.42,6.7,p.z+p.nz*.42,.27,.27,.85,lin('#9a9fa2'),8);for(const o of[-.8,0,.8])g.box(p.x+p.nx*o,8.98,p.z+p.nz*o,.08,.18,.08,r,lin('#e9e6dd'));
@@ -83,7 +83,7 @@ function yabane(p,r){const g=B('prop',p.x,p.z),x=p.x+p.nx*1.35,z=p.z+p.nz*1.35;g
 
 /* 田んぼの中の盛り土（まわりは土手） */
 const mound=(r,m,h=GY)=>{const[a,b,c,d]=r,s=1.3,g=B('bank',(a+c)/2,(b+d)/2),k=[.95,1,.88],y=PADY-.1,q=[[a,b],[c,b],[c,d],[a,d]],w=[[a-s,b-s],[c+s,b-s],[c+s,d+s],[a-s,d+s]];for(let i=0;i<4;i++){const j=(i+1)%4;g.quad([w[i][0],y,w[i][1]],[w[j][0],y,w[j][1]],[q[j][0],h,q[j][1]],[q[i][0],h,q[i][1]],k)}floorN(a,b,c,d,[],h,m)};
-function niigata(){cur='N';const t=TOWN.N,S=B;{const l=M.leaf.uniforms.tA.value;l.wrapS=l.wrapT=T.RepeatWrapping;l.needsUpdate=true;M.hedge.uniforms.tA.value=l}
+function niigata(){cur='N';const t=TOWN.N,S=B;
   /* --- 田んぼと地面 --- */
   const H=[],pad=(r,sl,ch)=>{H.push(r);basin(r,sl,ch)},yard=(x0,z0,x1,z1,m='soilY')=>H.push([x0,z0,x1,z1,m]);
   // 道のふち（中心からの距離）：県道 5.6、町道 4.2、農道 2.7
@@ -215,8 +215,6 @@ function stand(x,z){const p=B('prop',x,z),w=lin('#8a6d4c'),w2=lin('#a58a64');B('
 function busStop(x,z,r){const P=locP(x,z,r),p=B('prop',x,z),w=lin('#7a624a');four(P,x,z,1.7,.95,.1,2.35,3,[2,2,2,0],'noka',[.95,.9,.85]);const q=P(0,.97);p.box(q[0],.1,q[2],2.9,2.05,.05,r,lin('#1f1a15'));p.box(q[0],.45,q[2]+.03,2.6,.08,.05,r,lin('#a08562'));kiri(P,x,z,r,1.7,.95,2.35,lin('#6d4a3a'),1,.35,.3,.45,'#7a624a',0);B('solid',x,z).box(x,0,z,4,.12,2.6,r,lin('#a9a59b'));solid(x,z,3.4,1.9,r);
   const b=P(2.9,1.7);p.cyl(b[0],0,b[2],.05,.05,2.4,lin('#d9dcda'),6);p.cyl(b[0],0,b[2],.28,.26,.18,lin('#8f8b82'),10);board('busN',b[0],1.55,b[2],r+PI/2,.52,1.04,1);glow(q[0],2.1,q[2]+.4,2.6,'#fff0d0');pool(q[0],q[2]+1.4,3.2,'#ffe6b8',.6)}
 /* 平野の続き：遠くまで田んぼ、屋敷林、送電線 */
-/* とても遠い木のかたまり用の、面の少ない玉 */
-const BALLF=(g=>{g.attributes.normal.array.set(g.attributes.position.array);return g})(new T.IcosahedronGeometry(1,0));
 function farPlain(){const old=cur;cur='F';const gx=54,gz=98,W=2.2,ins=(x,z)=>inPoly(PLAIN,x,z)&&!(x>-191&&x<191&&z>589&&z<961);
   for(let i=-36;i<28;i++)for(let j=0;j<18;j++){const x0=-190+i*gx,x1=x0+gx,z0=570+j*gz,z1=z0+gz;let a=x0+W/2,b=x1-W/2,c=z0+W,d=z1-W;const mx=(x0+x1)/2,mz=(z0+z1)/2;
       // 島ととなり合う所は島の境で切る
@@ -227,7 +225,7 @@ function farPlain(){const old=cur;cur='F';const gx=54,gz=98,W=2.2,ins=(x,z)=>inP
   // 遠くの集落と屋敷林
   for(let i=0;i<46;i++){const a=rr(-.12,.62)*TAU*.62+PI*.36,R=170+pow(rnd(),1.3)*1150,x=clamp(cos(a)*R,-1500,1100),z=840+sin(a)*R;if(!ins(x,z)||!ins(x-40,z-30)||(x>-300&&x<300&&z<1070))continue;const g=B('land',x,z),n=floor(rr(3,8)),k=lin('#2f4a27');
     for(let j=0;j<n;j++){const X=x+rr(-42,42),Z=z+rr(-20,20),w=rr(10,15),d=rr(7,9),h=rr(3.4,5.8),r=pick([0,PI/2]),P=locP(X,Z,r),c=lin(pick(['#d9d4c6','#c9c2b2','#8a7a66','#b9b5aa']));g.box(X,-.3,Z,w,h+.3,d,r,c,{ao:.7});gable(g,P,w+1.4,d+1,h,2.5,lin(pick(KAWARA)),.5,c)}
-    for(let j=0;j<n*3;j++){const X=x+rr(-52,52),Z=z-rr(-6,26),s=rr(2.4,4.6);const c=k.map(v=>v*rr(.75,1.3)),sy=rr(.95,1.7);hypot(X,Z-775)<430?g.ball(X,s*.95,Z,s,c,0,sy,0):g.geom(BALLF,new T.Matrix4().makeScale(s,s*sy,s).setPosition(X,s*.95,Z),c)}}
+    for(let j=0;j<n*3;j++){const X=x+rr(-52,52),Z=z-rr(-6,26),s=rr(2.4,4.6);k.map(v=>rr(.75,1.3));const sy=rr(.95,1.7);farTree(X,Z,s,s*(.95+sy),hypot(X,Z-775)<430)}}
   // 送電線の鉄塔
   {const L=[];for(let i=0;i<8;i++)L.push([-760+i*235,1190+i*34-pow(i-3.5,2)*3]);L.forEach((p,i)=>{const[x,z]=p;if(!ins(x,z))return;const g=B('land',x,z),c=lin('#8d9698'),h=44;for(const[u,v]of[[1,1],[1,-1],[-1,-1],[-1,1]]){g.beam([x+u*3.6,-.4,z+v*3.6],[x+u*.9,30,z+v*.9],.34,c);g.beam([x+u*.9,30,z+v*.9],[x+u*.35,h,z+v*.35],.26,c);for(let q=0;q<5;q++){const a=q/5,b=(q+1)/5,A=lerp(3.6,.9,a),C=lerp(3.6,.9,b),y0=a*30,y1=b*30;g.beam([x+u*A,y0,z+v*A],[x+(v)*C,y1,z-u*C],.16,c)}}for(const[y,w]of[[31,8],[36,7],[41,6]])for(const s of[-1,1]){g.beam([x,y+1.4,z],[x,y,z+s*w],.2,c);g.beam([x,y,z],[x,y,z+s*w],.2,c)}
       if(i&&ins(...L[i-1]))for(const[y,w]of[[31,8],[36,7],[41,6]])for(const s of[-1,1]){const q=L[i-1];let pr=null;for(let k=0;k<=8;k++){const t=k/8,P=[lerp(q[0],x,t),y-1.6-9*4*t*(1-t)*.6,lerp(q[1],z,t)+s*w];if(pr)wires.X.push(...pr,...P);pr=P}}})}

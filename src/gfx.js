@@ -10,7 +10,7 @@ const U={uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0}
   uSunD:{value:V3(0,1,0)},uSunC:{value:V3(1,1,1)},uSH:{value:Array.from({length:9},()=>V3())},uBnc:{value:V3()},
   uEnv:{value:null},uEnvK:{value:1},uShS:{value:null},uShSM:{value:new T.Matrix4()},uShD:{value:null},uShDM:{value:new T.Matrix4()},uShT:{value:V4()},
   uVis:{value:null},uLamp:{value:null},uReg:{value:V4(0,0,1/400,0)},uRefl:{value:null},uReflM:{value:new T.Matrix4()},uReflK:{value:0},
-  uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375},
+  uFogC:{value:V3()},uFogS:{value:V3()},uFogD:{value:.001},uWet:{value:.5},uPass:{value:0},uNoise:{value:null},uDet:{value:null},uLit:{value:0},uArch:{value:.375},uA2C:{value:0},
   uMirY:{value:.06},uMir:{value:0},uMirS:{value:0},uMtn:{value:0},uTod:{value:0},
   uSnw:{value:1},uSnT:{value:null},uWx:{value:V4()}};   // 鏡の高さ／鏡を描いている最中か／鏡の空を後から足すか／遠くの山の見え方／朝0夕1夜2／積もった雪の量／雪の表面の絵／雲の色と濃さ
 let renderer,maxAniso=1,GQ={shadow:4096,dyn:1024,msaa:4,ao:1,refl:.5,bloom:1,fxaa:1,env:128,tex:1024};
@@ -39,7 +39,7 @@ void main(){float e=1./${S}.;vec2 g=vec2(H(v+vec2(e,0.))-H(v-vec2(e,0.)),H(v+vec
 
 const COMMON=SDEF+`
 precision highp sampler2D;precision highp samplerCube;precision highp sampler2DShadow;
-uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS,uMtn;
+uniform float uNight,uHead,uTime,uEnvK,uReflK,uFogD,uWet,uPass,uLit,uMirY,uMir,uMirS,uMtn,uA2C;
 uniform vec3 uCar,uGlow,uSunD,uSunC,uSH[9],uBnc,uFogC,uFogS;uniform vec2 uDir;uniform vec4 uReg,uShT;
 uniform samplerCube uEnv;uniform sampler2DShadow uShS,uShD;uniform mat4 uShSM,uShDM,uReflM;
 uniform sampler2D uVis,uLamp,uRefl,uNoise,uDet;uniform float uArch;
@@ -47,16 +47,15 @@ uniform sampler2D uVis,uLamp,uRefl,uNoise,uDet;uniform float uArch;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 vec3 shI(vec3 n){return max(vec3(0.),uSH[0]*.886227+1.023328*(uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x)+.858086*(uSH[4]*n.x*n.y+uSH[5]*n.y*n.z+uSH[7]*n.x*n.z)+uSH[6]*(.743125*n.z*n.z-.247708)+uSH[8]*.429043*(n.x*n.x-n.y*n.y));}
-float pcf(sampler2DShadow t,vec3 c,float s){float r=0.;
-#ifdef FAST
-r=texture(t,c+vec3(-.6,-.6,0.)*s)+texture(t,c+vec3(.6,-.6,0.)*s)+texture(t,c+vec3(-.6,.6,0.)*s)+texture(t,c+vec3(.6,.6,0.)*s);return r*.25;
-#else
-for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)r+=texture(t,c+vec3(float(x),float(y),0.)*s*1.35)*(x==0?2.:1.)*(y==0?2.:1.);return r/16.;
-#endif
-}
+float pcf(sampler2DShadow t,vec3 c,float s){vec2 p=c.xy/s-.5,f=fract(p),e=1.-f;p-=f;   // なめらかな影：4回の読み取りで、まわり4×4マスを丸くぼかす（3次Bスプライン）
+vec2 f2=f*f,w0=e*e*e/6.,w1=(3.*f2*f-6.*f2+4.)/6.,w3=f2*f/6.,g0=w0+w1,g1=1.-g0,a=(p-.5+w1/g0)*s,b=(p+1.5+w3/g1)*s;
+return g0.y*(g0.x*texture(t,vec3(a.x,a.y,c.z))+g1.x*texture(t,vec3(b.x,a.y,c.z)))+g1.y*(g0.x*texture(t,vec3(a.x,b.y,c.z))+g1.x*texture(t,vec3(b.x,b.y,c.z)));}
 float shadow(vec3 p,vec3 n,float ndl){float k=1.-clamp(ndl,0.,1.);vec4 a=uShSM*vec4(p+n*(.05+.16*k),1.);vec3 c=a.xyz*.5+.5;float s=1.;
 vec2 q=abs(a.xy);float w=max(q.x,q.y);if(w<1.&&c.z<1.)s=mix(pcf(uShS,vec3(c.xy,c.z-uShT.z),uShT.x),1.,smoothstep(.9,1.,w));
-if(uPass<.5){a=uShDM*vec4(p+n*.03,1.);c=a.xyz*.5+.5;q=abs(a.xy);if(max(q.x,q.y)<.98&&c.z<1.)s=min(s,pcf(uShD,vec3(c.xy,c.z-uShT.w),uShT.y));}return s;}
+#ifndef LEAF
+if(uPass<.5){a=uShDM*vec4(p+n*.03,1.);c=a.xyz*.5+.5;q=abs(a.xy);if(max(q.x,q.y)<.98&&c.z<1.)s=min(s,pcf(uShD,vec3(c.xy,c.z-uShT.w),uShT.y));}
+#endif
+return s;}
 vec4 regUV(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-uReg.xy)*uReg.z+.5;float in_=step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);return vec4(u,in_,0.);}
 float skyVis(vec3 p,vec3 n){vec4 u=regUV(p,n);vec4 a=texture2D(uVis,u.xy);float y=max(p.y,0.);float r=y<4.?mix(a.x,a.y,y*.25):y<12.?mix(a.y,a.z,(y-4.)*.125):y<28.?mix(a.z,a.w,(y-12.)*.0625):mix(a.w,1.,clamp((y-28.)/30.,0.,1.));return mix(1.,max(r,.04),u.z);}
 vec3 lampL(vec3 p,vec3 n){if(uNight<.02)return vec3(0.);vec4 u=regUV(p,n*1.3);vec3 l=texture2D(uLamp,u.xy).rgb*u.z;float y=max(p.y,0.);float f=n.y>.5?exp(-y*.10):(.62+.25*smoothstep(0.,3.5,y))*exp(-max(y-3.5,0.)*.13);if(n.y<-.5)f*=.35;return l*f*uNight;}
@@ -107,7 +106,9 @@ p=k<.02?vec3(0.,-9000.,0.):vec3(uv.x,0.,uv.y)+(position-vec3(uv.x,0.,uv.y))*vec3
 #endif
 vec4 w=m*vec4(p,1.);
 #ifdef LEAF
-float sd=fract(m[3].x*.137+m[3].z*.311);vSd=sd;if(p.y>1.5)w.xyz+=vec3(sin(uTime*1.3+sd*30.+p.x*2.),.3*sin(uTime*1.9+p.z*3.+sd*9.),cos(uTime*1.1+sd*20.+p.y*2.))*.022*(p.y-1.5);
+float sd=fract(m[3].x*.137+m[3].z*.311);vSd=sd;vec3 sw=vec3(sin(uTime*1.3+sd*30.+p.x*2.),.3*sin(uTime*1.9+p.z*3.+sd*9.),cos(uTime*1.1+sd*20.+p.y*2.));
+if(aTint>.5)w.xyz+=sw*.010*clamp(p.y,0.,8.)+vec3(sin(uTime*2.7+p.y*5.+p.z*3.),.6*sin(uTime*3.3+p.x*6.),cos(uTime*2.3+p.x*4.))*.020*fract(uv.y*4.);   // 葉：ゆっくりゆれて、先だけ細かくふるえる
+else if(aEm<.5&&p.y>1.5)w.xyz+=sw*.022*(p.y-1.5);
 #endif
 vL=p;
 #ifdef GEAR
@@ -136,9 +137,13 @@ varying float vF;
 #endif
 void main(){vec3 Ng=normalize(vN),V=cameraPosition-vP;float D=length(V);V/=D;
 #ifdef TWOSIDE
+#ifdef LEAF
+if(!gl_FrontFacing&&vM<.5)Ng=-Ng;   // 葉は、うらから見ても木の丸みにそった向きのまま
+#else
 if(!gl_FrontFacing)Ng=-Ng;
 #endif
-vec3 N=Ng,alb=vC,em=vec3(0.);float ro=.82,me=0.,ao=1.,cc=0.,wet=0.,trans=0.,sN=1.,spK=1.,gM=0.;vec3 gC=vec3(0.);float gF=.05;
+#endif
+vec3 N=Ng,alb=vC,em=vec3(0.);float ro=.82,me=0.,ao=1.,cc=0.,wet=0.,trans=0.,sN=1.,spK=1.,gM=0.,oA=1.;vec3 gC=vec3(0.);float gF=.05;
 if(vP.y<-900.)discard;
 ${body}
 #ifdef SNOW
@@ -164,6 +169,7 @@ amb+=lampL(vP,Ng)*3.1416+headL(vP,N)+uGlow*uNight*.10*(.4+.6*vis)*exp(-max(vP.y,
 vec3 Lo=dif*amb*ao*.31831;
 Lo+=dif*uSunC*max(ndl,0.)*sh*.31831;
 if(trans>0.)Lo+=dif*vec3(1.05,1.15,.55)*uSunC*max(-ndl*.75+.12,0.)*sh*trans*.31831;
+#ifndef LEAF   // 葉は重なる枚数が多いので、つやと映りこみの計算を省く
 float a=max(ro*ro,.004);vec3 Hh=normalize(V+uSunD);float nh=max(dot(N,Hh),0.),vh=max(dot(V,Hh),0.);
 if(sh>0.&&ndl>0.){vec3 F=F0+(1.-F0)*pow(1.-vh,5.);float k=a*.5;Lo+=uSunC*ndl*sh*F*min(dgx(nh,a),90.)*.25/((nv*(1.-k)+k)*(ndl*(1.-k)+k))*spK;}
 vec3 R=reflect(-V,N);float so=clamp(mix(vis,1.,.25)+R.y*.35,0.,1.)*ao;
@@ -173,13 +179,14 @@ if(cc>0.){float f=.04+.96*pow(1.-nv,5.);vec3 rc=textureLod(uEnv,R,.15).rgb;Lo=Lo
 if(gli>0.)Lo+=gli*(uSunC*max(ndl,0.)*sh*.55+lampL(vP,Ng)*1.6+headL(vP,N)*1.2);
 #endif
 if(gM>0.){vec3 Rg=normalize(R);float f=gF+(1.-gF)*pow(1.-nv,5.);vec3 rr=textureLod(uEnv,Rg,.3).rgb;float sg=sh>0.&&ndl>0.?min(dgx(nh,.02),160.)*.03*sh:0.;Lo=mix(Lo,gC*(1.-f)+rr*f*mix(.45,1.,so)+uSunC*sg,gM);}
+#endif
 Lo+=em;
 #ifdef WETTABLE
 if(wet>0.&&uPass<.5){float f=.02+.98*pow(1.-max(dot(Ng,V),0.),5.);vec3 rc;if(uReflK>.5){vec3 pp=vP;if(uMirS>.5)pp.y=2.*uMirY-vP.y;vec4 q=uReflM*vec4(pp,1.),r4;vec2 u=q.xy/q.w+N.xz*vec2(.05,.10);float sp=ro*.10+.004,l=ro*6.;r4=textureLod(uRefl,u,l*.6)*.34;r4+=textureLod(uRefl,u+vec2(0.,sp),l)*.22+textureLod(uRefl,u-vec2(0.,sp),l)*.22+textureLod(uRefl,u+vec2(0.,sp*2.4),l+.6)*.11+textureLod(uRefl,u-vec2(0.,sp*2.4),l+.6)*.11;rc=r4.rgb;if(uMirS>.5)rc+=max(1.-r4.a,0.)*textureLod(uEnv,normalize(vec3(R.x,abs(R.y)+.02,R.z)),ro*5.).rgb;}
 else rc=textureLod(uEnv,normalize(vec3(R.x,abs(R.y)+.02,R.z)),ro*5.).rgb;Lo=Lo*(1.-f*wet)+rc*f*wet;}
 #endif
 if(!(Lo.x>=0.&&Lo.y>=0.&&Lo.z>=0.))Lo=vec3(0.);
-gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),1.);}`;
+gl_FragColor=vec4(fogIt(min(Lo,vec3(60.)),vP,D,V),oA);}`;
 /* 細かいざらつき（コンクリートなど、単色の物にも質感をつける） */
 const DETAIL=`vec3 an=abs(Ng);vec2 du=an.y>.6?vP.xz:an.x>an.z?vP.zy:vP.xy;float d1=texture2D(uDet,du*.55).r,d2=texture2D(uNoise,du*.021).r,d3=texture2D(uNoise,vec2(du.x*.9,du.y*.05)).r;
 alb*=(.62+.76*d1)*(.80+.4*d2)*(an.y>.6?1.:.90+.2*d3);ro=clamp(.72+.3*d1,.3,1.);`;
@@ -262,7 +269,12 @@ else if(id==4.){ro=.18;me=1.;}
 else if(id==5.){ro=.5;}
 else if(id==6.){ro=.08;cc=1.;em=vC*vE*mix(.35,7.,max(uNight,.0));}
 else{ro=.6;em=vC*vE*mix(.2,5.,uNight);}`,
-leaf:`if(vM>.5){vec4 A=texture2D(tA,vU);if(A.a<.42)discard;alb=g2l(A.rgb)*vC*1.25;ro=.62;trans=.85;ao=vE;spK=.45;N=normalize(Ng+(A.rgb-.35)*.25);}
+leaf:`if(vM>.5){vec4 A=texture2D(tA,vU);vec2 ux=dFdx(vU),uy=dFdy(vU);float ld=max(0.,.5*log2(max(dot(ux,ux),dot(uy,uy))*1048576.+1e-6)),al=A.a*(1.+ld*.17);vec3 px=dFdx(vP),py=dFdy(vP);al*=smoothstep(.06,.34,abs(dot(normalize(cross(px,py)),V)));   // 真横から見た札は消す
+if(uA2C>.5&&uPass<.5){al=clamp((al-.42)/max(fwidth(al)*.8,.02)+.5,0.,1.);if(al<.06)discard;oA=al;}else if(al<.45)discard;
+alb=g2l(A.rgb)*vC;ro=.6;trans=.9;ao=vE;spK=.16;
+vec2 nt=(texture2D(tB,vU).rg*2.-1.)*(1.-smoothstep(1.5,4.5,ld)*.7);float dt=sign(ux.x*uy.y-uy.x*ux.y);vec3 Tt=(px*uy.y-py*ux.y)*dt,Bt=(py*ux.x-px*uy.x)*dt;
+N=normalize(Ng*.8+(Tt/max(length(Tt),1e-9)*nt.x+Bt/max(length(Bt),1e-9)*nt.y)*.85);}
+else if(vE>.5){vec3 b=texture2D(tC,vU).rgb;float h=dot(b,vec3(.33));vec3 px=dFdx(vP),py=dFdy(vP),r1=cross(py,Ng),r2=cross(Ng,px);float dt=dot(px,r1);N=normalize(abs(dt)*Ng-sign(dt)*(dFdx(h)*r1+dFdy(h)*r2)*.05*exp(-D*.06)+Ng*1e-9);alb=g2l(b)*vC*1.05;ro=.9;ao=mix(.55,1.,vC.g);spK=.4;}
 else{float d=texture2D(uDet,vec2(atan(vL.z,vL.x)*.8,vL.y*.7)).r;alb*=.5+.95*d;ro=.95;ao=.8;}`,
 /* 兵士と銃：vM=1服 2装備 3黒い布 4かたいプラスチック 5ゴーグル 6肌 7金属。vF=消えていく進み */
 gear:`float id=floor(vM+.5),d1=texture2D(uDet,vec2(vL.x+vL.z*.7,vL.y+vL.z*.2)*2.6).r;
@@ -339,7 +351,7 @@ m=modelMatrix*instanceMatrix;
 #endif
 gl_Position=projectionMatrix*viewMatrix*m*vec4(p,1.);}`;
   depthM=new T.ShaderMaterial({vertexShader:dv(0),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
-  depthLeaf=new T.ShaderMaterial({uniforms:{t:{value:leafT}},vertexShader:dv(0),fragmentShader:'uniform sampler2D t;varying vec2 q;varying float k;void main(){if(k>.5&&texture2D(t,q).a<.42)discard;gl_FragColor=vec4(1.);}',side:T.DoubleSide});
+  depthLeaf=new T.ShaderMaterial({uniforms:{t:{value:leafT}},vertexShader:dv(0),fragmentShader:'uniform sampler2D t;varying vec2 q;varying float k;void main(){if(k>.5&&texture2D(t,q).a<.14+.42*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   depthFig=u=>new T.ShaderMaterial({uniforms:u,vertexShader:'attribute vec3 aB;attribute float iId;uniform highp sampler2D tBone;vec4 bn(float i){return texture2D(tBone,vec2((i+.5)/48.,(iId+.5)/24.));}void main(){float a=aB.x*3.,b=aB.y*3.;vec4 q=vec4(position,1.);vec3 p=vec3(dot(mix(bn(a),bn(b),aB.z),q),dot(mix(bn(a+1.),bn(b+1.),aB.z),q),dot(mix(bn(a+2.),bn(b+2.),aB.z),q));gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   depthPed=pedU=>new T.ShaderMaterial({uniforms:pedU,vertexShader:dv(1),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   shRTs=makeDepthRT(GQ.shadow,GQ.shadow);shRTb=makeDepthRT(GQ.shadow,GQ.shadow);shRTd=makeDepthRT(GQ.dyn,GQ.dyn);topRT=makeDepthRT(512,512);topRT.depthTexture.minFilter=topRT.depthTexture.magFilter=T.NearestFilter;
@@ -421,7 +433,7 @@ function sizePost(w,h){w=max(2,w|0);h=max(2,h|0);if(w===pw&&h===ph&&mainRT&&main
   const o={type:T.HalfFloatType,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false,stencilBuffer:false,depthBuffer:true};const mk=n=>{const t=n>1&&T.WebGLMultisampleRenderTarget?new T.WebGLMultisampleRenderTarget(w,h,o):new T.WebGLRenderTarget(w,h,o);if(n>1)t.samples=n;t.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);return t};
   // 機種によって使えるなめらかさ（MSAA）が違うので、確かめてから使う
   const gl=renderer.getContext();if(msMax<0){let a=null;try{a=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)}catch(e){}msMax=a&&a.length?max(...a):0}
-  let ns=min(GQ.msaa,msMax);mainRT=mk(ns);if(ns>1){renderer.setRenderTarget(mainRT);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){mainRT.dispose();msMax=0;mainRT=mk(0)}renderer.setRenderTarget(null)}mainRT.q=JSON.stringify(GQ);
+  let ns=min(GQ.msaa,msMax);mainRT=mk(ns);if(ns>1){renderer.setRenderTarget(mainRT);if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){mainRT.dispose();msMax=0;mainRT=mk(0)}renderer.setRenderTarget(null)}mainRT.q=JSON.stringify(GQ);U.uA2C.value=mainRT.samples>1?1:0;
   const hw=max(2,w>>1),hh=max(2,h>>1),b={type:T.UnsignedByteType};aoRT=RT(hw,hh,{type:T.HalfFloatType});aoRT2=RT(hw,hh,{type:T.HalfFloatType});ldrRT=RT(w,h,b);reflRT=GQ.refl?RT(max(2,w*GQ.refl|0),max(2,h*GQ.refl|0),{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthBuffer:true}):null;U.uRefl.value=reflRT?reflRT.texture:null;U.uReflK.value=reflRT?1:0;
   bl=[];let x=hw,y=hh;for(let i=0;i<6&&min(x,y)>6;i++){bl.push(RT(x,y));bl[bl.length-1].u=RT(x,y);x>>=1;y>>=1}
   const F=pm.fin.defines||(pm.fin.defines={});delete F.AO;delete F.BLOOM;if(GQ.ao)F.AO=1;if(GQ.bloom)F.BLOOM=1;pm.fin.needsUpdate=true}

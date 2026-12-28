@@ -112,7 +112,7 @@ function bund(z,w,h,st,tint){const d=17,xf=547.4,x=xf-d/2,r=PI/2,D=d/2,W=w/2,nb=
   if(st===2){let y=h+1.4;for(const[k,hh]of[[.72,4.2],[.46,4.4],[.22,4.6]]){bx(0,0,y,w*k,hh,d*k+1,st1,.36);for(let i=0;i<5;i++)bx((i/4-.5)*w*k*.92,(d*k+1)/2+.12,y,.5,hh+.5,.3,st2,.6);y+=hh}for(let i=0;i<7;i++)bx((i/6-.5)*w*.8,D+.3,5.6,.62,h-6.4,.5,st1,.24);const c=P(0,0,0);L.cyl(c[0],y,c[2],.3,.06,9,lin('#b9b2a2'),6);glow(c[0],y+9.4,c[2],5,'#ff3322');glow(c[0],h+8,c[2],20,'#ffc983')}
   if(st===3){const y=h+1.6;for(const s of[-1,1]){const a=P(-6.2*s,s*(D-1),y),b=P(6.2*s,s*(D-1),y),c=P(0,s*(D-1),y+3.4);S.tri(a,b,c,st1,.3)}S.quad(P(-6.2,-D+1,y),P(-6.2,D-1,y),P(0,D-1,y+3.4),P(0,-D+1,y+3.4),st2);S.quad(P(6.2,D-1,y),P(6.2,-D+1,y),P(0,-D+1,y+3.4),P(0,D-1,y+3.4),st2);for(const s of[-1,1]){const c=P(s*(W-2.6),D-2.6,0);L.cyl(c[0],h+1.4,c[2],2.1,2.1,3.6,st1,12,{e:.45});L.cyl(c[0],h+5,c[2],2.4,.1,3.6,gr,12,{e:.3})}}
   return P}
-function planterS(x,z,w,d,h=.55){B('solid',x,z).box(x,0,z,w,h+.17,d,0,lin('#a9a397'));B('hedge',x,z).box(x,h+.1,z,w-.2,.42,d-.2,0,lin('#86a552'));solid(x,z,w,d)}
+function planterS(x,z,w,d,h=.55){B('solid',x,z).box(x,0,z,w,h+.17,d,0,lin('#a9a397'));B('hedge',x,z).box(x,h+.1,z,w-.2,.42,d-.2,0,lin('#86a552'));w>d?fringe(x-w/2+.1,z,x+w/2-.1,z,h+.52,d-.2):fringe(x,z-d/2+.1,x,z+d/2-.1,h+.52,w-.2);solid(x,z,w,d)}
 const GZ=[200,280,360,440,520],crossZ=(z,m)=>GZ.some(q=>abs(z-q)<m);
 function riverside(){let i=0;const G=['#7aa552','#8aac55','#6d9a4a'];
   for(const[a,b]of[[207.4,272.4],[287.6,347.6],[372.6,426.4],[453.6,512.6]]){let z=a;const W=(b-a-1.6)/3;for(let j=0;j<3;j++,i++){bund(z+W/2,W,[25,21,29,24,22,27,23,26,20,28,24,22][i],[2,0,3,1,3,0,2,3,1,0,3,2][i],pick(['#fff','#f7ead2','#efe4d2','#f3e3cf']));z+=W+.8}}

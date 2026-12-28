@@ -178,9 +178,9 @@ function london(){OLD=1;cur='L';const t=TOWN.L,stone='#d6caac';
     for(let i=0;i<8;i++)glow(-322+i*8,5,-129,9,'#ffbf6a')}
   // 円形交差点の中央
   {const g=B('solid',...RC);
-    g.cyl(RC[0],0,RC[1],12.2,12.1,.2,lin('#cfc8b8'),32);g.cyl(RC[0],.2,RC[1],11.6,11.6,.04,[.075,.115,.035],32);
+    g.cyl(RC[0],0,RC[1],12.2,12.1,.2,lin('#cfc8b8'),32);B('soilL',...RC).flat(Array.from({length:32},(_,i)=>[RC[0]+cos(i/32*TAU)*11.6,RC[1]+sin(i/32*TAU)*11.6]),.24,[1,1,1]);
     g.cyl(RC[0],0,RC[1],6,6,.7,lin('#c9c0ac'),20);g.cyl(RC[0],.7,RC[1],5.4,5.4,.05,lin('#16323a'),20);g.cyl(RC[0],0,RC[1],2.2,1.8,3.2,lin('#d8cfba'),8);g.cyl(RC[0],3.2,RC[1],.8,.62,13,lin('#e3dac4'),14,{e:.25});g.box(RC[0],16.2,RC[1],2,.6,2,0,lin('#d8cfba'));g.ball(RC[0],17.8,RC[1],1.1,lin('#7ba08c'),.3);g.cyl(RC[0],18.8,RC[1],.35,.02,2.4,lin('#7ba08c'),6);
-    for(const r of[0,PI/4])solid(...RC,16,16,r);for(let i=0;i<8;i++){const a=i*PI/4+.2,x=RC[0]+cos(a)*9,z=RC[1]+sin(a)*9;for(let j=0;j<5;j++)B('prop',x,z).ball(x+rr(-1,1),.35,z+rr(-1,1),.42,lin(pick(['#a5303f','#b8902f','#b0607f','#4a6b30'])),0,.7,0)}}
+    for(const r of[0,PI/4])solid(...RC,16,16,r);for(let i=0;i<8;i++){const a=i*PI/4+.2,x=RC[0]+cos(a)*9,z=RC[1]+sin(a)*9;for(let j=0;j<5;j++)flowerAt(x+rr(-1,1),.35,z+rr(-1,1),.52,pick(['#a5303f','#b8902f','#b0607f','#4a6b30']))}}
   const FC=['brick','brick','stock','stock','stucco'];let run=null,left=0;
   const terr=o=>{const P=bld(o),S=B('solid',o.x,o.z),p=B('prop',o.x,o.z),{w,d,h,r}=o,slate=lin(pick(['#4b5259','#565a5e','#5d5550']));
     gable(S,P,w,d,h,3.1,slate,.15,lin(o.fac==='brick'?'#8e4634':o.fac==='stock'?'#b0945c':'#ddd3bd'));
