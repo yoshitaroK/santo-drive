@@ -60,8 +60,8 @@ vec4 regUV(vec3 p,vec3 n){vec2 u=(p.xz+n.xz*1.1-uReg.xy)*uReg.z+.5;float in_=ste
 float skyVis(vec3 p,vec3 n){vec4 u=regUV(p,n);vec4 a=texture2D(uVis,u.xy);float y=max(p.y,0.);float r=y<4.?mix(a.x,a.y,y*.25):y<12.?mix(a.y,a.z,(y-4.)*.125):y<28.?mix(a.z,a.w,(y-12.)*.0625):mix(a.w,1.,clamp((y-28.)/30.,0.,1.));return mix(1.,max(r,.04),u.z);}
 vec3 lampL(vec3 p,vec3 n){if(uNight<.02)return vec3(0.);vec4 u=regUV(p,n*1.3);vec3 l=texture2D(uLamp,u.xy).rgb*u.z;float y=max(p.y,0.);float f=n.y>.5?exp(-y*.10):(.62+.25*smoothstep(0.,3.5,y))*exp(-max(y-3.5,0.)*.13);if(n.y<-.5)f*=.35;return l*f*uNight;}
 vec3 headL(vec3 p,vec3 n){if(uHead<.02)return vec3(0.);vec2 d=p.xz-uCar.xz;float a=dot(d,uDir),b=d.x*uDir.y-d.y*uDir.x;float ab=abs(b);
-float h=smoothstep(1.4,5.5,a)/(1.+a*a*.0042)*(1.-smoothstep(.14,.46,ab/(a+3.)))*(1.-smoothstep(.9,3.4+a*.02,p.y));float sp=.72+.5*exp(-pow((ab-a*.055-.55)*1.1,2.)*.6);
-vec3 L=normalize(vec3(-uDir.x,.05,-uDir.y));float nl=n.y>.7?.55:max(dot(n,L),0.)*1.25;return vec3(1.,.93,.82)*h*sp*nl*uHead*9.;}
+float h=smoothstep(1.4,5.5,a)/(1.+a*a*.0018)*(1.-smoothstep(.14,.46,ab/(a+3.)))*(1.-smoothstep(.9,3.4+a*.02,p.y));float sp=.72+.5*exp(-pow((ab-a*.055-.55)*1.1,2.)*.6);
+vec3 L=normalize(vec3(-uDir.x,.05,-uDir.y));float nl=n.y>.7?.55:max(dot(n,L),0.)*1.25;return vec3(1.,.93,.82)*h*sp*nl*uHead*15.;}
 vec3 fogIt(vec3 c,vec3 p,float D,vec3 V){float y=cameraPosition.y,dy=p.y-y;float k=.012;float hf=exp(-max(y,0.)*k)*(abs(dy)>.01?(1.-exp(-dy*k))/(dy*k):1.);
 if(uMtn>0.)D*=1.+uMtn*smoothstep(430.,640.,p.x)*step(p.x,930.)*smoothstep(150.,200.,p.z)*mix(1.4,.7,uNight);   // 新潟風の平野から見た上海風のビルは、かすませる
 float f=1.-exp(-D*uFogD*clamp(hf,0.,1.4));float s=max(dot(-V,uSunD),0.);vec3 fc=mix(uFogC,uFogS,pow(s,6.)*.75+pow(s,40.)*.25);return mix(c,fc,f);}

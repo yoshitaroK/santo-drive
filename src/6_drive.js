@@ -5,7 +5,7 @@ let heroG,wheelsM=[],cockpit,steerM,gaugeM,needleV,needleR,rpmS=0;
 function makeHero(){heroG=new T.Group();const g=carShape('hero',{drv:4});
   const reg=m=>{m.layers.enable(1);m.layers.enable(2);dynCast.push(m);return m},body=reg(new T.Mesh(g.build(),M.car));heroG.add(body);heroG.body=body;
   for(const[s,z]of[[1,1.24],[-1,1.24],[1,-1.26],[-1,-1.26]]){const w=new Geo();wheelAt(w,0,0,0,.32,.215,s,CHR);const m=reg(new T.Mesh(w.build(),M.car));m.position.set(s*.735,.32,z);m.rotation.order='YXZ';heroG.add(m);wheelsM.push(m)}
-  const pl=new Geo();for(const[y,z,s]of[[.665,-1.868,1],[.40,1.940,-1]])pl.quad([s*.165,y,z],[-s*.165,y,z],[-s*.165,y+.165,z],[s*.165,y+.165,z],[1,1,1],SG.plate);
+  const pl=new Geo();for(const[y,z,s]of[[.665,-1.868,1],[.40,1.940,-1]])pl.quad([s*.165,y,z],[-s*.165,y,z],[-s*.165,y+.165,z],[s*.165,y+.165,z],[.26,.26,.26],SG.plate);
   const pm_=new T.Mesh(pl.build(),M.sign);body.add(pm_);
   // 運転席（右ハンドル）
   cockpit=new T.Group();const d=new Geo(),dk=lin('#3a3f46'),dk2=lin('#4d545d'),rd=lin('#e0452b');
