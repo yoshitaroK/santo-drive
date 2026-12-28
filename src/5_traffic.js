@@ -4,8 +4,8 @@ const PAL={sedan:['#e9ebec','#1f2328','#8d959c','#23406e','#8e1f24','#c8cdd1','#
 const MIX={T:['sedan','kei','kei','taxi','taxi','truck','sedan','coach','suv'],L:['sedan','cab','cab','bus','bus','sedan','truck','suv','sedan'],D:['suv','suv','sedan','sedan','sedan','coach','truck','taxi'],N:['kei','kei','ktruck','ktruck','kei','sedan','ktruck','truck'],S:['sedan','sedan','suv','taxis','taxis','taxis','busc','moto','moto2','moto','sedan'],B:['suv','truck','suv','ktruck','truck','suv','sedan']};
 const SIZE={hero:[3.9,1.7],sedan:[4.5,1.8],kei:[3.4,1.5],taxi:[4.4,1.7],cab:[4.5,1.8],suv:[4.8,2],truck:[5.4,1.9],bus:[9.6,2.5],coach:[10.4,2.5],ktruck:[3.4,1.48],taxis:[4.55,1.8],busc:[10.4,2.5],moto:[1.8,.8],moto2:[1.8,.8],tractor:[3.9,2],planter:[3.2,2.2]};
 const NC=46,NCAP=90,fleet={},fleetF={},fleetA={},cars=[];
-function makeFleet(){const one=(k,g,a)=>{const m=new T.InstancedMesh(g,M.car,NCAP);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NCAP*3).fill(1),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.count=0;if(a){m.layers.set(1);m.layers.enable(2);dynCast.push(m)}scene.add(m);return m};
-  for(const k of['sedan','kei','taxi','cab','suv','truck','bus','coach',...Object.keys(NEWCARS)]){const mk=()=>(NEWCARS[k]?NEWCARS[k]():k==='truck'?boxTruck():k==='bus'?bigBus(1):k==='coach'?bigBus(0):carGeo(CARS[k])).build();fleet[k]=one(k,mk());LO=1;const g=mk();LO=0;fleetF[k]=one(k,g);fleetA[k]=one(k,g,1)}
+function makeFleet(){const one=(k,g,a)=>{const m=new T.InstancedMesh(g,M.car,NCAP);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(NCAP*3).fill(1),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor.setUsage(T.DynamicDrawUsage);if(!a&&!LO){m.spin=new T.InstancedBufferAttribute(new Float32Array(NCAP),1).setUsage(T.DynamicDrawUsage);g.setAttribute('iSpin',m.spin)}m.frustumCulled=false;m.count=0;if(a){m.layers.set(1);m.layers.enable(2);dynCast.push(m)}scene.add(m);return m};
+  for(const k of['sedan','kei','taxi','cab','suv','truck','bus','coach',...Object.keys(NEWCARS)]){const mk=()=>(k==='taxis'?taxiS2():k.slice(0,4)==='moto'?newMoto(k):WH[k]?newCar(k):NEWCARS[k]?NEWCARS[k]():k==='truck'?boxTruck():k==='bus'?bigBus(1):k==='coach'?bigBus(0):carGeo(CARS[k])).build();fleet[k]=one(k,mk());LO=1;const g=mk();LO=0;fleetF[k]=one(k,g);fleetA[k]=one(k,g,1)}
   for(let i=0;i<NC;i++)cars.push({i,on:false});
   blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:blobTex(),color:0,transparent:true,opacity:.62,depthWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}),NC+61);blob.frustumCulled=false;blob.renderOrder=8;scene.add(blob)}
 const blobTex=()=>{const S=64,c=canvas(S,S),g=c.getContext('2d'),d=g.createImageData(S,S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=max(0,abs((x+.5)/S*2-1)-.52)/.48,v=max(0,abs((y+.5)/S*2-1)-.62)/.38,r=clamp(1-hypot(u,v),0,1);d.data[(y*S+x)*4+3]=255*r*r*(3-2*r)}g.putImageData(d,0,0);return new T.CanvasTexture(c)};
@@ -28,7 +28,7 @@ function chooseNext(c){const L=c.path,n=L.arm.n,k=sideE(L.e),opt=[];let W=0;
   let nx;if(!opt.length)nx=lane(L.e,-L.dir,0);else{let r=rnd()*W,a=opt[0][0];for(const o of opt){r-=o[1];if(r<=0){a=o[0];break}}const e=a.e,d=angDiff(a.ang,L.arm.ang+PI);let ln=0;if(e.w>=13&&!e.oneway)ln=abs(d)<.4&&L.e.w>=13?L.ln:d*k>0?1:0;nx=lane(e,a.end?-1:1,ln)}
   c.next=nx;c.turn=link(L,nx)}
 const q1={},q2={};
-const carCol=h=>{const c=lin(h),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>clamp(lerp(l,v,.92)*.82,.006,.78))};
+const carCol=h=>{const c=lin(h),l=c[0]*.3+c[1]*.6+c[2]*.1;return c.map(v=>clamp(lerp(l,v,.92)*.76,.006,.66))};
 function placeCar(c,minD,maxD){const cand=[];for(const e of edges){if(e.cls===1||e.r.nojam||e.ring||e.len<24)continue;const p=e.poly.at(e.len/2,q1),d=hypot(p.x-me.x,p.z-me.z);if(d<maxD+30)cand.push(e)}
   if(!cand.length){c.on=false;return}
   for(let t=0;t<12;t++){const e=pick(cand),L=lane(e,rnd()<.5?1:-1,e.w>=13?floor(rnd()*2):0);if(L.len<12)continue;const s=rr(4,L.len-6),p=L.at(s,q1),d=hypot(p.x-me.x,p.z-me.z);if(d<minD||d>maxD)continue;let ok=true;for(const o of cars)if(o.on&&o!==c&&hypot(o.x-p.x,o.z-p.z)<13){ok=false;break}if(!ok)continue;
@@ -58,9 +58,9 @@ function stepCars(dt){for(const n of nodes)if(n.sig){n.tm-=dt;if(n.tm<=0){if(n.s
     if(ride!=='car'||c.po)passMine(c,mine&&gap<9);if(c.pass)vt=min(vt,abs(c.pass-c.po)>.7?2.6:5);
     if(c.hit>0){c.hit-=dt;gap=0}
     vt=min(vt,sqrt(2*3.2*max(0,gap-1.2)));if(gap<1.3)vt=0;
-    c.v+=clamp(vt-c.v,-9*dt,2.6*dt);if(c.v<.05)c.v=0;
+    c.bk=vt<c.v-.35||c.v<.25?.3:(c.bk||0)-dt;c.v+=clamp(vt-c.v,-9*dt,2.6*dt);if(c.v<.05)c.v=0;
     if(c.v<.3){c.stuck+=dt;if(npc&&c.stuck>7&&sigOf(L.arm||{n:{}})!=='r')c.ghost=2.5}else c.stuck=0;c.ghost-=dt;
-    c.s+=c.v*dt;while(c.s>=c.path.len){c.s-=c.path.len;if(c.path.kind==='lane')c.path=c.turn;else{c.path=c.next;c.wait=0;chooseNext(c)}}
+    c.sp=((c.sp||0)+c.v*dt)%100;c.s+=c.v*dt;while(c.s>=c.path.len){c.s-=c.path.len;if(c.path.kind==='lane')c.path=c.turn;else{c.path=c.next;c.wait=0;chooseNext(c)}}
     // 前輪・後輪の2点から向きを出す
     const p=c.path.at(c.s,q1);let bx,bz;if(c.s>1.6){const b=c.path.at(c.s-1.6,q2);bx=b.x;bz=b.z}else{bx=c.x-c.dx*1.6;bz=c.z-c.dz*1.6}
     let dx=p.x-bx,dz=p.z-bz;const l=hypot(dx,dz);if(l>.2){const t=min(1,dt*9);dx=lerp(c.dx,dx/l,t);dz=lerp(c.dz,dz/l,t);const h=hypot(dx,dz)||1;c.dx=dx/h;c.dz=dz/h}{const g=(c.pass||0)-(c.po||0),o=c.off+(c.po=(c.po||0)+clamp(g,-dt*(.4+c.v*.55),dt*(.4+c.v*.55)));c.x=p.x-c.dz*o;c.z=p.z+c.dx*o}}}
@@ -70,19 +70,19 @@ function passMine(c,mine){const H=carAt,f=(H.x-c.x)*c.dx+(H.z-c.z)*c.dz;if(c.pas
   if(c.stuck<9)for(const o of cars)if(o.on&&o!==c&&o.v>1&&o.dx*c.dx+o.dz*c.dz<-.5){const a=(o.x-c.x)*c.dx+(o.z-c.z)*c.dz,b=(o.x-c.x)*-c.dz+(o.z-c.z)*c.dx;if(a>-2&&a<26&&abs(b)<7)return}
   c.pass=lat-k*(.95+c.wid/2+.45);if(abs(c.pass)<.3)c.pass=-k*.3}
 const mt=new T.Matrix4(),vw=V3();
-function drawCars(){let nb=0;{const H=ride==='car'?me:carAt;const no=ride==='ship'||ride==='fight';setBlob(nb++,H.x,H.z,H.fx,H.fz,no?0:2.7,no?0:5.1)}const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,...c.col)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
+function drawCars(){let nb=0;{const H=ride==='car'?me:carAt;const no=ride==='ship'||ride==='fight';setBlob(nb++,H.x,H.z,H.fx,H.fz,no?0:2.7,no?0:5.1)}const A3=[fleet,fleetF,fleetA];for(const F of A3)for(const k in F)F[k].count=0;const cp=camera.position;camera.getWorldDirection(vw);const put=c=>{const X=c.x-cp.x,Z=c.z-cp.z,d=hypot(X,Z),f=X*vw.x+Z*vw.z>-9;const y=c.y??.06,P=c.path,tn=!P?0:P.kind==='turn'?P.turn:P.len-c.s<34?c.turn.turn:0,bl=tn>.4?4:tn<-.4?2:0;mt.set(c.dz,0,c.dx,c.x,0,1,0,y,-c.dx,0,c.dz,c.z,0,0,0,1);for(const F of[f?(d<30?fleet:fleetF):null,f||d<44?fleetA:null]){if(!F)continue;const m=F[c.type];if(m.count>=NCAP)continue;const i=m.count++;m.setMatrixAt(i,mt);m.instanceColor.setXYZ(i,c.col[0]+(c.bk>0?2:0),c.col[1]+(c.path?2:0),c.col[2]+bl);if(m.spin)m.spin.setX(i,c.sp||0)}if(!(c.y<-.1))setBlob(nb++,c.x,c.z,c.dx,c.dz,c.wid*1.55,c.len*1.3)};for(const c of cars)if(c.on)put(c);
   for(const c of parked)if(nb<NC+60&&hypot(c.x-cp.x,c.z-cp.z)<150)put(c)
   blob.count=nb;blob.instanceMatrix.needsUpdate=true;
-  for(const F of A3)for(const k in F){const m=F[k];m.visible=m.userData.on=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}}
+  for(const F of A3)for(const k in F){const m=F[k];m.visible=m.userData.on=m.count>0;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true;if(m.spin)m.spin.needsUpdate=true}}
 
 /* 歩行者 */
 const NP=60,peds=[];let pedM=[];
 /* 歩く人：CC0の人体データから作った歩行アニメーション（頂点の位置を画像にして送る） */
 function makePeds(){const D=window.PEDS;for(let i=0;i<NP;i++)peds.push({i,on:false,ph:rnd()*6,h:rr(.95,1.05),j:rr(-.6,.6),ox:0,oz:0,y:.17,kd:D?i%D.k.length:0});if(!D)return;
-  const bin=atob(D.data),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const dv=new DataView(u8.buffer);let o=0;
-  D.k.forEach((K,kd)=>{const{v,t,f}=K,P=new Float32Array(v*f*4),N=new Float32Array(v*f*4),uv=new Float32Array(v*2),I=new Uint16Array(t*3),id=new Float32Array(v);
-    for(let i=0;i<t*3;i++,o+=2)I[i]=dv.getUint16(o,true);for(let i=0;i<v*2;i++,o+=2)uv[i]=dv.getUint16(o,true)/65535;for(let i=0;i<v;i++)id[i]=i;const w=K.w,W=new Uint16Array(v);for(let i=0;i<v;i++,o+=2)W[i]=dv.getUint16(o,true);
-    const raw=new Int16Array(w*f*3);for(let i=0;i<w*f*3;i++,o+=2)raw[i]=dv.getInt16(o,true);
+  const rd=new Rd(unpack(D.data,D.size));
+  D.k.forEach((K,kd)=>{const{v,t,f,w}=K,P=new Float32Array(v*f*4),N=new Float32Array(v*f*4),uv=new Float32Array(v*2),I=rd.ix(t*3),W=rd.ix(v),id=new Float32Array(v),raw=new Int16Array(w*f*3);
+    for(let j=0;j<2;j++){const a=rd.d16(v);for(let i=0;i<v;i++)uv[i*2+j]=a[i]/16383}for(let i=0;i<v;i++)id[i]=i;
+    for(let k=0;k<f;k++)for(let j=0;j<3;j++){const a=rd.d16(w);for(let i=0;i<w;i++){const q=(k*w+i)*3+j,u=w*3;raw[q]=a[i]+(k>1?2*raw[q-u]-raw[q-2*u]:k?raw[q-u]:0)}}   // 前の2コマから先を読んだずれ
     for(let k=0;k<f;k++){const n=new Float32Array(w*3),R=(i,j)=>raw[(k*w+i)*3+j]/16000;for(let i=0;i<t;i++){const a=W[I[i*3]],b=W[I[i*3+1]],c=W[I[i*3+2]],ux=R(b,0)-R(a,0),uy=R(b,1)-R(a,1),uz=R(b,2)-R(a,2),vx=R(c,0)-R(a,0),vy=R(c,1)-R(a,1),vz=R(c,2)-R(a,2),x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;for(const q of[a,b,c]){n[q*3]+=x;n[q*3+1]+=y;n[q*3+2]+=z}}
       for(let i=0;i<v;i++){const q=W[i],l=hypot(n[q*3],n[q*3+1],n[q*3+2])||1,e=(k*v+i)*4;for(let j=0;j<3;j++){P[e+j]=R(q,j);N[e+j]=n[q*3+j]/l}P[e+3]=N[e+3]=1}}
     const dt=a=>{const x=new T.DataTexture(a,v,f,T.RGBAFormat,T.FloatType);x.minFilter=x.magFilter=T.NearestFilter;x.generateMipmaps=false;x.needsUpdate=true;return x},g=new T.BufferGeometry();

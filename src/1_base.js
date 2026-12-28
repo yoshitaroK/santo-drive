@@ -31,6 +31,23 @@ function smooth(pts,step=5){                          // なめらかな曲線�
   return c.getSpacedPoints(max(2,round(c.getLength()/step))).map(v=>[v.x,v.z])}
 
 /* 形をためて最後に1つのメッシュにする（描画回数を減らす） */
+/* ---------- しまってある形のデータを元に戻す（しまう側は dev/make-assets/packz.py） ---------- */
+/* zlib と同じ方式で縮めたものを広げる。s=縮んだもの n=元の大きさ */
+function inflate(s,n){const o=new Uint8Array(n);let i=2,p=0,b=0,k=0,end=0;const bit=c=>{while(k<c){b|=s[i++]<<k;k+=8}const v=b&(1<<c)-1;b>>>=c;k-=c;return v},
+  tree=L=>{let m=1,c=0;for(const l of L)m=max(m,l);const t=new Uint16Array(1<<m);for(let l=1;l<=m;l++){for(let q=0;q<L.length;q++)if(L[q]===l){let r=0;for(let j=0;j<l;j++)r|=(c>>j&1)<<l-1-j;for(;r<1<<m;r+=1<<l)t[r]=q<<4|l;c++}c<<=1}return{t,m}},
+  sym=h=>{while(k<h.m){b|=s[i++]<<k;k+=8}const e=h.t[b&(1<<h.m)-1];b>>>=e&15;k-=e&15;return e>>4},rep=(v,c)=>new Array(c).fill(v);
+  while(!end){end=bit(1);const ty=bit(2);if(!ty){i-=k>>3;b=k=0;const l=s[i]|s[i+1]<<8;i+=4;o.set(s.subarray(i,i+l),p);p+=l;i+=l;continue}let A,B;
+    if(ty===1){A=tree([...rep(8,144),...rep(9,112),...rep(7,24),...rep(8,8)]);B=tree(rep(5,30))}
+    else{const a=bit(5)+257,d=bit(5)+1,c=bit(4)+4,q=rep(0,19),L=[];for(let j=0;j<c;j++)q[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][j]]=bit(3);const h=tree(q);while(L.length<a+d){const v=sym(h);if(v<16)L.push(v);else L.push(...(v===16?rep(L[L.length-1],3+bit(2)):rep(0,v===17?3+bit(3):11+bit(7))))}A=tree(L.slice(0,a));B=tree(L.slice(a))}
+    for(;;){const v=sym(A);if(v<256){o[p++]=v;continue}if(v===256)break;const e=v<265||v>284?0:(v-261)>>2,l=v>284?258:v<265?v-254:(4+(v-261&3)<<e)+3+bit(e),d=sym(B),f=d<4?0:(d-2)>>1,q=d<4?d+1:(2+(d&1)<<f)+1+bit(f);for(let j=0;j<l;j++,p++)o[p]=o[p-q]}}
+  return o}
+const unpack=(b64,n)=>{const q=atob(b64),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);return inflate(u,n)};
+/* 広げたものから数の列を順に読む。d16=前の値との差で入っている数 ix=三角形の番号 */
+class Rd{constructor(u,o=0){this.u=u;this.o=o}
+  u8(n){return this.u.subarray(this.o,this.o+=n)}
+  u16(n){const l=this.u8(n),h=this.u8(n),r=new Uint16Array(n);for(let i=0;i<n;i++)r[i]=l[i]|h[i]<<8;return r}
+  d16(n,v=0){const z=this.u16(n),r=new Int16Array(n);for(let i=0;i<n;i++)r[i]=v+=z[i]>>1^-(z[i]&1);return r}
+  ix(n){const z=this.u16(n);let h=0;for(let i=0;i<n;i++){const v=z[i];z[i]=h-v;if(!v)h++}return z}}
 class Geo{
   constructor(){this.P=[];this.N=[];this.C=[];this.U=[];this.E=[];this.M=[];this.I=[];this.n=0}
   v(x,y,z,a,b,c,u,w,k,e,m){this.P.push(x,y,z);this.N.push(a,b,c);this.C.push(k[0],k[1],k[2]);this.U.push(u,w);this.E.push(e||0);this.M.push(m||0);return this.n++}

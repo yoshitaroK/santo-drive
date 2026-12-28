@@ -6,7 +6,7 @@
    アドレスの後ろに ?snow=1（雪）か ?snow=0（雪なし）を付けると、日にちに関係なく試せる。降る粒と空は 7a_snow.js */
 const SNOW_END=0,SNOWQ=(/[?&]snow=([01])/.exec(location.search)||[])[1],SNOW=SNOWQ?SNOWQ==='1':Date.now()<SNOW_END,SDEF=SNOW?'#define SNOW\n':'';
 const V2=(x=0,y=0)=>new T.Vector2(x,y),V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),V4=(x=0,y=0,z=0,w=0)=>new T.Vector4(x,y,z,w);
-const U={uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0},uGlow:{value:new T.Color(1,.7,.4)},uTime:{value:0},
+const U={uHero:{value:V2()},uNight:{value:0},uCar:{value:V3()},uDir:{value:V2(0,1)},uHead:{value:0},uGlow:{value:new T.Color(1,.7,.4)},uTime:{value:0},
   uSunD:{value:V3(0,1,0)},uSunC:{value:V3(1,1,1)},uSH:{value:Array.from({length:9},()=>V3())},uBnc:{value:V3()},
   uEnv:{value:null},uEnvK:{value:1},uShS:{value:null},uShSM:{value:new T.Matrix4()},uShD:{value:null},uShDM:{value:new T.Matrix4()},uShT:{value:V4()},
   uVis:{value:null},uLamp:{value:null},uReg:{value:V4(0,0,1/400,0)},uRefl:{value:null},uReflM:{value:new T.Matrix4()},uReflK:{value:0},
@@ -78,6 +78,9 @@ uniform sampler2D tC;
 uniform float uTime;
 #endif
 attribute float aEm,aTint;varying vec3 vP,vN,vC;varying vec2 vU;varying float vE,vM;varying vec3 vL;
+#ifdef CAR
+varying vec3 vLD;attribute float iSpin;
+#endif
 #ifdef LEAF
 uniform float uTime;varying float vSd;
 #endif
@@ -115,9 +118,22 @@ vL=p;
 vL=position;
 #endif
 vP=w.xyz;vN=mat3(m)*n;vC=color;vE=aEm;vM=aTint;vU=uv;
+#ifdef CAR
+{vec3 d=w.xyz-cameraPosition;vLD=vec3(dot(m[0].xyz,d),dot(m[1].xyz,d),dot(m[2].xyz,d));}   // 車から見た視線の向き
+#endif
+#ifdef CAR
+if(aTint>8.5){float a=iSpin*3.1*(p.x>0.?1.:-1.);vec4 R=aTint>9.2?RIMS:RIMA;vec2 q=(uv-R.xy)/R.zw;vU=R.xy+vec2(q.x*cos(a)-q.y*sin(a),q.x*sin(a)+q.y*cos(a))*R.zw;}   // ホイールの絵を回す
+#endif
 #ifdef USE_INSTANCING_COLOR
 #ifndef LEAF
+#ifdef CAR
+/* 色の数字に、1台ごとの合図をまぜてある。赤+2=ブレーキ 緑+2=運転する人がいる 青+2=左 +4=右のウインカー */
+vec3 ic=instanceColor;float f1=step(1.5,ic.r),f2=step(1.5,ic.g),f3=floor(ic.b*.5+.01);if(ic.b<1.5)f3=0.;ic-=2.*vec3(f1,f2,f3);
+if(aTint>.5&&aTint<1.5){if(aEm<.5||aTint>1.1)vC*=ic;}else if(aTint>1.5&&aTint<2.5&&aEm>.5)vE=aEm+f2;else if(aTint>7.5&&aTint<8.5)vE=aEm+10.*f1+((f3>1.5&&p.x<0.)||(f3>.5&&f3<1.5&&p.x>0.)?20.:0.)+40.*(1.-f2);
+else if(aTint>5.5&&aTint<6.5)vE=aEm*f2*(1.+f1*6.*step(p.z,0.)*step(4.*color.g,color.r));   // 箱型の車の灯火
+#else
 if(aTint>.5&&aTint<1.5)vC*=instanceColor;
+#endif
 #ifdef FIG
 if(aTint>1.5&&aTint<2.5)vC*=mix(vec3(.105,.098,.078),instanceColor,.16)*.62+.006;
 #endif
@@ -134,6 +150,26 @@ varying float vSd;
 #endif
 #ifdef FIG
 varying float vF;
+#endif
+#ifdef CAR
+varying vec3 vLD;uniform vec2 uHero;   // 自分の車：(人が乗っているか, ブレーキ)
+/* 車の窓の中：いす・運転する人・お客さんを、視線と箱・だ円の交わりで出す。何も当たらなければ、反対の窓の向こうの景色 */
+void bxI(vec3 p,vec3 i,vec3 c,vec3 h,vec3 k,inout float T,inout vec3 C){vec3 a=(c-p)*i,b=abs(h*i),n=a-b,f=a+b;float u=max(n.x,max(n.y,n.z)),w=min(f.x,min(f.y,f.z));if(u<w&&u>0.&&u<T){T=u;C=k*(u==n.y?1.7:u==n.x?.75:1.);}}
+bool elI(vec3 p,vec3 d,vec3 c,vec3 h,inout float T,out vec3 n){vec3 o=(p-c)/h,v=d/h;float a=dot(v,v),b=dot(o,v),q=b*b-a*(dot(o,o)-1.);if(q<=0.)return false;float u=(-b-sqrt(q))/a;if(u<=0.||u>=T)return false;T=u;n=o+v*u;return true;}
+void man(vec3 p,vec3 d,vec3 c,vec3 sh,vec3 sk,inout float T,inout vec3 C){vec3 n;if(elI(p,d,c,vec3(.083,.118,.100),T,n))C=(n.y>.42||n.z<-.18?vec3(.020,.016,.013):sk)*(.75+.45*n.y);if(elI(p,d,c-vec3(0.,.40,.05),vec3(.225,.31,.145),T,n))C=sh*(.75+.5*n.y);}
+/* K=(窓の下の高さ,天井の高さ,中の半分の幅) Z=(前のいす,後ろのいす) か、バスなら (いちばん後ろ,いちばん前) */
+vec3 cabin(vec3 p,vec3 d,vec3 W,vec3 Lw,vec3 K,vec2 Z,float ty){
+vec3 s=vec3(d.x<0.?-1.:1.,d.y<0.?-1.:1.,d.z<0.?-1.:1.);d=s*max(abs(d),1e-4);vec3 i=1./d;bool bus=ty>4.5;float dr=bus?ty-5.:ty-1.;if(bus)Lw=Lw*1.3+vec3(1.,.93,.80)*uNight*dr*.55;
+vec3 b=vec3(s.x*K.z,d.y<0.?K.x-(bus?1.:.70):K.y-.03,bus?(d.z<0.?Z.x:Z.y+(K.x>2.4?.5:1.55)):(d.z<0.?Z.y-.80:Z.x+1.15)),t3=max((b-p)*i,0.);float T=min(t3.x,min(t3.y,t3.z));vec3 q=p+d*T,c;
+if(t3.y<=T)c=(d.y>0.?vec3(bus?.42:.11):vec3(bus?.05:.008))*Lw;else{float w=smoothstep(K.x,K.x+.02,q.y)*(1.-smoothstep(K.y-.09,K.y-.07,q.y));if(t3.x<=T)w*=bus?smoothstep(.03,.045,abs(fract(q.z/1.64+.5)-.5)*1.64):smoothstep(.040,.055,abs(q.z-Z.x+.16));c=mix(vec3(bus?.16:.02)*Lw,textureLod(uEnv,W,1.2).rgb*.60,w);}
+vec3 C=vec3(0.);float T0=T;
+if(bus){float k0=floor((p.z-Z.x)/.84);for(int j=0;j<4;j++){float k=k0+(d.z>0.?float(j):-float(j)),z=Z.x+(k+.35)*.84;if(z<Z.x||z>Z.y-.3)continue;for(float x=-1.;x<2.;x+=2.){float h=h21(vec2(k*3.7+floor(K.x*4.+.5)*9.,x*5.1));vec3 e=vec3(x*K.z*.60,K.x-.36,z);bxI(p,i,e,vec3(K.z*.34,.48,.05),vec3(.030,.055,.13),T,C);if(h<.42*dr)man(p,d,vec3(x*K.z*(h<.2?.44:.76),K.x+.23,z+.17),vec3(.05+h*.9,.07+.5*fract(h*7.),.05+.8*fract(h*13.))*.45,vec3(.30,.19,.13),T,C);}}
+if(K.x<2.4){bxI(p,i,vec3(-K.z*.52,K.x-.30,Z.y+.42),vec3(.24,.42,.06),vec3(.05),T,C);if(dr>.5)man(p,d,vec3(-K.z*.52,K.x+.26,Z.y+.60),vec3(.05,.07,.12),vec3(.30,.19,.13),T,C);}}
+else{float x=K.z*.50;vec3 u=vec3(.050,.048,.045);
+for(float y=-1.;y<2.;y+=2.){bxI(p,i,vec3(y*x,K.x-.26,Z.x),vec3(.235,.36,.070),u,T,C);bxI(p,i,vec3(y*x,K.x+.155,Z.x-.01),vec3(.12,.075,.042),u,T,C);if(Z.x-Z.y>.3)bxI(p,i,vec3(y*x,K.x+.09,Z.y),vec3(.11,.055,.04),u*.85,T,C);}
+if(Z.x-Z.y>.3)bxI(p,i,vec3(0.,K.x-.36,Z.y),vec3(K.z*.86,.41,.09),u*.85,T,C);bxI(p,i,vec3(0.,K.x-.14,Z.x+.98),vec3(K.z,.11,.20),vec3(.018),T,C);
+if(dr>.5)man(p,d,vec3(-x,K.x+.20,Z.x+.15),vec3(.07,.09,.13),vec3(.30,.19,.13),T,C);}
+return T<T0?C*Lw:c;}
 #endif
 void main(){vec3 Ng=normalize(vN),V=cameraPosition-vP;float D=length(V);V/=D;
 #ifdef TWOSIDE
@@ -272,13 +308,28 @@ N=normalize(N+(Ng-vec3(0.,1.,0.))*1.1);
 #ifdef GRASS
 alb*=mix(vec3(1.02,.90,.66),vec3(.66,.74,.64),smoothstep(.3,.7,n3*.6+n1*.4))*(.78+.5*texture2D(uDet,w*.35).r);
 #endif`,
-car:`float id=floor(vM+.5);if(vM>1.1&&vM<1.4&&length(vU)<uArch)discard;ao=clamp(.35+vL.y*1.5,.42,1.);ao*=mix(.72,1.,clamp(Ng.y*.5+.7,0.,1.));
-if(id==1.){ro=.34;me=.25;cc=1.;float fl=h21(floor(vL.xy*260.)+floor(vL.z*260.));alb*=.97+.06*fl;}
-else if(id==2.){ro=.05;gM=1.;gF=.06;gC=vC*(shI(vec3(0.,1.,0.))*.05*skyVis(vP,vec3(0.,1.,0.)))+vC*lampL(vP,vec3(0.,1.,0.))*.4;}
+car:`float id=floor(vM+.5);if(vM>1.1&&vM<1.4&&length(vU)<uArch)discard;ao=clamp(.35+vL.y*1.5,.42,1.);ao*=mix(.72,1.,clamp(Ng.y*.5+.7,0.,1.));if(vU.y<-.5)ao=vU.x;
+if(id==1.){ro=.34;me=.25;cc=1.;
+#ifdef CAR
+if(vE>.5)alb=mix(vec3(.012,.165,.240),vec3(.78,.72,.58),smoothstep(-.6,.6,(vL.y-.800)/max(fwidth(vL.y),.002)));   // 2色のタクシー
+#endif
+float fl=h21(floor(vL.xy*260.)+floor(vL.z*260.));alb*=.97+.06*fl;}
+else if(id==2.){ro=.05;gM=1.;gF=.06;vec3 up=vec3(0.,1.,0.),Lw=shI(up)*.17*skyVis(vP,up)+lampL(vP,up)*.4;
+#ifdef CAR
+if(vE>.5&&uPass<.5&&D<60.){float ty=floor(vE+.5);gC=cabin(vL,normalize(vLD),-V,Lw,vC,vU,ty==4.?1.+uHero.x:ty);}else
+#endif
+gC=vec3(.02,.024,.028)*Lw;}
 else if(id==3.){ro=.92;}
 else if(id==4.){ro=.18;me=1.;}
 else if(id==5.){ro=.5;}
 else if(id==6.){ro=.08;cc=1.;em=vC*vE*mix(.35,7.,max(uNight,.0));}
+#ifdef CAR
+else if(id==9.){alb=g2l(texture2D(tA,vU).rgb);ro=.30;me=.35;}
+else if(id==8.){vec4 A=texture2D(tA,vU);float am=clamp(A.a*2.-1.,0.,1.),of=step(39.,vE),e0=vE-40.*of,bl=step(19.,e0),br=step(9.,e0-20.*bl),ty=e0-20.*bl-10.*br;if(ty>2.5&&ty<4.5){br=uHero.y;of=1.-uHero.x;ty=ty>3.5?1.:2.;}am*=1.-of;   // 灯火の絵。ty 0=光らない 1=前 2=後ろ 3=自分の車の後ろ 4=自分の車の前 5=屋根の表示灯
+alb=g2l(A.rgb)*vC;ro=.07;cc=1.;
+if(ty>4.5)em=alb*am*uNight*2.6;else if(ty>1.5)em=vec3(1.,.030,.018)*(.12+alb.r)*am*(uNight*1.1+br*mix(3.2,5.,uNight));else if(ty>.5){alb*=.72;em=vec3(1.,.95,.86)*(.25+alb)*am*mix(.05+.9*smoothstep(.86,.97,am),13.,uNight);}else{ro=.35;cc=0.;spK=.6;}
+if(bl>.5&&ty>.5&&fract(uTime*1.45)<.55){float q=max(alb.r,.001);em+=vec3(1.,.36,.03)*smoothstep(.02,.30,alb.r)*smoothstep(.16,.30,alb.g/q)*(1.-smoothstep(.22,.42,alb.b/q))*26.;}}
+#endif
 else{ro=.6;em=vC*vE*mix(.2,5.,uNight);}`,
 leaf:`if(vM>.5){vec4 A=texture2D(tA,vU);vec2 ux=dFdx(vU),uy=dFdy(vU);float ld=max(0.,.5*log2(max(dot(ux,ux),dot(uy,uy))*1048576.+1e-6)),al=A.a*(1.+ld*.17);vec3 px=dFdx(vP),py=dFdy(vP);al*=smoothstep(.06,.34,abs(dot(normalize(cross(px,py)),V)));   // 真横から見た札は消す
 if(uA2C>.5&&uPass<.5){al=clamp((al-.42)/max(fwidth(al)*.8,.02)+.5,0.,1.);if(al<.06)discard;oA=al;}else if(al<.45)discard;
