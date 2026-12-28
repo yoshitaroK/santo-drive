@@ -94,23 +94,28 @@ function makePeds(){const D=window.PEDS;for(let i=0;i<NP;i++)peds.push({i,on:fal
     g.setAttribute('position',new T.BufferAttribute(P.slice(0,v*4).filter((_,i)=>i%4<3),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(v*3),3));g.setAttribute('color',new T.BufferAttribute(new Float32Array(v*3).fill(1),3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('aEm',new T.BufferAttribute(new Float32Array(v),1));g.setAttribute('aTint',new T.BufferAttribute(new Float32Array(v),1));g.setAttribute('aId',new T.BufferAttribute(id,1));g.setIndex(new T.BufferAttribute(I,1));
     const n=peds.filter(p=>p.kd===kd).length,ph=new T.InstancedBufferAttribute(new Float32Array(n),1);ph.setUsage(T.DynamicDrawUsage);g.setAttribute('iPh',ph);const un={tPos:{value:dt(P)},tNor:{value:dt(N)},uVat:{value:V4(v,f,f-1,0)}};
     const m=new T.InstancedMesh(g,mat('ped',[IMG.ped],{PED:1,TWOSIDE:1},{side:T.DoubleSide,u:un}),n);m.frustumCulled=false;m.count=0;m.userData.dm=depthPed(un);m.layers.enable(1);m.layers.enable(2);dynCast.push(m);scene.add(m);pedM.push({m,ph})})}
-const walkO=(e,p)=>e.w/2+(e.sw?e.sw*.58+p.j*min(1,e.sw*.3):-.65);
+const walkO=(e,p)=>e.w/2+(e.sw?e.sw*.58+p.j*min(1,e.sw*.3):-1.15);   // 歩道のない路地では、はみ出した家の壁に当たらない所を歩く
 function placePed(p,minD,maxD){for(let t=0;t<14;t++){const e=pick(edges);if(!TOWN[e.t]||e.ring||e.len<20)continue;const s=rr(e.tr[0]+2.3,e.len-e.tr[1]-2.3),k=rnd()<.5?1:-1,q=e.poly.at(s,q1),o=walkO(e,p)*k,x=q.x-q.dz*o,z=q.z+q.dx*o,d=hypot(x-me.x,z-me.z);if(d<minD||d>maxD)continue;Object.assign(p,{on:true,e,s,k,dir:rnd()<.5?1:-1,v:rr(1.05,1.6),mode:0,x,z,ox:0,oz:0,w:0,hx:0,hz:1});return}p.on=false}
+/* 曲がり角：いま歩いている線と、つぎの道の線が交わる所を通る（まっすぐ結ぶと、角の建物の中を通ってしまう） */
+function cornerP(p,b,e,lim,x,z){const q=e.poly.at(lim,q1),ax=q.dx*p.dir,az=q.dz*p.dir,u=b.e.poly.at(b.s,q2),bx=u.dx,bz=u.dz,c=ax*bz-az*bx;b.via=false;if(abs(c)<.35)return;const t=((b.X-x)*bz-(b.Z-z)*bx)/c,X=x+ax*t,Z=z+az*t;if(t>.3&&t<16&&hypot(b.X-X,b.Z-Z)<16){b.via=true;b.vx=X;b.vz=Z}}
+/* よける動き。建物の中へは入らない（車とぶつかりそうな時だけは、かまわずよける） */
+const inWall=(x,z)=>{for(const b of near(x,z)){if(b.w<1.2||b.d<1.2)continue;const dx=x-b.x,dz=z-b.z;if(abs(dx*b.c-dz*b.s)<b.w+.22&&abs(dx*b.s+dz*b.c)<b.d+.22)return true}return false};
+function pushP(p,x,z,soft){p.ox+=x;p.oz+=z;if(soft&&inWall(p.x+p.ox,p.z+p.oz)){p.ox-=x;p.oz-=z}}
 function stepPeds(dt){crossing.length=0;const lim=pedMax();for(const p of peds){if(!p.on){if(p.i<lim&&rnd()<dt*2)placePed(p,45,115);continue}const D=hypot(p.x-me.x,p.z-me.z);if(p.i>=lim&&D>70){p.on=false;continue}if(D>130){placePed(p,60,120);continue}
     let tx=p.x,tz=p.z,mv=p.v;const e=p.e;
     if(p.mode===0){const end=p.dir>0?1:0,lim=end?e.len-e.tr[1]-2.3:e.tr[0]+2.3;p.s+=p.dir*p.v*dt;
       if((p.s-lim)*p.dir>=0){p.s=lim;const a=armOf(e,end),o=walkO(e,p)*p.k,q=e.poly.at(lim,q1),x=q.x-q.dz*o,z=q.z+q.dx*o;p.x=x;p.z=z;
         const r=rnd();if(e.cw[end]&&r<.5){p.mode=2;p.w=0}else{let best=null,bd=15;if(r<.93)for(const b of a.n.arms){if(b===a||b.e.ring||b.e.bridge)continue;for(const k of[1,-1]){const s=b.end?b.e.len-b.tr-2.3:b.tr+2.3,u=b.e.poly.at(s,q2),oo=walkO(b.e,p)*k,X=u.x-u.dz*oo,Z=u.z+u.dx*oo,d=hypot(X-x,Z-z);if(d<bd&&d>.1){bd=d;best={e:b.e,k,s,dir:b.end?-1:1,X,Z}}}}
-          if(best){p.mode=1;p.to=best}else p.dir*=-1}}
+          if(best){p.mode=1;p.to=best;cornerP(p,best,e,lim,x,z)}else p.dir*=-1}}
       else{const q=e.poly.at(p.s,q1),o=walkO(e,p)*p.k;tx=q.x-q.dz*o;tz=q.z+q.dx*o}}
-    else if(p.mode===1){const b=p.to,d=hypot(b.X-p.x,b.Z-p.z);if(d<.25){Object.assign(p,{e:b.e,k:b.k,s:b.s,dir:b.dir,mode:0})}else{tx=p.x+(b.X-p.x)/d*p.v*dt;tz=p.z+(b.Z-p.z)/d*p.v*dt}}
+    else if(p.mode===1){const b=p.to;if(b.via){const d=hypot(b.vx-p.x,b.vz-p.z);if(d<.25)b.via=false;else{tx=p.x+(b.vx-p.x)/d*p.v*dt;tz=p.z+(b.vz-p.z)/d*p.v*dt}}const d=hypot(b.X-p.x,b.Z-p.z);if(b.via);else if(d<.25){Object.assign(p,{e:b.e,k:b.k,s:b.s,dir:b.dir,mode:0})}else{tx=p.x+(b.X-p.x)/d*p.v*dt;tz=p.z+(b.Z-p.z)/d*p.v*dt}}
     else if(p.mode===2){const a=armOf(e,p.dir>0?1:0);mv=0;p.w+=dt;const go=a.n.sig?(sigOf(a)==='r'&&a.n.st==='g'&&a.n.tm>5.5):p.w>1&&rnd()<dt;if(go){p.mode=3;const q=e.poly.at(p.s,q1),o=-walkO(e,p)*p.k;p.to={X:q.x-q.dz*o,Z:q.z+q.dx*o}}else if(p.w>26){p.mode=0;p.dir*=-1}}
     else{const b=p.to,d=hypot(b.X-p.x,b.Z-p.z),v=p.v*1.25;crossing.push(p);if(d<.25){p.k*=-1;p.mode=0;if(rnd()<.5||!0)p.dir*=-1}else{tx=p.x+(b.X-p.x)/d*v*dt;tz=p.z+(b.Z-p.z)/d*v*dt}}
     const hx=tx-p.x,hz=tz-p.z,l=hypot(hx,hz);if(l>1e-4){const t=min(1,dt*8);p.hx=lerp(p.hx,hx/l,t);p.hz=lerp(p.hz,hz/l,t)}p.x=tx;p.z=tz;if(mv)p.ph+=dt*mv*4.6;
     // 車が近づいたら横へよける
     const H=ride==='car'?me:carAt,rx=p.x+p.ox-H.x,rz=p.z+p.oz-H.z,f=rx*H.fx+rz*H.fz,s=rx*-H.fz+rz*H.fx,ah=f*sign1(H.v);
-    if(ride==='walk'){const x=p.x+p.ox-me.x,z=p.z+p.oz-me.z,d=hypot(x,z);if(d<1&&d>.01){const u=dt*(1.2+me.v*.5)*(1-d)*2;p.ox+=x/d*u;p.oz+=z/d*u}}
-    if(ah>-2.4&&ah<2.8+abs(H.v)*.55&&abs(s)<1.75){const u=(s>=0?1:-1)*dt*(4+abs(H.v)*1.1);p.ox+=-H.fz*u;p.oz+=H.fx*u;p.ph+=dt*9}else if(H===me?D>5:hypot(rx,rz)>5&&D>1.6){p.ox*=1-dt*.8;p.oz*=1-dt*.8}}}
+    if(ride==='walk'){const x=p.x+p.ox-me.x,z=p.z+p.oz-me.z,d=hypot(x,z);if(d<1&&d>.01){const u=dt*(1.2+me.v*.5)*(1-d)*2;pushP(p,x/d*u,z/d*u,d>.55)}}
+    if(ah>-2.4&&ah<2.8+abs(H.v)*.55&&abs(s)<1.75){const u=(s>=0?1:-1)*dt*(4+abs(H.v)*1.1);pushP(p,-H.fz*u,H.fx*u,abs(s)>1.05);p.ph+=dt*9}else if(H===me?D>5:hypot(rx,rz)>5&&D>1.6){p.ox*=1-dt*.8;p.oz*=1-dt*.8}}}
 const sign1=v=>v<-.2?-1:1;
 function drawPeds(){for(const k of pedM)k.m.count=0;const cp=camera.position;for(let ps=0;ps<2;ps++){for(const p of peds){if(!p.on||!pedM.length)continue;const X=p.x-cp.x,Z=p.z-cp.z,d=hypot(X,Z),nr=d<26;if(nr!==!ps||(d>6&&X*vw.x+Z*vw.z<(nr?-12:0)))continue;const K=pedM[p.kd],j=K.m.count++;const l=hypot(p.hx,p.hz)||1,a=p.hx/l*p.h,b=p.hz/l*p.h,ty=p.mode===3||(p.mode===0&&!p.e.sw)?.07:.17;p.y+=(ty-p.y)*.12;mt.set(b,0,a,p.x+p.ox,0,p.h,0,p.y,-a,0,b,p.z+p.oz,0,0,0,1);K.m.setMatrixAt(j,mt);K.ph.setX(j,p.mode===2?-1:p.ph)}if(!ps)for(const k of pedM)k.n1=k.m.count}for(const k of pedM)k.n2=k.m.count;
   for(const k of pedM){k.m.visible=k.m.userData.on=k.m.count>0;k.m.instanceMatrix.needsUpdate=true;k.ph.needsUpdate=true}}

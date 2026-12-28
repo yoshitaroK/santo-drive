@@ -13,7 +13,7 @@ const g3=a=>`vec3(${a.map(v=>v.toFixed(4)).join()})`,gl3=h=>g3(lin(h));
 function packMats(im){const S=GQ.fast?1024:2048,o={type:T.UnsignedByteType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,anisotropy:min(maxAniso,4)},h=imgTex(im.mth),rt=RT(S,S,o),k=Object.values(MTL).sort((a,b)=>a[0]-b[0]).map(m=>(m[2]*240/m[1]).toFixed(3));
   blit(PM(`uniform sampler2D h;void main(){float e=${(1/2048).toFixed(8)}*${S<2048?'1.6':'1.'};float K[16]=float[16](${k});int i=int(floor(v.x*4.)+4.*floor((1.-v.y)*4.));
 vec2 g=vec2(texture2D(h,v+vec2(e,0.)).r-texture2D(h,v-vec2(e,0.)).r,texture2D(h,v+vec2(0.,e)).r-texture2D(h,v-vec2(0.,e)).r)*K[i]*${S<2048?'.72':'1.'};vec3 n=normalize(vec3(-g*1.25,1.));
-float H=texture2D(h,v).r,b=0.;for(int j=0;j<8;j++){float a=float(j)*.7854;b+=texture2D(h,v+vec2(cos(a),sin(a))*${(5/2048).toFixed(6)}).r;}gl_FragColor=vec4(n.xy*.5+.5,H,clamp(1.-(b*.125-H)*1.5,.35,1.));}`,{h:{value:h}}),rt);h.dispose();
+float H=texture2D(h,v).r,b=0.;for(int j=0;j<8;j++){float a=float(j)*.7854;b+=texture2D(h,v+vec2(cos(a),sin(a))*${(5/2048).toFixed(6)}).r;}gl_FragColor=vec4(n.xy*.5+.5,H,clamp(1.-(b*.125-H)*1.5*min(1.,K[i]*1.4),.35,1.));}`,{h:{value:h}}),rt);h.dispose();
   U.uMtA.value=imgTex(im.mt,{anisotropy:min(maxAniso,4)});U.uMtN.value=rt.texture}
 /* 遠く用の絵：色+よごれ、凹凸の向き+壁の地+ガラス */
 function packFac2(ai,di){const ta=imgTex(ai),td=imgTex(di),o={type:T.UnsignedByteType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping,anisotropy:min(maxAniso,8)},a=RT(512,512,o),b=RT(512,512,o),u={a:{value:ta},d:{value:td}};
@@ -36,16 +36,16 @@ const FT={
   PARTS:'P_(.2344,.1484,.2969,.8594,.045,TC) P_(.7031,.1484,.7656,.8594,.045,TC) P_(.2344,.8125,.7656,.8594,.045,TC) P_(-9.,0.,9.,.0312,id.y<.5?.10:.0,TC) P_(.2188,.1094,.7812,.1562,.10,TC) P_(.2188,.8555,.7812,.8984,.13,TC) P_(-.1016,0.,.1016,1.,.14,TC) P_(.8984,0.,1.1016,1.,.14,TC) P_(-9.,.0312,9.,.1016,id.y<.5?.19:.0,TC)'},
  arch:{MT:'ashlar',CELLS:4,TY:1,OP:'vec4(.2969,.1562,.7031,.7422)',RY:'.2031',DP:.22,MV:2,MH:2,FW:.06,BW:.035,FC:'#5a544a',TC:'#cdc4b1',LC:.30,GF:.12,
   PARTS:'P_(.2266,.1562,.2969,.7422,.045,TC) P_(.7031,.1562,.7734,.7422,.045,TC) P_(-9.,.0234,9.,.0703,.08,TC) P_(.2188,.1094,.7812,.1562,.10,TC) P_(.457,.9180,.543,.9961,.09,TC)'},
- punch:{MT:'conc',CELLS:8,TY:0,OP:'vec4(.1484,.2422,.8516,.7578)',DP:.17,MV:2,MH:1,FW:.045,BW:.05,FC:'#6d7073',TC:'#a9a69d',LC:.45,GF:.12,LACE:1,PARTS:'P_(.1094,.2148,.8906,.2422,.06,TC)'},
- tile:{MT:'tile2',CELLS:4,TY:0,OP:'vec4(.1328,.2422,.8672,.7891)',DP:.16,MV:2,MH:1,FW:.055,BW:.06,FC:'#3a3633',TC:'#96806f',LC:.12,GF:.12,LACE:1,WR:.42,PARTS:'P_(-9.,.9648,9.,1.,.03,vec3(.21,.12,.08)) P_(.1016,.2070,.8984,.2422,.06,TC)'},
+ punch:{BLK:'vec2(.92,.05)',MT:'conc',CELLS:8,TY:0,OP:'vec4(.1484,.2422,.8516,.7578)',DP:.17,MV:2,MH:1,FW:.045,BW:.05,FC:'#6d7073',TC:'#a9a69d',LC:.45,GF:.12,LACE:1,PARTS:'P_(.1094,.2148,.8906,.2422,.06,TC)'},
+ tile:{BLK:'vec2(.92,.05)',MT:'tile2',CELLS:4,TY:0,OP:'vec4(.1328,.2422,.8672,.7891)',DP:.16,MV:2,MH:1,FW:.055,BW:.06,FC:'#3a3633',TC:'#96806f',LC:.12,GF:.12,LACE:1,WR:.42,PARTS:'P_(-9.,.9648,9.,1.,.03,vec3(.21,.12,.08)) P_(.1016,.2070,.8984,.2422,.06,TC)'},
  siding:{MT:'siding',CELLS:4,TY:0,OP:'vec4(.2383,.3672,.7617,.7266)',DP:.07,MV:2,MH:1,FW:.05,BW:.05,FC:'#d3d4d2',TC:'#c9c9c4',LC:.12,GF:.12,LACE:1,WR:.7,PARTS:'P_(-9.,.0078,9.,.0391,.02,vec3(.42,.39,.33)) P_(.2188,.3438,.7812,.3672,.035,TC) P_(.2188,.3672,.2383,.7266,.03,TC) P_(.7617,.3672,.7812,.7266,.03,TC) P_(.2188,.7266,.7812,.8125,.13,TC)'},
  ribbon:{MT:'tile1',WT:'#f2f2ee',CELLS:8,TY:2,OP:'vec4(0.,.1953,1.,.7734)',DP:.15,FW:.045,BW:.06,FC:'#8d9194',TC:'#b6b7b3',LC:.70,GF:.13,WR:.5,PARTS:'P_(-9.,.7734,9.,.8047,.04,TC) P_(-9.,.1641,9.,.1953,.06,TC)'},
  glass:{MT:'stone',WT:'#3a444c',CELLS:8,TY:3,OP:'vec4(0.,.0078,1.,.742)',DP:.05,FW:.03,BW:.05,FC:'#98a1a7',TC:'#98a1a7',LC:.75,GF:.16,PARTS:''},
  lane:{MT:'grey',LANE:1,CELLS:4,TY:0,OP:'vec4(0.)',DP:.13,FW:.05,BW:.028,FC:'#6f3626',TC:'#c2b7a3',LC:.20,GF:.10,LACE:1,WR:.88,
   PARTS:'P_(-9.,0.,9.,.075,gr>.5?.04:0.,vec3(.26,.24,.21)) P_(-9.,.955,9.,.985,id.y<1.5?.03:0.,vec3(.50,.43,.29)) P_(op.x-.03,op.y-.028,op.z+.03,op.y,kd==1.?0.:.065,TC) P_(.18,.075,.275,.93,dr>.5?.08:0.,TC) P_(.725,.075,.82,.93,dr>.5?.08:0.,TC) P_(.18,.735,.82,.93,dr>.5?.08:0.,TC) P_(.14,.915,.86,.96,dr>.5?.16:0.,TC) P_(.84,.36,.93,.52,gr*(1.-dr)>.5?.10:0.,vec3(.38,.41,.42)) P_(.61,.12,.86,.29,ac>.5?.30:0.,vec3(.62,.62,.59))'},
- balcony:{MT:'tile1',WT:'#dccdb4',CELLS:4,TY:4,OP:'vec4(.0469,.0625,.9531,.9609)',DP:1.15,FW:.05,BW:.055,FC:'#5a544c',TC:'#cbc1ae',LC:.12,GF:.12,LACE:1,WR:.6,PARTS:'P_(-9.,.0078,9.,.0547,.05,TC)'}};
+ balcony:{BLK:'vec2(.965,.02)',MT:'tile1',WT:'#dccdb4',CELLS:4,TY:4,OP:'vec4(.0469,.0625,.9531,.9609)',DP:1.15,FW:.05,BW:.055,FC:'#5a544c',TC:'#cbc1ae',LC:.12,GF:.12,LACE:1,WR:.6,PARTS:'P_(-9.,.0078,9.,.0547,.05,TC)'}};
 /* 壁の材料を作る */
-function facMat(k,im,x={}){const f=FT[k],m=MTL[f.MT],w=lin(f.WT||'#ffffff'),n=v=>{const s=String(v);return/[.]/.test(s)?s:s+'.'},t=f.maps||(f.maps=packFac2(im['f_'+k],im['d_'+k])),D={FACN:1,CELLS:n(f.CELLS),TY:f.TY,OP:f.OP,DP:n(f.DP),FW:n(f.FW),BW:n(f.BW),MV:n(f.MV||1),MH:n(f.MH||1),FC:gl3(f.FC),TC:gl3(f.TC),LCOOL:n(f.LC),GF:n(f.GF),WID:n(m[0]),WM:n(m[1]),WT:g3(w),RC:g3(m[3].map((v,i)=>v*w[i])),WR:n(f.WR||.85),PARTS:f.PARTS||' ',...x};
+function facMat(k,im,x={}){const f=FT[k],m=MTL[f.MT],w=lin(f.WT||'#ffffff'),n=v=>{const s=String(v);return/[.]/.test(s)?s:s+'.'},t=f.maps||(f.maps=packFac2(im['f_'+k],im['d_'+k])),D={FACN:1,CELLS:n(f.CELLS),TY:f.TY,OP:f.OP,DP:n(f.DP),FW:n(f.FW),BW:n(f.BW),MV:n(f.MV||1),MH:n(f.MH||1),FC:gl3(f.FC),TC:gl3(f.TC),LCOOL:n(f.LC),GF:n(f.GF),WID:n(m[0]),WM:n(m[1]),WT:g3(w),RC:g3(m[3].map((v,i)=>v*w[i])),WR:n(f.WR||.85),PARTS:f.PARTS||' ',BLK:f.BLK||'vec2(.80,.09)',...x};
   for(const q of['SASH','RUB','RAIL','LACE','LANE'])if(f[q])D[q]=1;if(f.RY)D.RY=f.RY;if(f.CO)D.CO=f.CO;return mat('facade',t,D)}
 
 /* どの壁でも使う小さな計算（FRAG の共通部分に足す） */
@@ -77,7 +77,7 @@ else if(id==22.){vec3 T=abs(Ng.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,
 else{vec2 w2=vP.xz;float q=texture2D(uNoise,w2*.031).r,s=min(abs(fract(w2.x)-.5),abs(fract(w2.y*.1)-.5)*10.),w=max(fwidth(w2.x)+fwidth(w2.y),1e-3);alb*=(.62+.76*q)*(.80+.40*d1)*(1.-.30*(1.-smoothstep(.02,.02+w,abs(s)))*clamp(1.3-w*3.,0.,1.));ro=.9;}   // 屋上の防水シート
 }`+SURF.solid.slice(DETAIL.length);
 SURF.fac0=SURF.facade;SNF.fac0=SNF.facade;   // 前からの描き方（新潟風の家・蔵、上海風の路地）
-SURF.facade=`vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));bool blk=vM>1.;vec2 U9=vU;if(blk)U9.x=(floor(vU.x*CELLS)+.82+.36*fract(vU.x*CELLS))/CELLS;   // blk=窓を描かない列（ドアの所）
+SURF.facade=`vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));bool blk=vM>1.;vec2 U9=vU;if(blk)U9.x=(floor(vU.x*CELLS)+BLK.x+BLK.y*fract(vU.x*CELLS))/CELLS;   // blk=窓を描かない列（ドアの所）。遠くの絵の、窓も窓台もない所（BLK=左はしと幅）だけを引きのばす
 vec4 A=textureGrad(tA,U9,dFdx(vU),dFdy(vU)),Bb=textureGrad(tB,U9,dFdx(vU),dFdy(vU));if(blk)Bb.a=0.;
 {float sd=fract(vM);vec2 cs=vec2(floor(vE)*(.08/CELLS),fract(vE)*8.),cu=vU*vec2(CELLS,4.),id=floor(cu),p=(cu-id)*cs,fw=max(fwidth(cu)*cs,vec2(.0008));id=mod(id,vec2(CELLS,4.));vec2 iD=floor(cu);
 vec2 wu=vec2(dot(vP,Tn),vP.y),wx=dFdx(wu),wy=dFdy(wu);float fm=max(length(wx),length(wy)),dt=texture2D(uDet,wu*.6).r,lo=texture2D(uNoise,wu*vec2(.02,.031)+sd).r,kn=1.-smoothstep(.024,.055,fm),fa=smoothstep(.16,.36,max(fw.x,fw.y));
@@ -128,7 +128,7 @@ vec2 oc=vec2(.5*(o0.x+o1.x),o1.y),oR=vec2(ow.x*.5,RY*cs.y);
 float ki=blk?0.:INN(p,fw)*(1.-fa),kg=0.,fr=0.,rS=1.,rO=1.,gz=0.,sF=0.;vec3 rN=Ng,rA=wA;vec2 q=p,pc=p;vec3 fc=FC;vec2 ri=iD;vec2 r0=p;float spd=0.;
 /* 壁から出っぱる物 */
 float bC=0.;vec3 bK=TC,bN=vec3(0.,0.,1.);
-#define HB(x0,x1,h) (blk&&float(x0)>.08&&float(x1)<.92?0.:float(h))
+#define HB(x0,x1,h) (blk&&float(x0)>.004&&float(x1)<.996?0.:float(h))
 #define P_(x0,y0,x1,y1,h,k) bxF(p,m,vec2(x0,y0)*cs,vec2(x1,y1)*cs,HB(x0,x1,h),fw,k,bC,bK,bN);
 if(fa<1.){PARTS}
 #undef P_

@@ -8,7 +8,7 @@ function leaf6(g,f,x0,x1,y0,y1,z,k,m,L,C=2){plate(g,rct(x0,y0,x1,y1),z,k,m);cons
 const brass=()=>lin('#b98a3a');
 Object.assign(SHAPE,{
 /* ロンドン風の玄関。s=0 三角の飾り屋根 1 平らなひさし 2 白い柱（しっくいの家） c=色 */
-doorL(g,f,G,s,c){const st=lin(s===2?'#e6e1d6':'#cfc6b4'),k=lin(DOORK[c]),P=Mt.paint,S=Mt.stone,y0=.32,w=.96,yt=y0+2.04,top=2.93;
+doorL(g,f,G,s,c){const st=lin(s===2?'#cdc6b6':'#bdb39c'),k=lin(DOORK[c]),P=Mt.paint,S=Mt.stone,y0=.32,w=.96,yt=y0+2.04,top=2.93;
   // 階段と、道までの敷石
   rbox(g,0,.16,.36,1.74,.16,.72,.012,lin('#c4bdae'),S,{nb:1});rbox(g,0,0,.56,1.74,.16,1.12,.012,lin('#c4bdae'),S,{nb:1});sbox(g,0,0,1.42,1.74,.05,.62,lin('#b9b3a6'),S,1);
   // 石の枠
@@ -29,7 +29,7 @@ doorL(g,f,G,s,c){const st=lin(s===2?'#e6e1d6':'#cfc6b4'),k=lin(DOORK[c]),P=Mt.pa
 doorT(g,f,G,s,c){const P=Mt.paint,S=Mt.conc,fr=lin(s===1?'#8d9294':'#3b332d'),w=s===2?1.66:s===1?.86:.92,sl=s?0:.26,W=w+sl,h=2.12,y0=.16,z=.05,x0=-W/2;
   rbox(g,0,0,.42,W+.62,y0,.84,.014,lin(s===2?'#8f8b84':'#a39a8c'),S,{nb:1});
   for(const x of[-1,1])sbox(g,x*(W/2+.035),y0,.055,.07,h+.07,.11,fr,P,1);sbox(g,0,y0+h,.055,W+.14,.07,.11,fr,P,0);
-  if(s===0){const k=lin(['#6b4a30','#3d2c22','#7a5c3e','#4c3a2c'][c]);plate(g,rct(x0,y0,x0+w,y0+h),z,k,Mt.wood);for(let i=1;i<6;i++)sbox(f,x0+w*i/6,y0,z+.003,.008,h,.006,lin('#1c1410'),P,1);
+  if(s===0){const k=lin(['#6b4a30','#3d2c22','#7a5c3e','#4c3a2c'][c]);plate(g,rct(x0,y0,x0+w,y0+h),z,k,Mt.wood);for(let i=1;i<6;i++)sbox(f,x0+w*i/6,y0,z+.003,.013,h,.006,k.map(v=>v*.42),Mt.wood,1);
     plate(g,rct(x0+w+.03,y0+.10,x0+W-.02,y0+h-.08),z,lin('#20272c'),Mt.glass);sbox(g,x0+w+.012,y0,z+.02,.04,h,.05,fr,P,1);tube(g,[[x0+w-.10,y0+.72,z+.075],[x0+w-.10,y0+1.42,z+.075]],.013,lin('#c9ccce'),Mt.chrome,6,{cap:3});for(const y of[.78,1.36])tube(f,[[x0+w-.10,y0+y,z],[x0+w-.10,y0+y,z+.075]],.009,lin('#c9ccce'),Mt.chrome,5);for(const y of[.62,1.52])lathe(f,[[.022,0],[.022,.001]],lin('#b4b8ba'),Mt.chrome,8,{x:x0+w-.10,y:y0+y,z:z+.01})}
   else if(s===1){const k=lin(['#7d8f98','#a79a84','#6f7f74','#93877b'][c]);plate(g,rct(x0,y0,x0+w,y0+h),z,k,P);rbox(f,x0+w-.11,y0+.86,z+.02,.07,.20,.030,.008,lin('#b8bcbe'),Mt.chrome,{});lathe(f,[[.030,0],[.034,.03],[.034,.05],[0,.075]],lin('#c0c4c6'),Mt.chrome,8,{x:x0+w-.11,y:y0+.93,z:z+.04});sbox(f,x0+w*.5,y0+.62,z+.006,.30,.075,.012,lin('#9fa4a6'),Mt.chrome,0);lathe(f,[[.012,0],[.012,.001]],lin('#222'),P,6,{x:0,y:y0+1.45,z:z+.004});
     /* となりのメーター箱 */rbox(g,W/2+.42,.42,.06,.46,1.55,.12,.010,lin('#b9bdbd'),P,{nb:1});sbox(f,W/2+.24,1.1,.125,.02,.10,.012,lin('#5a5f61'),P,0);plate(G('pf'),rct(W/2+.32,1.42,W/2+.52,1.76),.123,[1,1,1],0,0,pfuv('meter'))}

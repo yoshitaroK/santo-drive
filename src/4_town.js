@@ -176,7 +176,7 @@ function london(){OLD=1;cur='L';const t=TOWN.L,stone='#d6caac';
     // 長い石の建物
     bld({x:-294,z:-139,r:0,w:66,d:14,h:17,fac:'stone',tint:stone,bay:3,fl:4.2});const s=B('land',-294,-139);gable(s,(a,b,y)=>[-294+a,y,-139+b],66,12,17,4.6,lin('#59646a'),.2,k,'slate','ashlar');MTG(s,'ashlar');
     for(let i=0;i<=11;i++)for(const b of[-1,1]){const x=-327+i*6;s.box(x,0,-139+b*7.2,1.3,18.6,1.3,0,k2,{ao:.7});s.cyl(x,18.6,-139+b*7.2,.7,.02,4,k2,4)}
-    MTG(s);MTG(g,'ashlar').box(-261,0,-139,11,34,14,0,k,{ao:.7});for(const a of[-1,1])for(const b of[-1,1]){g.box(-261+a*5.5,0,-139+b*7,1.8,38,1.8,0,k2);g.cyl(-261+a*5.5,38,-139+b*7,1.1,.02,5,dk,4)}MTG(g);solid(-261,-139,12.5,15.5);
+    MTG(s);MTG(g,'ashlar').box(-262,0,-139,11,34,14,0,k,{ao:.7});for(const a of[-1,1])for(const b of[-1,1]){g.box(-262+a*5.5,0,-139+b*7,1.8,38,1.8,0,k2);g.cyl(-262+a*5.5,38,-139+b*7,1.1,.02,5,dk,4)}MTG(g);solid(-262,-139,12.5,15.5);
     for(let i=0;i<8;i++)glow(-322+i*8,5,-129,9,'#ffbf6a')}
   // 円形交差点の中央
   {const g=MTG(B('solid',...RC),'cut');

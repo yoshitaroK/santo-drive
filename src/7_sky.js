@@ -37,6 +37,7 @@ c+=lampL(vec3(w.x,.3,w.z),vec3(0.,1.,0.))*F*.9;gl_FragColor=vec4(fogIt(min(c,vec
   const add=(x,z,w,h,y)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),seaM);m.position.set(x,y,z);m.layers.enable(1);scene.add(m);seaMeshes.push(m);return m};sky.sea=add(0,0,5200,5200,-2.7);makeWater(im);
   for(const p of pools)add((p[0]+p[2])/2,(p[1]+p[3])/2,p[2]-p[0],p[3]-p[1],.3)}
 function applyTime(i,keep){const q=wx>0?snowDay(TIMES[i],i,wx):TIMES[i],J=SKYJ[q.k],u=sky.u,A=J.az*PI/180,el=q.el*PI/180;U.uSunD.value.set(sin(A)*cos(el),sin(el),-cos(A)*cos(el));U.uSunC.value.set(...q.sun);
+  if(u.sA.value&&u.sA.value!==skyT[q.k])u.sA.value.dispose();   // 使わない時間の空の絵（28MB）は、グラフィックのメモリーから下ろす
   u.sA.value=skyT[q.k];u.sAz.value=A;u.sNight.value=q.night;u.sMul.value.set(...q.mul);u.sDisk.value.set(...q.disk);J.sh.forEach((c,k)=>U.uSH.value[k].set(c[0]*q.mul[0],c[1]*q.mul[1],c[2]*q.mul[2]));if(SNOW)snowSH(i,wx);
   U.uBnc.value.set(...q.bnc);U.uFogC.value.set(...q.fog);U.uFogS.value.set(...q.fogS);U.uFogD.value=q.fd;U.uNight.value=q.night;U.uHead.value=q.head;U.uWet.value=q.wet;U.uLit.value=q.lit;U.uTod.value=i;
   const g=q.g;GRADE.ex=g.ex;GRADE.ae=g.ae;GRADE.bk=g.bk;GRADE.sat=g.sat;GRADE.lf.set(...g.lf);GRADE.gn.set(...g.gn);GRADE.lv.set(...(g.lv||[0,1,0]));GRADE.vg=g.vg;GRADE.ray=g.ray;GRADE.sc.set(...g.sc);
@@ -50,8 +51,10 @@ function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01)
 
 /* ---------- 仕上げ：ためた形をメッシュにする ---------- */
 const chunks=[];let stars;
+/* 形のデータは、グラフィックへ送ったら手元の分を捨てる（スマホのメモリーを100MBほど空ける）。位置と番号だけは、バトルの地図作りで使うので残す */
+const lean=g=>{for(const k of['normal','color','uv','aEm','aTint'])g.attributes[k].onUpload(function(){this.array=null});return g};
 function finish(){
-  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(g.build(),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|kerb|tact|cover|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
+  for(const[k,g]of bins){const[t,m]=k.split('|');if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(lean(g.build()),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|curb|kerb|tact|cover|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';
     o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')?2:m==='curb'||m==='kerb'?2:m.startsWith('road')?2:m==='tact'?3:m==='mark'?4:m==='rtext'?5:m==='cover'?6:0;if(m!=='rtext'&&m!=='mark'&&m!=='tact'&&m!=='cover'&&m!=='paddy'&&m!=='fine'&&m!=='rail'&&(m!=='prop'&&m!=='bush'&&m!=='pf'||!GQ.fast))o.layers.enable(1);scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,k:far?1e9:m==='fine'?30:m==='rail'?110:m==='prop'||m==='bush'||m==='pf'?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='cover'?95:m==='tact'?170:m==='mark'||m==='roadSand'?300:560};chunks.push(c);
     if(!flat&&!far&&m!=='fine'&&m!=='rail'&&m!=='pf'){o.layers.enable(3);if(m!=='prop'&&m!=='sign'&&m!=='bush')o.layers.enable(4);if(m==='leaf'||m==='bush')o.userData.dm=depthLeaf;o.userData.bs=c;stat.push(o)}}
   bins.clear();

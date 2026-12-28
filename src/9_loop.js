@@ -55,6 +55,9 @@ async function boot(saved){
   const fail=m=>{$('lmsg').textContent=m};
   if(!T){fail('3Dの部品を読み込めませんでした。通信を確認して、もう一度開いてください。');return}
   try{renderer=new T.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'})}catch{fail('この端末・ブラウザでは3Dを表示できません。別のブラウザで開いてください。');return}
+  /* スマホがグラフィックのメモリーを取り上げたとき（ほかのアプリから戻った時など）は、画面が真っ黒になるので、開き直す。続けて3回起きたら、くり返さずに知らせる */
+  $('view').addEventListener('webglcontextlost',()=>{let n=0;try{const o=(sessionStorage.lost||'0:0').split(':');n=Date.now()-o[1]<18e4?+o[0]:0;sessionStorage.lost=(n+1)+':'+Date.now()}catch{}
+    if(n>2){$('load').hidden=false;return fail('スマホのメモリーが足りなくなりました。ほかのアプリやタブを閉じてから、もう一度開いてください。')}const go=()=>{if(!document.hidden)location.reload()};document.hidden?document.addEventListener('visibilitychange',go):setTimeout(go,300)});
   if(!renderer.capabilities.isWebGL2){fail('このブラウザは古く、新しい3D表示に対応していません。最新のブラウザで開いてください。');return}
   renderer.outputEncoding=T.LinearEncoding;renderer.toneMapping=T.NoToneMapping;renderer.info.autoReset=false;maxAniso=renderer.capabilities.getMaxAnisotropy();scene.autoUpdate=false;
   if(!renderer.extensions.get('EXT_color_buffer_float')&&!renderer.extensions.get('EXT_color_buffer_half_float')){fail('この端末のブラウザは、新しい3D表示に対応していません。別の端末かブラウザで開いてください。');return}

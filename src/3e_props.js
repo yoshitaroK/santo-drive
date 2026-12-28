@@ -300,7 +300,7 @@ else if(id==17.){float s=smoothstep(.5-sw,.5+sw,abs(fract(sq)-.5)*2.);alb=mix(ve
 else if(id==18.){gM=1.;gF=.05;gC=textureLod(uEnv,-V,1.2).rgb*.55*mix(1.,.30,smoothstep(-.02,.22,V.y))+vec3(.010)+vec3(1.,.90,.70)*uNight*.30*(.4+.6*smoothstep(.4,2.3,vP.y));alb=vec3(.02);ro=.08;}   // 電話ボックスのガラス：向こうがわが見える
 else if(id==20.){alb=mix(vec3(.050,.036,.024),vec3(.150,.112,.076),n2)*(.55+.9*n3);alb=mix(alb,vec3(.060,.085,.022)*(.6+.8*n3),smoothstep(.55,.75,n2)*.6);ro=.95;ao=1.;spK=.4;}   // 木の根もとの土
 else if(id==21.){vec2 q9=abs(vU);float r9=max(q9.x,q9.y),k9=r9/.058,w9=max(fwidth(k9),1e-3),t9=abs(fract(k9)-.5)*2.,g9=smoothstep(.42-w9,.42+w9,t9),b9=min(abs(q9.x-q9.y)*.7,min(q9.x,q9.y)),e9=max(fwidth(b9),1e-4);g9=mix(g9,.58,smoothstep(.5,1.4,w9));g9=max(g9,1.-smoothstep(.012,.012+e9*1.5,b9));g9=max(g9,smoothstep(.655-e9,.655+e9,r9));g9*=smoothstep(.20-e9,.20+e9,length(vU));alb=mix(vec3(.012,.010,.008),vec3(.085,.078,.070)*(.7+.5*n2)+vec3(.05,.022,.008)*n3,g9);me=.35*g9;ro=mix(.95,.48,g9);ao=1.;}   // 鉄の格子
-else if(id==22.){float l2=n3;alb*=(.86+.28*l2)*mix(.80,1.,smoothstep(.1,1.2,vP.y));ao=mix(.7,1.,smoothstep(.08,.5,vP.y));mtW(14.,vP,Ng,pX9,pY9,.35,alb,N,ao);ro=.84;spK=.7;}   // 石（段・わく・台座）
+else if(id==22.){alb*=(.92+.12*n3)*(.86+.24*n2)*mix(.76,1.,smoothstep(.1,1.3,vP.y));ao=mix(.7,1.,smoothstep(.08,.5,vP.y));mtW(14.,vP,Ng,pX9,pY9,.20,alb,N,ao);ro=.84;spK=.7;}   // 石（段・わく・台座）
 else if(id==23.){alb*=.72+.56*n3;alb=mix(alb,vec3(.10,.17,.13)*(.6+.8*n3),smoothstep(.56,.80,n2)*.45);me=.75;ro=.36+.22*n3;}   // 青銅
 else{float b=smoothstep(.40,.5,abs(fract(uTime*.72)-.5)*2.);alb=vC*.55;ro=.16;em=vC*vE*mix(.55,4.2,uNight)*b;}   // 点めつする黄色い玉
 }else{`)+'}';

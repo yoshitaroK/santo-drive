@@ -77,6 +77,16 @@ float dt=texture2D(uDet,vU*.31).r,lo=texture2D(uNoise,vU*.013+hs).r;ro=.34;me=.3
 gM=1.-fr;gF=.13+.10*lo;vec3 gt=mix(vec3(.035,.050,.062),vC*.10,.55)*(.55+.9*lo);gC=gt*shI(Ng)*.34*skyVis(vP,Ng)+gt*uSunC*max(dot(Ng,uSunD),0.)*.05;
 {vec2 wv=(vec2(h21(ii*1.7),h21(ii*2.3+5.))-.5)*.030;N=normalize(Ng+(Tn*wv.x+vec3(0.,wv.y,0.))*(1.-fr)*(1.-smoothstep(60.,260.,D))+vec3(0.,.075,0.));}
 float far=smoothstep(.20,.70,max(fw.x,fw.y)),rfl=h11(id.y*3.1+hq*.55),zn=h21(vec2(floor((id.x+floor(rfl*37.))/(4.+floor(fract(rfl*7.)*8.))),id.y)+hq*.19),lp=uLit*(.10+1.15*rfl*rfl),bz=step(1.-lp,mix(zn,s,step(.90,s2)))*step(.001,uLit);vec3 lc=mix(mix(vec3(.80,.90,1.),vec3(1.,.95,.86),s3),vec3(1.,.70,.40),step(.70,s2));float rl=.55+.45*smoothstep(0.,1.,f.y);lc=mix(lc,mix(vec3(.78,.88,1.),vec3(1.,.78,.52),step(.62,h11(rfl*91.+floor(id.x/9.)))),.75);gC+=lc*mix(bz*(.55+.45*s3)*rl,lp*.62,far)*(.30+1.05*uNight)*(st>3.5&&st<4.5?.8:.62);
+/* 近く：ガラスの奥の部屋（天井の灯り・床・奥の壁）と、わくの厚み */
+{vec2 bm=vec2(bay,fl),fm=fw*bm;float k2=1.-smoothstep(.03,.085,max(fm.x,fm.y));if(k2>0.){vec2 e2=vec2(min(f.x,1.-f.x)*bay-mx*bay*.5,min(f.y-my,1.-f.y)*fl);
+if(fr<1.){vec3 rd=vec3(-dot(V,Tn),-V.y,max(dot(V,Ng),.05));float y1=max(f.y-my,0.)*fl,hc=fl*(1.-my)-y1,tb=7.5/rd.z,tc=rd.y>1e-3?hc/rd.y:1e5,tf=rd.y<-1e-3?-y1/rd.y:1e5,th=min(tb,min(tc,tf)),x=g.x*bay+rd.x*th,z=rd.z*th,w=fm.x+th*.004;
+float r7=h11(id.y*5.3+hq*.7),lit=mix(.30+.70*step(.45,r7),clamp(lp*1.1+.10*step(.6,r7),0.,1.),uNight);vec3 c;
+if(tc<=min(tb,tf)){float a=abs(fract(z/2.1)-.5)*2.1,b=abs(fract(x/2.6+.3)-.5)*2.6,l=clamp((.10-a)/(w*2.5)+.5,0.,1.)*clamp((.75-b)/(w*2.)+.5,0.,1.);c=vec3(.17,.175,.18)*(1.-.10*step(.47,abs(fract(x/.6)-.5))*step(w,.05))+vec3(3.2,3.1,2.9)*l;}
+else if(tf<=tb)c=vec3(.075,.072,.070)*(.8+.5*texture2D(uNoise,vec2(x,z)*.23).r);
+else{float q=h11(floor(x/3.1)+id.y*7.+hq),yb=y1+rd.y*th;c=mix(vec3(.17,.16,.15),vec3(.10,.12,.15),step(.6,q))*(.75+.5*q);c=mix(c,vec3(.05,.045,.04),step(abs(fract(x/3.1)-.5),.14)*step(yb,2.1));}
+c*=lit*exp(-z*.085)*(.55+.9*uNight)*mix(vec3(1.),lc,.5);c+=gt*shI(Ng)*.22*exp(-z*.5)*skyVis(vP,Ng);float bl=step(h21(ii+3.7),.22),bh=(.25+.55*s2)*fl*(1.-my);if(bl>.5&&hc<bh)c=vec3(.30,.29,.27)*(shI(Ng)*.10*skyVis(vP,Ng)+lit*.35*(.4+uNight))*(.82+.18*step(.35,fract(y1/.05)));
+gC=mix(gC,c,k2*(1.-far));gC*=mix(1.,mix(.35,1.,smoothstep(0.,.22,min(e2.x,e2.y))),k2);}
+float bv=smoothstep(.035,0.,min(e2.x<0.?-e2.x:9.,e2.y<0.?-e2.y:9.));N=normalize(N+(Tn*(f.x>.5?-1.:1.)*step(e2.x,0.)*.6+vec3(0.,(f.y<.5?1.:-1.)*step(0.,e2.x)*step(e2.y,0.)*.6,0.))*bv*fr*k2);}}
 if(uNight>.03){vec3 e=vec3(0.);float n=uNight*uNight,y=vP.y,q=fract(t*.012+hs*3.);
 #define TW(q,i) max(0.,1.-abs(mod((q)*6.-i+3.,6.)-3.))
 #define LP(q) (vec3(.04,.20,1.)*TW(q,0.)+vec3(.03,.62,1.)*TW(q,1.)+vec3(.62,.72,.80)*TW(q,2.)+vec3(1.,.50,.13)*TW(q,3.)+vec3(1.,.12,.42)*TW(q,4.)+vec3(.40,.09,1.)*TW(q,5.))
