@@ -422,7 +422,7 @@
 見た目・重さ・並びを調べる道具は `dev/look/`（版 5.2 で追加）。先に下の `WORK` を用意し、`export NODE_PATH=$(npm root -g)` もしておく。ブラウザを1つ開いたままにして命令を送るので、何度も開き直すより速い。
 - 開く: `node dev/look/repl.js 7001 h file://$PWD/index.html &`（`h`=パソコンの設定、`l2`=スマホの設定。番号を変えれば2つ同時に開ける）。別の版に替える: `dev/look/open.sh 7001 $PWD/index.html`
 - 撮る: `cvf.py 7001 a "名前:0:カメラx,y,z,見る所x,y,z"`（0=朝 1=夕方 2=夜）、運転中の見え方は `drv.py 7001 a B:2:1:.5:0`。絵は `$WORK/look/` に出る。並べるのは `sheet.py`、前と今の絵は `beforeafter.py`
-- 重さ: `perf.py 7003 T:4 B:6`（1コマの描画命令と三角形）、内わけは `calls.py 7003 B 6`、読みこみ中のメモリーは `node dev/look/peak.js 版1.html 版2.html`（ほかの作業を止めて、ならべて測る）
+- 重さ: `perf.py 7003 T:4 B:6`（1コマの描画命令と三角形）、内わけは `calls.py 7003 B 6`、バトルで空から降りる場面の重さは `skyperf.py 7003 T:-89:440:90`（その場面の絵は `para.py 7003 a T:0:70`）、読みこみ中のメモリーは `node dev/look/peak.js 版1.html 版2.html`（ほかの作業を止めて、ならべて測る）
 - 前の版と並びが同じか: 前の版を 7003、今の版を 7001 で開いて `laydif.py 7003 7001`（道・木・当たり判定のちがいが出る）。歩く人が物にめりこまないか: `pedhit.py 7001 B`
 - 公開の前: `dev/look/gate.sh $PWD 印 3` で下のテスト25個を全部回す（8分くらい。結果は `$WORK/log-印/sum.txt`）。壁抜け・橋・渋滞は数字だけを出すので、合否は `judge.py` が決める。**版 5.1 までは、港に着けなくても「通過」と出ていた**（`ship.js` に合否がなかった）。新しいテストを足すときは、だめなら必ず × と終了コード 1 が出るようにする。公開のあと: `dev/look/wait_live.sh` と `node dev/look/live.js`
 
