@@ -25,6 +25,8 @@ function shopTex(im){const S=2048,c=canvas(S,S),g=c.getContext('2d');g.drawImage
     if(sub){g.font=`600 ${la?13:14}px ${la?GROT:ff===JP||ff===SC?GROT+','+ff:ff}`;const cs2=[...sub],k=4,L=cs2.reduce((a,b)=>a+g.measureText(b).width+k,0);let x=w/2-L/2;g.fillStyle=fg;g.globalAlpha=.88;for(const b of cs2){const u=g.measureText(b).width+k;g.fillText(b,x+u/2,75);x+=u}g.fillRect(w/2-L/2-34,74,24,1.5);g.fillRect(w/2+L/2+10,74,24,1.5);g.globalAlpha=1}
     g.restore()});
   const o=(t,a)=>{t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.premultiplyAlpha=true;t.anisotropy=min(maxAniso,a);return t};return mat('shop',[o(tex(c,false),8),o(imgTex(im.shop_r),1),o(imgTex(im.shop_f),1)])}
+/* バルカの市場の店の中：つぼとランプ・じゅうたん・香辛料・茶店の4部屋（作り方は dev/make-assets/rooms3.py）。ガラスも窓わくもない */
+function shopTexB(im){const o=(t,a)=>{t.wrapS=t.wrapT=T.ClampToEdgeWrapping;t.premultiplyAlpha=true;t.anisotropy=min(maxAniso,a);return t};return mat('shop',[o(tex(canvas(4,4),false),1),o(imgTex(im.shop_br),1),o(imgTex(im.shop_bf),1)])}
 /* 店1軒の正面を立てる。A,C＝外から見て左と右の下の角 [x,z]、y0＝地面、H＝上の階までの高さ、id＝店の番号（16から上は上海風）。乱数の順番を変えないように、ちがいは場所から決める */
 function shopF(A,C,y0,H,id){const W=hypot(C[0]-A[0],C[1]-A[1]),ex=(C[0]-A[0])/W,ez=(C[1]-A[1])/W,Q=(u,o,y)=>[A[0]+ex*u-ez*o,y0+y,A[1]+ez*u+ex*o],m=Q(W/2,0,0),s=(id<16?SHOPS:SHOPS2)[id&15],[,,bg,,,ty,st,fr,rm,aw]=s,G=B('shop',m[0],m[2]),S=B('solid',m[0],m[2]),p=B('prop',m[0],m[2]),r=atan2(-ez,ex),sd=floor(hash2(m[0],m[2])*63.99),Z=3,F=.17,k0=lin(bg);
   G.quad(Q(0,0,0),Q(W,0,0),Q(W,0,Z),Q(0,0,Z),lin(fr),[0,0,W,Z],1+rm+st*32+(sd+.25)/64,W);

@@ -214,7 +214,7 @@ if(cc>0.){float f=.04+.96*pow(1.-nv,5.);vec3 rc=textureLod(uEnv,R,.15).rgb;Lo=Lo
 #ifdef SNOW
 if(gli>0.)Lo+=gli*(uSunC*max(ndl,0.)*sh*.55+lampL(vP,Ng)*1.6+headL(vP,N)*1.2);
 #endif
-if(gM>0.){vec3 Rg=normalize(R);float f=gF+(1.-gF)*pow(1.-nv,5.);vec3 rr=textureLod(uEnv,Rg,.3).rgb;float sg=sh>0.&&ndl>0.?min(dgx(nh,.02),160.)*.03*sh:0.;Lo=mix(Lo,gC*(1.-f)+rr*f*mix(.45,1.,so)+uSunC*sg,gM);}
+if(gM>0.){vec3 Rg=normalize(R);float f=gF<0.?0.:gF+(1.-gF)*pow(1.-nv,5.);vec3 rr=textureLod(uEnv,Rg,.3).rgb;float sg=sh>0.&&ndl>0.?min(dgx(nh,.02),160.)*.03*sh*step(0.,gF):0.;Lo=mix(Lo,gC*(1.-f)+rr*f*mix(.45,1.,so)+uSunC*sg,gM);}
 #endif
 Lo+=em;
 #ifdef WETTABLE
@@ -258,7 +258,8 @@ gF=GF;vec2 wv=(vec2(h21(id*1.7+floor(f*2.)),h21(id*2.3+floor(f*2.)+5.))-.5)*.022
 {float up=clamp(.62-N.y*.9,.12,1.5),y=vP.y,l=1.5*exp(-y*.16)+.85*exp(-abs(fract(y/12.8-.02)*12.8)*.30)*step(3.,y)+.30;em+=alb*mix(vec3(1.,.60,.27),vec3(1.,.74,.45),smoothstep(6.,26.,y))*l*up*(1.-gM)*uNight*uNight*1.75;}
 #endif
 `,
-shop:`vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));float W=max(abs(vM),1.);ro=.5;
+shop:`vec3 Tn=normalize(cross(vec3(0.,1.,0.),Ng));float W=max(abs(vM),1.);ro=.5;vec2 zB=vec2(textureSize(tB,0)),zC=vec2(textureSize(tC,0));   // 店の中の絵は、横の幅が同じなら、段の数がちがってもよい
+
 if(vE<-900.){   // 日よけの布
 float s=vM>0.?smoothstep(.23,.25,abs(fract(vU.x/.42)-.5)):0.;alb=mix(vC,vec3(.80,.75,.64),s)*(.93+.07*sin(vU.x*14.96));ro=.92;spK=.4;trans=vE<-2001.5?0.:.35;float u=vE<-2001.5?1.:vE<-2000.5?.55:.16;em=alb*vec3(1.,.76,.48)*uNight*u*.8;}
 else if(vE<0.){   // 看板
@@ -270,14 +271,15 @@ alb*=.86+.24*texture2D(uDet,vU*vec2(.35,.5)).r;}
 else{   // 窓とドア
 float q0=floor(vE)-1.,sd=floor(fract(vE)*64.),st=floor(q0/32.),rm=q0-st*32.,n=max(1.,floor(W/1.95+.5)),bx=clamp(vU.x/W,0.,.99999)*n,bi=floor(bx),h=h21(vec2(bi*3.7+sd*1.31,rm+sd*.77)),dr=floor(h11(sd*.37+.13)*n);
 float c=bi==dr?(st==1.&&rm<.5?3.:2.):st==1.?step(.5,h):h<.24?3.:h<.55?1.:0.,ci=st*4.+c;vec2 g1=vec2(n/W/8.,404./3./2048.);
-vec4 A=textureGrad(tA,vec2((mod(ci,8.)+clamp(bx-bi,.004,.996))/8.,(1212.-(floor(ci/8.)+1.-clamp(vU.y/3.,.004,.996))*404.)/2048.),dFdx(vU)*g1,dFdy(vU)*g1);
+vec4 A=st>5.5?vec4(0.):textureGrad(tA,vec2((mod(ci,8.)+clamp(bx-bi,.004,.996))/8.,(1212.-(floor(ci/8.)+1.-clamp(vU.y/3.,.004,.996))*404.)/2048.),dFdx(vU)*g1,dFdy(vU)*g1);
 vec3 a0=A.rgb/max(A.a,.03);float mx=max(a0.r,max(a0.g,a0.b));alb=g2l(a0)*mix(vC,vec3(1.),smoothstep(.05,.14,mx-min(a0.r,min(a0.g,a0.b))));gM=1.-A.a;ao=mix(.6,1.,smoothstep(0.,.5,vU.y));
 if(gM>.01){   // ガラスの向こうの部屋。実物の大きさのまま、7.2m ごとにくり返す
 vec3 rd=vec3(dot(-V,Tn),-V.y,max(dot(-V,-Ng),.04)),r0=vec3(vU.x,vU.y,0.),sz=vec3(W,3.,5.4),iv=1./(rd+vec3(1e-4)),t3=max(-r0*iv,(sz-r0)*iv);float t=min(min(t3.x,t3.y),t3.z),an=length(dFdx(V))+1e-5;vec3 p=r0+rd*t;
 float xm=t==t3.x?(rd.x>0.?.999:.001):fract((p.x-W*.5)/7.2+.5),s=7./(7.+p.z);vec2 u=.5+(vec2(xm,p.y/3.)-.5)*s,rc=vec2(mod(rm,2.),floor(rm/2.));
-vec3 k=g2l(textureLod(tB,vec2((rc.x+clamp(u.x,.003,.997))*.5,1.-(rc.y*455.+14.+(1.-clamp(u.y,.004,.996))*427.)/4096.),log2(max(142.*s*(D+t)*an,1.))-.3).rgb);
-float tf=1.6/rd.z;if(tf<t){vec3 pf=r0+rd*tf;vec2 uf=vec2(fract((pf.x-W*.5)/7.2+.5),pf.y/3.);rc=vec2(mod(rm,3.),floor(rm/3.));vec4 F=textureLod(tC,vec2((rc.x*682.+3.+uf.x*676.)/2048.,1.-(rc.y*341.+30.+(1.-uf.y)*282.)/2048.),log2(max(94.*(D+tf)*an,1.))-.3);k=k*(1.-F.a)+g2l(F.rgb/max(F.a,.03))*F.a;}
-k*=1.+1.5*smoothstep(.80,1.,min(k.r,min(k.g,k.b)));gC=k*vec3(.95,.98,.96)*mix(1.4,2.5,uNight);gF=.075;}}`,
+vec3 k=g2l(textureLod(tB,vec2((rc.x+clamp(u.x,.003,.997))*.5,1.-(rc.y*455.+14.+(1.-clamp(u.y,.004,.996))*427.)*zB.x/(zB.y*2048.)),log2(max(zB.x*.0694*s*(D+t)*an,1.))-.3).rgb);
+float tf=1.6/rd.z;if(tf<t){vec3 pf=r0+rd*tf;vec2 uf=vec2(fract((pf.x-W*.5)/7.2+.5),pf.y/3.);rc=vec2(mod(rm,3.),floor(rm/3.));vec4 F=textureLod(tC,vec2((rc.x*682.+3.+uf.x*676.)/2048.,1.-(rc.y*341.+30.+(1.-uf.y)*282.)*zC.x/(zC.y*2048.)),log2(max(zC.x*.0459*(D+tf)*an,1.))-.3);k=k*(1.-F.a)+g2l(F.rgb/max(F.a,.03))*F.a;}
+k*=1.+1.5*smoothstep(.80,1.,min(k.r,min(k.g,k.b)));gC=k*vec3(.95,.98,.96)*mix(1.4,2.5,uNight);gF=.075;if(st>5.5){gF=-1.;gC*=mix(.40,1.,smoothstep(0.,.75,2.75-vU.y))*mix(1.35,.85,uNight);}}}   // st=6：ガラスのない店（バルカの市場）
+`,
 sign:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.35;em=alb*mix(.0,2.6,smoothstep(.15,1.,uNight));em*=vC;alb*=.8;`,
 ground:`
 #ifdef DECAL
@@ -421,11 +423,11 @@ function mat(kind,maps=[],defs={},o={}){if(!wht){wht=new T.DataTexture(new Uint8
 /* ---------- 影・空の見え方・街灯の光（街の中を移動したときだけ作り直す） ---------- */
 const shCamS=new T.OrthographicCamera(-1,1,1,-1,1,2400),shCamD=new T.OrthographicCamera(-1,1,1,-1,1,300),topCam=new T.OrthographicCamera(-200,200,200,-200,1,400);
 shCamS.layers.set(3);shCamD.layers.set(2);topCam.layers.set(4);
-let depthM,depthLeaf,depthPed,depthFig,shRTs,shRTd,topRT,visRT,lampRT,visM,lampMesh,lampScene,reg={x:1e9,z:1e9},regTime='';
+let depthM,depthLeaf,depthLeafB,depthPed,depthFig,shRTs,shRTd,topRT,visRT,lampRT,visM,lampMesh,lampScene,reg={x:1e9,z:1e9},regTime='';
 const REG=420;
 function makeDepthRT(w,h){const rt=new T.WebGLRenderTarget(w,h,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false,stencilBuffer:false});const d=new T.DepthTexture(w,h,T.UnsignedIntType);d.format=T.DepthFormat;d.minFilter=d.magFilter=T.LinearFilter;rt.depthTexture=d;return rt}
 function setCompare(rt){const gl=renderer.getContext(),t=renderer.properties.get(rt.depthTexture).__webglTexture;if(!t)return;renderer.state.activeTexture(gl.TEXTURE0);renderer.state.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)}
-function initLight(leafT){
+function initLight(leafT,leafT2){
   const dv=f=>`attribute float aTint;varying vec2 q;varying float k;${f?'attribute float iPh,aId;uniform highp sampler2D tPos;uniform vec4 uVat;':''}void main(){vec3 p=position;q=uv;k=aTint;${f?'float ff=iPh<-.5?uVat.z:floor(fract(iPh/6.28318)*uVat.z);p=texture2D(tPos,vec2((aId+.5)/uVat.x,(ff+.5)/uVat.y)).xyz;':''}
 mat4 m=modelMatrix;
 #ifdef USE_INSTANCING
@@ -433,7 +435,7 @@ m=modelMatrix*instanceMatrix;
 #endif
 gl_Position=projectionMatrix*viewMatrix*m*vec4(p,1.);}`;
   depthM=new T.ShaderMaterial({vertexShader:dv(0),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
-  depthLeaf=new T.ShaderMaterial({uniforms:{t:{value:leafT}},vertexShader:dv(0),fragmentShader:'uniform sampler2D t;varying vec2 q;varying float k;void main(){if(k>.5&&texture2D(t,q).a<.14+.42*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;gl_FragColor=vec4(1.);}',side:T.DoubleSide});
+  depthLeaf=new T.ShaderMaterial({uniforms:{t:{value:leafT}},vertexShader:dv(0),fragmentShader:'uniform sampler2D t;varying vec2 q;varying float k;void main(){if(k>.5&&texture2D(t,q).a<.14+.42*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;gl_FragColor=vec4(1.);}',side:T.DoubleSide});depthLeafB=depthLeaf.clone();depthLeafB.uniforms.t.value=leafT2;
   depthFig=u=>new T.ShaderMaterial({uniforms:u,vertexShader:'attribute vec3 aB;attribute float iId;uniform highp sampler2D tBone;vec4 bn(float i){return texture2D(tBone,vec2((i+.5)/48.,(iId+.5)/24.));}void main(){float a=aB.x*3.,b=aB.y*3.;vec4 q=vec4(position,1.);vec3 p=vec3(dot(mix(bn(a),bn(b),aB.z),q),dot(mix(bn(a+1.),bn(b+1.),aB.z),q),dot(mix(bn(a+2.),bn(b+2.),aB.z),q));gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(p,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   depthPed=pedU=>new T.ShaderMaterial({uniforms:pedU,vertexShader:dv(1),fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
   shRTs=makeDepthRT(GQ.shadow,GQ.shadow);shRTb=makeDepthRT(GQ.shadow,GQ.shadow);shRTd=makeDepthRT(GQ.dyn,GQ.dyn);topRT=makeDepthRT(512,512);topRT.depthTexture.minFilter=topRT.depthTexture.magFilter=T.NearestFilter;

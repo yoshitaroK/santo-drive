@@ -22,7 +22,8 @@ if(uPass<.5&&uReflK>.5){vec4 z=uReflM*vec4(w,1.);vec2 u=z.xy/z.w+n.xz*vec2(.30,.
 float nv=max(dot(n,V),0.),F=.02+.98*pow(1.-nv,5.);
 float sh=uSunC.x>.001?shadow(w,vec3(0.,1.,0.),uSunD.y):0.;vec3 vis=vec3(skyVis(w,vec3(0.,1.,0.)));vec3 lp=lampL(vec3(w.x,.05,w.z),vec3(0.,1.,0.))*3.1416+headL(w+vec3(0.,.3,0.),vec3(0.,1.,0.));
 vec3 amb=shI(vec3(0.,1.,0.))*vis+lp,sun=uSunC*max(uSunD.y,0.)*sh;
-float n1=texture2D(uNoise,p*.19+id).r,n2=texture2D(uDet,p*.42).r;vec3 mud=mix(vec3(.052,.038,.024),vec3(.098,.072,.045),n1*.7+.3*n2)*(ty>1.5?1.15:1.);mud=mix(mud,vec3(.030,.034,.014),smoothstep(.9,.1,ed)*(.3+.6*n1));
+float n1=texture2D(uNoise,p*.19+id).r,n2=texture2D(uDet,p*.42).r;vec3 mud=mix(vec3(.052,.038,.024),vec3(.098,.072,.045),n1*.7+.3*n2)*(ty>1.5?1.15:1.);if(ty>2.5){float dp=max(dr,0.),cau=texture2D(uNoise,p*.55+t*vec2(.05,.03)).r*texture2D(uNoise,p*.63-t*vec2(.04,.05)).r;mud=vec3(.36,.245,.135)*(.70+.45*n1+.25*n2)*(1.+2.2*smoothstep(.22,.42,cau)*exp(-dp*1.6)*sh)*mix(.55,1.,smoothstep(0.,.12,dp))*exp(-vec3(2.5,.62,.74)*dp*(1.+.7/max(V.y,.3)))+vec3(.010,.074,.070)*(1.-exp(-dp*1.15));}   // オアシスの水：浅い所は底の砂がすけて、深い所は青緑
+else mud=mix(mud,vec3(.030,.034,.014),smoothstep(.9,.1,ed)*(.3+.6*n1));
 vec3 c=mud*(amb+sun)*.31831*.85*(1.-F)+sk*F;
 vec3 H=normalize(V+uSunD);float nh=max(dot(n,H),0.);c+=uSunC*min(dgx(nh,.018+.05*gu),160.)*.05*F*sh*max(uSunD.y,.12)*2.4;
 if(ty<1.75){float s=dr>.5?p.x:p.y,l=dr>.5?p.y:p.x,x=s/.30,fw=max(fwidth(x),.001),hg=ty<.5?.13:.34,hw=ty<.5?.20:.52;float co=(lineI(x+hw*.5+fw*.5+.0,hw)-lineI(x+hw*.5-fw*.5,hw))/fw;
