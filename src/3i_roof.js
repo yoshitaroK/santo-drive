@@ -99,10 +99,11 @@ function eaveT(o,W,D,P,H){const g=B('prop',o.x,o.z),E=D+.6,y=-.15,wood=lin(['#e8
 /* ---- DC風の屋上（o.rf 5=役所 6=店のビル） ---- */
 const roofP=(o,h)=>{const c=cos(o.r),s=sin(o.r),P=(a,b,y=0)=>[o.x+a*c+b*s,h+y,o.z-a*s+b*c];return[P,(k,a,b,q=0,y=0)=>prop(k,o.x+a*c+b*s,o.z-a*s+b*c,o.r+q,{y:h+y,np:1})]};
 function roofD(o){const{w,d}=o,W=w/2,D=d/2,h=o.h+(o.rf===5?1.93:.82),[P,at]=roofP(o,h),H=i=>hash2(o.x*1.3+i*4.7,o.z-i*3.3),k=floor(H(1)*4),ho={x:o.x,z:o.z,r:o.r,h},st=lin(['#d9d2c2','#cfc8b8','#c9c6bd'][floor(H(2)*3)]);
+  if(w<9){for(const v of[D-1.9,-D+2,-D+3.2])at('rfM:'+k,(v>0?.4:-.5),v);return}   // 細い建物は換気口だけ
   if(o.rf===5){const s=H(3)<.5?1:-1,n=w>29?3:2;at('rfH:0',s*(W-3.6),-D+3.6);hutT(ho,P,s*(W-3.6),-D+3.6,3.4,3.6,2.8,st,1);for(let i=0;i<n;i++)at('rfU:'+k,s*(W-9.2-i*5.4),-D+3.1,H(4)<.5?0:PI);
     if(H(5)<.62)at('rfS:'+(w>27?8:5)+':3',-s*W*.18,D*.30);else at('rfD:'+k,-s*(W-3),D*.2),at('rfU:'+k,s*W*.1,D*.25,PI/2);for(let i=0;i<4;i++)at('rfM:'+k,s*(W-2.2-i*1.9),D-2.2-(i%2)*1.4);if(H(6)<.45)at('rfA:2.6',-s*(W-1.8),-D+2,H(7)*6);
-    if(H(8)<.5){const p=P(0,D-1.6);prop('flagP:'+(H(9)<.4?'fgB':'fgA')+':6.6',p[0],p[2],.55,{y:h,np:1})}return}
-  const s=H(3)<.5?1:-1;at('rfU:'+k,s*(W-2.8),-D+2.6);if(H(4)<.5)at('rfU:'+k,s*(W-2.8),-D+6.2);if(H(5)<.6){at('rfH:0:1.2:1.3:2.45',-s*(W-2.3),-D+2.6);hutT(ho,P,-s*(W-2.3),-D+2.6,2.4,2.6,2.45,st,1)}
+    if(H(8)<.5){const p=P(0,D-1.6);prop('flagP:'+(H(9)<.4?'fgB':'fgA')+':7:1.8',p[0],p[2],.55,{y:h,np:1})}return}
+  const s=H(3)<.5?1:-1;at('rfU:'+k,s*(W-2.8),-D+2.6);if(H(4)<.5&&d>11)at('rfU:'+k,s*(W-2.8),-D+6.2);if(H(5)<.6){at('rfH:0:1.2:1.3:2.45',-s*(W-2.3),-D+2.6);hutT(ho,P,-s*(W-2.3),-D+2.6,2.4,2.6,2.45,st,1)}
   H(6)<.5?at('rfS:3:2',-s*W*.2,D*.2):at('rfD:'+k,-s*W*.3,D*.1);for(let i=0;i<2+floor(H(7)*2);i++)at('rfM:'+k,s*(W-1.4-i*1.3),D-1.9-(i%2)*.9);if(H(8)<.5)at('rfA:2.4',-s*(W-1.1),D-1.4,H(9)*6)}
 /* ---- 上海風の屋上 ---- RFS＝4s_shanghai.js が入れる表 { k:G高いビル P低層部 O古い店 B石の建物, x,z,r,w,d,h } */
 const RFS=[];

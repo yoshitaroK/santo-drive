@@ -45,10 +45,10 @@ gl_FragColor=vec4(fogIt(min(c,vec3(60.)),w,D,V),1.);}`;
 const PADV=`attribute vec3 color;attribute float aEm,aTint;varying vec3 w,k;varying vec2 q;varying float id,dr;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;k=color;q=uv;id=aTint;dr=aEm;gl_Position=projectionMatrix*viewMatrix*p;}`;
 /* 川：海と同じ波に、街の明かりの映り込みを縦に流して足す */
 const RIVF=`varying vec3 w;void main(){vec3 v=w-cameraPosition;float D=length(v);v/=D;vec2 p=w.xz;float t=uTime;vec2 g=vec2(0.);float am=1.,fr=.012;for(int i=0;i<4;i++){vec2 q=p*fr+t*vec2(.013,.009)*(i==1||i==3?-1.:1.)*(1.+float(i)*.4);float a=texture2D(uNoise,q).r;g+=am*vec2(texture2D(uNoise,q+vec2(.006,0.)).r-a,texture2D(uNoise,q+vec2(0.,.006)).r-a);p=mat2(.8,.6,-.6,.8)*p;fr*=2.7;am*=.62;}
-float fa=1./(1.+D*.004);vec3 n=normalize(vec3(g.x*1.9*fa,1.,g.y*1.9*fa));vec3 r=reflect(v,n);r.y=abs(r.y)+.01;float F=.02+.98*pow(1.-max(dot(-v,n),0.),5.);vec3 s=skyC(normalize(r),2.5);
-float e=smoothstep(0.,60.,min(min(w.x-RX0,RX1-w.x),min(w.z-RZ0,RZ1-w.z)));
+float fa=1./(1.+D*.004);vec3 n=normalize(vec3(g.x*1.9*fa,1.,g.y*1.9*fa));vec3 r=reflect(v,n);r.y=abs(r.y)+.01;float F=.02+.98*pow(1.-max(dot(-v,n),0.),5.);vec3 rn=normalize(r),s=mtn(rn,skyC(rn,2.5),3.);
+float e=smoothstep(0.,60.,min(min(w.x-RX0,RX1-w.x),min(w.z-RZ0,RZ1-w.z))),rv=e*(1.-smoothstep(0.,150.,length(max(abs(w.xz-vec2(626.,360.))-vec2(42.,180.),0.))));   // rv=1 川の中（緑）、河口から先は0（海の青）
 if(uPass<.5&&uReflK>.5&&e>0.){vec3 pp=w;pp.y+=2.*(uMirY-w.y)*D/(D+110.);vec4 q=uReflM*vec4(pp,1.);vec2 u=q.xy/q.w+n.xz*vec2(.10,.05);float st=.010+.030*fa;vec3 m=vec3(0.);float ws=0.;for(int i=-4;i<=4;i++){float x=float(i),k=exp(-x*x*.10);vec2 uu=u+vec2(n.x*x*.012,x*st);k*=step(0.,uu.y)*step(uu.y,1.)+.02;m+=min(textureLod(uRefl,clamp(uu,.003,.997),1.6+abs(x)*.35).rgb,vec3(14.))*k;ws+=k;}s=mix(s,m/ws*(1.+.55*uNight),e);}
-vec3 deep=(vec3(.030,.043,.036)*(shI(vec3(0.,1.,0.))+uSunC*max(uSunD.y,0.)))*.31831*(1.+g.x*3.);vec3 c=mix(deep,s,F*mix(1.,.92,uNight)+.10*uNight*e);vec3 h=normalize(uSunD-v);float nh=max(dot(n,h),0.);c+=uSunC*min(dgx(nh,.03+.05*(1.-fa)),60.)*.06*F*max(uSunD.y,.1)*3.;
+vec3 deep=(mix(vec3(.018,.045,.052),vec3(.030,.043,.036),rv)*(shI(vec3(0.,1.,0.))+uSunC*max(uSunD.y,0.)))*.31831*(1.+g.x*3.);vec3 c=mix(deep,s,F*mix(1.,.92,uNight*e)+.10*uNight*e);vec3 h=normalize(uSunD-v);float nh=max(dot(n,h),0.);c+=uSunC*min(dgx(nh,.03+.05*(1.-fa)),60.)*.06*F*max(uSunD.y,.1)*3.;
 c+=lampL(vec3(w.x,.3,w.z),vec3(0.,1.,0.))*F*.9;gl_FragColor=vec4(fogIt(min(c,vec3(60.)),w,D,-v),1.);}`;
 Object.assign(SURF,{
 /* 屋根。uv=(軒に沿ったm, 軒から上へのm)、aTint 0=いぶし・釉薬の桟瓦 1=波板 2=中国風の丸瓦 3=銅板・板ぶき */

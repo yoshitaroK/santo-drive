@@ -6,9 +6,11 @@ const NE=[2.1,2.1,2.1],SN=['#ff3f6e','#ffb43c','#42c8ff','#b06bff','#5dffb0','#f
 /* 東京の南で東へ曲がり、海をわたって、上海風の街の z=440 の道の上を通る */
 const VIA=new Poly(smooth([[75,498],[77,520],[92,540],[125,549],[170,550],[340,548],[392,536],[430,500],[452,462],[480,443],[520,440],[600,440],[760,440],[900,440],[1100,440],[1600,440]],7));
 /* 線にそって断面を押し出す。prof=[横,高さ]の列（反時計回り）、col(辺の番号)=色、w(道のり)=横の倍率 */
-function extrude(m,poly,s0,s1,prof,col,o={}){const n=max(1,round((s1-s0)/(o.st||13)));let p=null;for(let i=0;i<=n;i++){const s=lerp(s0,s1,i/n),q=poly.at(s),w=o.w?o.w(s):1,R=prof.map(([a,y])=>{const v=offs(q,a*w);return[v[0],y,v[1]]});if(p){const g=B(m,(p[0][0]+R[0][0])/2,(p[0][2]+R[0][2])/2);for(let j=0;j<prof.length-(o.open?1:0);j++){const t=(j+1)%prof.length;g.quad(p[j],R[j],R[t],p[t],col(j),0,o.e||0,o.m||0)}}p=R}}
+function extrude(m,poly,s0,s1,prof,col,o={}){const n=max(1,round((s1-s0)/(o.st||13)));let p=null;for(let i=0;i<=n;i++){const s=lerp(s0,s1,i/n),q=poly.at(s),w=o.w?o.w(s):1,R=prof.map(([a,y])=>{const v=offs(q,a*w);return[v[0],y,v[1]]});if(p){const g=B(m,(p[0][0]+R[0][0])/2,(p[0][2]+R[0][2])/2);for(let j=0;j<prof.length-(o.open?1:0);j++){const t=(j+1)%prof.length;g.quad(p[j],R[j],R[t],p[t],col(j),0,o.e||0,(o.mf&&o.mf(j))||o.m||0)}}p=R}}
 function viaduct(){const old=cur;cur='X';const c=lin('#b3b6b7'),c2=lin('#8f9395'),c3=c2.map(v=>v*.8),as=lin('#4d5054'),L=VIA.len,w=s=>1+.30*ease01((VIA.at(s).x-380)/90);
-  extrude('solid',VIA,0,L,[[-5.85,10.45],[-5.85,8.5],[-3.4,7.45],[3.4,7.45],[5.85,8.5],[5.85,10.45],[5.62,10.45],[5.62,9.4],[-5.62,9.4],[-5.62,10.45]],j=>j===2?c3:j===1||j===3?c2:j===7?as:c,{w,m:MTI.conc});
+  extrude('solid',VIA,0,L,[[-5.85,10.45],[-5.85,8.5],[-3.4,7.45],[3.4,7.45],[5.85,8.5],[5.85,10.45],[5.62,10.45],[5.62,9.4],[-5.62,9.4],[-5.62,10.45]],j=>j===2?c3:j===1||j===3?c2:j===7?as:c,{w,m:MTI.conc,mf:j=>j===7?MTI.deck:0});
+  // 道の上：白い線と、つぎ目（東京の高架とおなじ）
+  {const top=(a,b,s0,s1,c)=>extrude('solid',VIA,s0,s1,[[b,9.45],[a,9.45]],()=>c,{w,open:1}),wl=lin('#d9dad4'),dk=lin('#2c2e30');let L1=0;while(L1<L&&VIA.at(L1).x<1000)L1+=13;for(const x of[-4.6,4.6])top(x-.08,x+.08,0,L1,wl);for(let s=3;s<L1-8;s+=12.5)top(-.07,.07,s,s+7,wl);for(let s=25;s<L1;s+=50)top(-5.5,5.5,s-.2,s+.2,dk)}
   // けたの両側の、青い光の帯
   for(const[a,h]of[[[[-5.93,8.66],[-5.81,8.42]],'#2f7dff'],[[[5.81,8.42],[5.93,8.66]],'#2f7dff'],[[[-3.62,7.56],[-3.22,7.42]],'#5a5cff'],[[[3.22,7.42],[3.62,7.56]],'#5a5cff']])extrude('solid',VIA,300,L-560,a,()=>lin(h),{w,open:1,e:2.6});
   for(let s=0;s<L;s+=9){const q=VIA.at(s);if(q.x>466&&q.x<905&&!(q.x>588&&q.x<664))for(const k of[-6.6,6.6])pool(q.x,q.z+k,6,'#3a78ff',.62)}
