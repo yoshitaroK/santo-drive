@@ -77,7 +77,7 @@ const FK={ribbon:.8,balcony:.82,stucco:.85,stone:.86,arch:.86,punch:.95};
 /* 建物ごとの色。石としっくいは、材質の絵にもう色があるので、うすめる */
 const tintF=o=>{const k=lin(o.tint||'#ffffff'),m=/^(ston|arch|stuc)/.test(o.fac)?.6:0,q=(k[0]+k[1]+k[2])/3;return k.map(v=>lerp(v,q,m))};
 /* 建物1つ。正面はローカルの +z 側 */
-function bld(o){if(!MUTE){o.t=cur;BLD.push(o)}const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,fk=FK[o.fac]||1,k=tintF(o).map(v=>v*fk),kb=k;
+function bld(o){if(!MUTE&&!onNew(o.x,o.z)&&!inPort(o.x,o.z)){o.t=cur;BLD.push(o)}/* 港や新しい橋のために消した家は、表に入れない（入れると、前庭だけが残る） */const{x,z,r,w,d,h}=o,c=cos(r),s=sin(r),y0=o.y||0,P=(a,b,y)=>[x+a*c+b*s,y,z-a*s+b*c],W=w/2,D=d/2,g=B(o.fac,x,z),bay=o.bay||3.2,fl=o.fl||3.2,fk=FK[o.fac]||1,k=tintF(o).map(v=>v*fk),kb=k;
   const g0=o.shop!==undefined?4:0,y1=y0+h,nf=max(1,round((h-g0)/fl));
   const face=(a,b,len,front)=>{const u=floor(rnd()*4)/4,v=floor(rnd()*4)/4,n=max(1,round(len/bay))/4,b0=front&&g0?y0+g0:y0,nv=max(1,front?nf:round(h/fl)),sd=rnd()*.98+.01,em=floor(len/n*12.5)+(y1-b0)/nv/8,K=front&&g0?k:kb,
       q=(t0,t1,ya,yb,m)=>{const A=(t,y)=>P(lerp(a[0],b[0],t),lerp(a[1],b[1],t),y),f=(y1-b0);g.quad(A(t0,ya),A(t1,ya),A(t1,yb),A(t0,yb),K,[u+n*t0,v+nv/4*(ya-b0)/f,u+n*t1,v+nv/4*(yb-b0)/f],em,m)};
