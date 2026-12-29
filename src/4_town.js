@@ -1,4 +1,6 @@
 /* ---------- 4. 街づくり ---------- */
+/* 街を1つ作り終わるたびに、ためた形（bins）を小さい入れ物（PKB）へ移す。全部の街を大きいまま持つと、読みこみ中にスマホのメモリーが足りなくなる */
+const PKB=new Map(),packBins=()=>{for(const[k,g]of bins)if(g.n){const m=k.split('|')[1],a=g.pack(/^(leaf|bush|flower|hedge|prop|pf|rail|sign)/.test(m)),L=PKB.get(k);L?L.push(a):PKB.set(k,[a])}bins.clear()};
 const M={},bins=new Map(),trees=[],glows=[],lamps=[],wires={T:[],L:[],D:[],N:[],S:[],X:[]};
 let cur='X',MUTE=0,trash=null,OLD=0;            // MUTE=1 のあいだは、形を作っても捨てる（あとから橋を通した所の建物）
 /* バルカ共和国への橋の通り道（OLD=1：前からある街を、並びを変えずに作っているあいだ） */

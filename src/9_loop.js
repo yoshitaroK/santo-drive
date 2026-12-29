@@ -49,7 +49,7 @@ function tick(dt){U.uTime.value+=dt;
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
-const step=(p,m)=>new Promise(r=>{$('bar').firstElementChild.style.width=p+'%';$('lmsg').textContent=m;setTimeout(r,16)});
+const step=(p,m)=>new Promise(r=>{packBins();$('bar').firstElementChild.style.width=p+'%';$('lmsg').textContent=m;setTimeout(r,16)});
 const IMG={};
 async function boot(saved){
   const fail=m=>{$('lmsg').textContent=m};
