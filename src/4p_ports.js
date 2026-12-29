@@ -119,7 +119,7 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const q=P(a,b),o=seed;palmB(q[0],q[2],6.4+a%1.7,1.05,0);seed=o}
     for(const a of[-24,14])bench(a,D-4)}
   else{ // 上海風：荷役クレーンとコンテナ
-    hall(TA,9,14,9,5,'#b9cbd8',{fac:'glass',roof:'#23292f'});bd('port'+p.k,TA,5.5,9,PI,10,2.5,1);for(const[y,c]of[[5.34,'#38c8ff'],[.3,'#ff5fae']])bx('prop',TA,y,9,15.3,.1,10.3,c,{e:1.6});gl(TA,3,2.6,12,'#6fd0ff');po(TA,2.2,9,'#8fd4ff',.8);
+    hall(TA,9,14,9,5,'#b9cbd8',{fac:'glass',roof:'#23292f'});bd('port'+p.k,TA,5.5,9,PI,10,2.5,1);bx('prop',TA,5.34,9,15.3,.09,10.3,'#a9d8e6',{e:.9});bx('solid:cut',TA,0,9,15.2,.46,10.2,'#5d6468',{b:1});gl(TA,3,2.6,10,'#cfe8f2');po(TA,2.2,9,'#d5e9f0',.7);
     const cc=['#b4452f','#2f6d9a','#d29a34','#3f7d5a','#8d9498','#a3352c','#e0ddd2'];for(let i=0;i<4;i++)for(let j=0;j<2;j++){const a=14.6+i*2.75,b=6.2+j*7;const n=1+floor(rnd()*3);for(let y=0;y<n;y++){const c=pick(cc);bx('solid',a,y*2.62+.02,b,2.44,2.58,6.06,c,{ao:.8});for(let u=0;u<6;u++)for(const s of[-1,1])bx('prop',a+s*1.23,y*2.62+.2,b-2.4+u*.96,.05,2.2,.16,c)}so(a,b,2.6,6.2)}
     // 大きなクレーン
     {const a=19,b=D-4.8,w=5.4,c='#e2612c',c2='#e8ebec';for(const u of[-w,w])for(const v of[-3.4,3.4]){bx('land',a+u,.9,b+v,.75,17,.75,c);bx('prop',a+u,0,b+v,1.1,.95,1.5,'#24292d');so(a+u,b+v,1.2,1.6)}for(const v of[-3.4,3.4]){bx('land',a,9.5,b+v,w*2,.7,.6,c);bx('land',a,17.4,b+v,w*2,.8,.7,c)}

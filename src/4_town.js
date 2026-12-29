@@ -17,7 +17,7 @@ function decal(id,x,z,dx,dz,w,l,c=WHITE){const u=RD[id],X=-dz*w/2,Z=dx*w/2,Y=dx*
 function groundAndRoads(){
   const asp={T:'#f2f3f8',L:'#eceaea',D:'#fffdf8',N:'#fbf6f0',S:'#f0f1f6',B:'#fff2dc'};
   for(const k in TOWN){if(k==='N'||k==='B')continue;cur=k;const t=TOWN[k];           // 新潟風の地面は niigata() で作る
-    for(const sl of t.slabs){const cc=sl.map(p=>new T.Vector2(p[0],p[1])),g=B('soil'+k,(t.x0+t.x1)/2,(t.z0+t.z1)/2),b=g.n,c=k==='T'?[.8,.78,.75]:[1,1,1];
+    for(const sl of t.slabs){const cc=sl.map(p=>new T.Vector2(p[0],p[1])),g=B('soil'+k,(t.x0+t.x1)/2,(t.z0+t.z1)/2),b=g.n,c=k==='T'?[.8,.78,.75]:k==='S'?[.84,.835,.83]:[1,1,1];
       for(const p of sl)g.v(p[0],0,p[1],0,1,0,p[0]/9,p[1]/9,c);for(const f of T.ShapeUtils.triangulateShape(cc,[]))g.up(b+f[0],b+f[1],b+f[2]);
       const s=B('solid',(t.x0+t.x1)/2,(t.z0+t.z1)/2),w=lin(k==='T'?'#8e9296':k==='L'?'#8c8271':k==='S'?'#a09a8e':'#b7ae9b'),w2=tint(k==='L'?'#4c463d':'#4b5357',1),n=sl.length;let ar=0;for(let i=0;i<n;i++){const a=sl[i],q=sl[(i+1)%n];ar+=a[0]*q[1]-q[0]*a[1]}
       for(let i=0;i<n;i++){let a=sl[i],q=sl[(i+1)%n];if(ar>0)[a,q]=[q,a];const L=hypot(q[0]-a[0],q[1]-a[1]),m=max(1,round(L/3));
@@ -242,7 +242,7 @@ function washington(){cur='D';const t=TOWN.D,st='#dcd8cd',mz=-150;occupy(t,400,m
   // 白い記念塔
   {const x=345,g=B('land',x,mz),w=lin('#dedace'),v=(s,y)=>[[x-s,y,mz+s],[x+s,y,mz+s],[x+s,y,mz-s],[x-s,y,mz-s]];MTG(g,'ashlar');const lv=[[4.6,0],[4.1,28],[3.2,76]];for(let k=1;k<3;k++){const a=v(...lv[k-1]),b=v(...lv[k]);for(let i=0;i<4;i++)g.quad(a[i],a[(i+1)%4],b[(i+1)%4],b[i],k===1?lin('#d2ccbe'):w,0,k===1?.8:.5)}
     const a=v(3.2,76);for(let i=0;i<4;i++)g.tri(a[i],a[(i+1)%4],[x,83,mz],w,.5);MTG(g);solid(x,mz,9.4,9.4);const c=[];for(let i=0;i<24;i++)c.push([x+cos(i/24*TAU)*17,mz+sin(i/24*TAU)*17]);B('paveD',x,mz).flat(c,.022,[1,1,1],1/4);glow(x,81,mz,5,'#ff3a22');for(let i=0;i<4;i++)glow(x+cos(i*PI/2+.8)*9,2,mz+sin(i*PI/2+.8)*9,14,'#ffe6bb');
-    for(let i=0;i<20;i++){const q=i/20*TAU,X=x+cos(q)*14.5,Z=mz+sin(q)*14.5;B('prop',X,Z).cyl(X,0,Z,.06,.05,6.5,lin('#d9dcdd'),5);B('prop',X,Z).box(X+.62,5.2,Z,1.2,.8,.03,0,lin(['#b8423a','#f2efe6','#2f4f86'][i%3]))}}
+    for(let i=0;i<20;i++){const q=i/20*TAU,X=x+cos(q)*14.5,Z=mz+sin(q)*14.5;prop(`flagP:${i%4===3?'fgB':'fgA'}:6.6`,X,Z,.55,{y:0});solid(X,Z,.24,.24)}}
   // 円柱の記念堂と水盤
   {const x=240,g=MTG(B('land',x,mz),'ashlar'),w=lin(st);g.box(x,0,mz,22,1.4,34,0,lin('#ddd6c5'));g.box(x,1.4,mz,19,.7,31,0,w);g.box(x-1,2.1,mz,11,9.6,23,0,lin('#e6dfce'),{e:.35});for(let i=0;i<10;i++)for(const X of[x-8.300,x+8.300])colG(g,X,2.1,mz-13.9+i*3.09,.75,.62,9.6,w,.25);for(let i=1;i<5;i++)for(const Z of[mz-13.9,mz+13.9])colG(g,x-8.3+i*3.32,2.1,Z,.75,.62,9.6,w,.25);MTG(g,'ashlar').box(x,11.7,mz,19,2,30.4,0,w,{b:1,e:.2});g.box(x,13.7,mz,15,2.4,26,0,lin('#e6dfce'));solid(x,mz,22,34);glow(x+7,6,mz,22,'#ffd9a0');for(let i=0;i<5;i++)g.box(x+11.4+i*.8,0,mz,.8,1.2-i*.24,22,0,w);MTG(g);
     pools.push([266,mz-8,322,mz+8]);const r=MTG(B('solid',294,mz),'cut');for(const[X,Z,a,b]of[[294,mz-8.4,57,.8],[294,mz+8.4,57,.8],[265.6,mz,.8,17.6],[322.4,mz,.8,17.6]])r.box(X,0,Z,a,.42,b,0,lin('#d6cfbe'));MTG(r);solid(294,mz,58,18)}

@@ -7,7 +7,8 @@ from PIL import Image,ImageDraw,ImageFont,ImageFilter
 OUT=sys.argv[1];S=4;N=1024;NH=1536
 JP='/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf';EN='/usr/share/fonts/opentype/inter/Inter-%s.otf'
 rng=np.random.default_rng(5);cells=[]
-def F(p,z,w='Bold'):return ImageFont.truetype(JP if p=='j' else EN%w,int(z))
+SER='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf';ZH='/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc'   # s=石に彫った文字 z=中国語
+def F(p,z,w='Bold'):return ImageFont.truetype({'j':JP,'s':SER,'z':ZH}.get(p) or EN%w,int(z))
 class C:   # 1つの絵。座標は仕上がりの画素（中では S 倍で描く）
     def __init__(s,w,h,bg):s.w,s.h=w,h;s.im=Image.new('RGB',(w*S,h*S),bg);s.d=ImageDraw.Draw(s.im)
     def r(s,x,y,w,h,c,rad=0,o=None,ow=0):s.d.rounded_rectangle([x*S,y*S,(x+w)*S-1,(y+h)*S-1],rad*S,fill=c,outline=o,width=int(ow*S))
@@ -208,6 +209,38 @@ def rug(id,A,B,D,E,sd):   # 砂漠の街の敷物
             for q,col in((8,E),(5,A)):c.p([(x,y+18-q),(x+q,y+18),(x,y+18+q),(x-q,y+18)],col)
     c.g(0,0,92,140,lambda X,Y:1+.05*np.sin(Y*420)+.04*np.sin(X*300));c.end(id,.12)
 rug('rug0','#7d1f1c','#d8b27a','#a3352a','#1f3352',0);rug('rug1','#1f3a52','#d9c39a','#2f5f74','#b5472a',1);rug('rug2','#8a5a22','#efe0bd','#b9822f','#5c1f1a',2)
+# ---- DC風：店の前の看板、役所の石の表札、旗、ホットドッグの屋台 ----
+c=chalk('abD','#2b2e31',('TODAY',12,'#ffd95a','e'),[(39,36,9,'Hot Pastrami','#f3efe2','e'),(39,47,11,'9.50','#ff9f8a','e'),(39,61,9,'Crab Soup','#f3efe2','e'),(39,72,11,'6.00','#ff9f8a','e'),(39,86,9,'Iced Tea','#f3efe2','e'),(39,97,11,'2.50','#ff9f8a','e')]);c.end('abD',.05)
+c=chalk('abK','#3a2a1e',('COFFEE',12,'#ffd95a','e'),[(39,36,9,'Latte','#f3efe2','e'),(39,47,11,'4.50','#ff9f8a','e'),(39,61,9,'Cold Brew','#f3efe2','e'),(39,72,11,'4.00','#ff9f8a','e'),(39,86,9,'Berry Muffin','#f3efe2','e'),(39,97,11,'3.00','#ff9f8a','e')]);c.end('abK',.05)
+for i,(m,e) in enumerate((('BUREAU OF RIVERS','ESTABLISHED 1891'),('HALL OF RECORDS','READING ROOM · EAST DOOR'),('HARBOR WORKS OFFICE','ESTABLISHED 1904'))):
+    c=C(168,50,'#c9c1b0');c.g(0,0,168,50,lambda X,Y:1+.05*np.sin(X*37+i)*np.sin(Y*19+X*11));c.r(3,3,162,44,None,1,'#8f8774',.8)
+    c.t(m,84.6,20.8,15,'#ece6d8','s',fit=146);c.t(m,84,20,15,'#3a352b','s',fit=146);c.r(64,31.6,40,.9,'#6f6857');c.t(e,84,38.4,6.4,'#4a4438','s',fit=110);c.end('sgB%d'%i,.10)
+c=C(108,66,'#f3f0e8')
+for i in range(5):c.r(0,i*14.7,108,7.3,'#a8242f')
+c.r(0,0,46,36.6,'#1d2f5c');c.p([(23,8),(33,17),(13,17)],'#f3f0e8');c.r(12.4,18,21.2,2,'#f3f0e8')
+for x in(13.4,18.4,23.4,28.4):c.r(x,21,2.4,8,'#f3f0e8')
+c.r(11.4,30,23.2,2.2,'#f3f0e8');c.end('fgA',.05)
+c=C(108,66,'#f3f0e8');c.r(0,36,108,8,'#1d3a63');c.r(0,50,108,8,'#1d3a63')
+for x in(30,54,78):c.p([(x,8),(x+8,19),(x,30),(x-8,19)],'#c9932a')
+c.end('fgB',.05)
+c=C(150,74,'#f2c230');c.r(0,0,150,27,'#b3261e');c.t('HILLTOP HOT DOGS',75,14,14,'#fff3d2','e','Black',fit=136);c.r(8,45,52,13,'#c98a45',6);c.r(5,41,58,9,'#a8401e',4.5);c.r(8,51,52,9,'#d9a05a',4.5);c.l([(12,45),(20,43),(28,46.4),(36,43),(44,46.4),(54,43.6)],1.8,'#ffd83a')
+for i,(m,e) in enumerate((('HOT DOG','4'),('PRETZEL','3'),('SODA','2'))):c.t(m,92,36+i*13,9,'#5a1712','e','ExtraBold',fit=46);c.t('$'+e,133,36+i*13,11,'#b3261e','e','Black')
+c.end('crtA',.07)
+# ---- 上海風：川ぞいの案内図、飲み物の売店 ----
+c=C(130,86,'#eef1ee');c.r(0,0,130,17,'#1b4f7a');c.t('江岸步道 导览图',46,8.8,10.5,WH,'z',b=.05,fit=80);c.t('RIVERSIDE WALK',106,9,5.6,'#cfe2ee','e','Bold',fit=42)
+c.r(4,21,122,61,'#dfe3d2');c.p([(56,21),(74,21),(80,40),(74,60),(80,82),(60,82),(55,60),(61,40)],'#8fc1dc')
+for x,y,w,h in((8,25,18,14),(30,25,18,14),(8,44,18,15),(30,44,20,15),(8,64,18,14),(30,64,18,14),(86,25,14,18),(104,25,18,12),(86,50,14,12),(104,44,18,18),(86,68,14,11),(104,68,18,11)):c.r(x,y,w,h,'#f6efdc',1.4,'#c9bfa2',.7)
+c.r(51,21,3.4,61,'#f3a65a');c.r(4,40.6,122,2.6,'#ffffff');c.p([(113,28),(116.4,36),(109.6,36)],'#8a5aa8');c.o(113,53,4.6,'#4f9a62');c.o(52.7,60,3.4,RED);c.r(16,55.6,33,8.6,RED,2);c.t('您在此处',32.5,60,6.6,WH,'z',b=.05);c.end('mapS',.05)
+c=C(170,38,'#1f6f74');c.r(0,34,170,4,'#e9c46a');c.t('江风冰饮',52,17,25,'#fff6e2','z',b=.05,fit=92);c.t('RIVER BREEZE',130,12,9.4,'#e9c46a','e','ExtraBold',fit=66);c.t('COLD DRINKS',130,23,8,'#d6ecea','e','SemiBold',fit=66);c.end('kioS',.05)
+c=C(130,60,'#fbf6ea');c.r(0,0,130,60,'#fbf6ea',2,'#1f6f74',1.6)
+for i,(m,e,k) in enumerate((('柠檬茶','12元','#f2c230'),('酸梅汤','10元','#8c2f3a'),('冰奶茶','15元','#b98a5a'))):
+    x=22+i*43;c.p([(x-9,8),(x+9,8),(x+6.6,31),(x-6.6,31)],k);c.r(x-10,6,20,3,'#ffffff',1,'#b9b4a6',.5);c.l([(x+2,6),(x+5,1.6)],1.4,'#d8503a');c.t(m,x,39,8.6,'#2a2a28','z',b=.04,fit=38);c.t(e,x,51,10,RED,'z',b=.06)
+c.end('kioM',.05)
+# ---- バルカ：市場の木の看板（絵の具で書いた） ----
+for i,(bg,k,m) in enumerate((('#1f6f6a','#f0dfbe','MINT TEA'),('#b06a1c','#fbeccb','DATES & SPICE'),('#7a2320','#f0d9a8','CARPETS'))):
+    c=C(140,38,bg);c.g(0,0,140,38,lambda X,Y:1+.10*np.sin(Y*26+np.sin(X*5)*1.5)+.05*np.sin(X*61));c.r(3,3,134,32,None,2,k,1.3)
+    for x in(12,128):c.p([(x,10),(x+5,19),(x,28),(x-5,19)],k);c.p([(x,14.6),(x+2.4,19),(x,23.4),(x-2.4,19)],bg)
+    c.t(m,70,19.5,17,k,'s',fit=100);c.end('wdB%d'%i,.22)
 # ---- 歩行者用の信号の絵（白い所だけが光る） ----
 c=C(64,64,'#000');man(c,32,61,58,'#fff',0);c.end('icS',0);c=C(64,64,'#000');man(c,32,61,58,'#fff',1);c.end('icW',0)
 c=C(64,64,'#000');c.r(20,27,25,28,'#fff',8)

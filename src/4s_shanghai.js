@@ -31,9 +31,10 @@ function glassT(x,z,r,w,d,h,o={}){const P=locP(x,z,r),g=B('led',x,z),W=w/2,D=d/2
   if(!o.nosolid)solid(x,z,w,d,r);return P}
 /* 同じ店が続かないように、16軒をまぜて順に出す */
 const SQ=[],nextShop=()=>{if(!SQ.length){for(let i=0;i<16;i++)SQ.splice(floor(rnd()*(i+1)),0,i)}return SQ.pop()};
+const SHS=[];   // 店の表 { x,z,r=正面の向き,w=はば,k=店の番号,lane=商店街 }（3g_life.js が店先に物を置く）
 /* お店の列：(x0,z0) から (x1,z1) へ歩くとき、左手が道 */
 function shopRow(x0,z0,x1,z1,o={}){const L=hypot(x1-x0,z1-z0),n=max(1,round(L/(o.w||8.4))),dx=(x1-x0)/L,dz=(z1-z0)/L,nx=dz,nz=-dx,H=o.h||4.2;for(let i=0;i<n;i++){const a=i/n,b=(i+1)/n,A=[lerp(x0,x1,a)+nx*.05,lerp(z0,z1,a)+nz*.05],C=[lerp(x0,x1,b)+nx*.05,lerp(z0,z1,b)+nz*.05],s=nextShop(),mx=(A[0]+C[0])/2,mz=(A[1]+C[1])/2;
-    shopF(C,A,0,H,16+s);pool(mx+nx*2.6,mz+nz*2.6,L/n*.45,pick(['#ffb871','#ffc890','#ffd9b0']),o.p??.5)}}
+    shopF(C,A,0,H,16+s);SHS.push({t:'S',x:mx,z:mz,r:atan2(nx,nz),d:0,w:L/n,k:s,lane:o.h===4});pool(mx+nx*2.6,mz+nz*2.6,L/n*.45,pick(['#ffb871','#ffc890','#ffd9b0']),o.p??.5)}}
 /* 大画面。r の向きを向く。幅 w、下 y、高さ h */
 function screenS(x,y,z,r,w,h){const s=sin(r),c=cos(r),X=c*w/2,Z=-s*w/2,f=.18;B('scr',x,z).quad([x-X+s*f,y,z-Z+c*f],[x+X+s*f,y,z+Z+c*f],[x+X+s*f,y+h,z+Z+c*f],[x-X+s*f,y+h,z-Z+c*f],[1,1,1],0,1,rnd());B('solid',x,z).box(x-s*.12,y-.35,z-c*.12,w+.7,h+.7,.5,r,lin('#15181c'),{b:1});
   for(const a of[-.3,.3]){const k=h*.7+4;pool(x+s*k+c*w*a,z+c*k-s*w*a,h*.75+3,pick(['#5a8cff','#ff6a9a','#8f6bff','#58c8ff']),.55)}glow(x+s*2,y+h/2,z+c*2,max(w,h)*1.15,'#6a8cff')}
@@ -117,7 +118,7 @@ const GZ=[200,280,360,440,520],crossZ=(z,m)=>GZ.some(q=>abs(z-q)<m);
 function riverside(){let i=0;const G=['#7aa552','#8aac55','#6d9a4a'];
   for(const[a,b]of[[207.4,272.4],[287.6,347.6],[372.6,426.4],[453.6,512.6]]){let z=a;const W=(b-a-1.6)/3;for(let j=0;j<3;j++,i++){bund(z+W/2,W,[25,21,29,24,22,27,23,26,20,28,24,22][i],[2,0,3,1,3,0,2,3,1,0,3,2][i],pick(['#fff','#f7ead2','#efe4d2','#f3e3cf']));z+=W+.8}}
   // 石だたみの遊歩道（両岸）
-  for(let a=184;a<536;a+=8){const b=a+8;if((b>352&&a<368)||(b>193&&a<206))continue;const k=[1,1,1];B('paveS',582,a+4).quad([575.2,.165,b],[bankW(b)-.4,.165,b],[bankW(a)-.4,.165,a],[575.2,.165,a],k,[575.2/4,b/4,bankW(b)/4,a/4]);B('paveS',668,a+4).quad([bankE(b)+.4,.165,b],[676,.165,b],[676,.165,a],[bankE(a)+.4,.165,a],k,[0,b/4,4,a/4])}
+  for(let a=184;a<536;a+=8){const b=a+8;if((b>352&&a<368)||(b>193&&a<206))continue;for(const[u,v,k]of[[a,a+.9,.62],[a+.9,b,.97]]){const q=(m,x0,x1,X0,X1,c)=>B('paveS',m,a+4).quad([x0,.165,v],[x1,.165,v],[X1,.165,u],[X0,.165,u],[c,c*.985,c*.96],[x0/4,v/4,x1/4,u/4]),W=z=>bankW(z)-.4,E=z=>bankE(z)+.4;q(582,575.2,W(v)-1.9,575.2,W(u)-1.9,k);q(582,W(v)-1.9,W(v),W(u)-1.9,W(u),.70);q(668,E(v)+1.9,676,E(u)+1.9,676,k);q(668,E(v),E(v)+1.9,E(u),E(u)+1.9,.70)}}
   for(let z=210,k=0;z<512;z+=7.4,k=(k+1)%3){if(abs(z-360)<17||abs(z-440)<11)continue;const x=579.6,e=bankE(z)+3.4;if(k===0){planterS(x,z,2,3.4);treeN(x,z,.62,undefined,pick(G))}else if(k===1)lampOld(bankW(z)-3.2,z,'#ffd9a0',4.2);else prop('bench:2.2:#7d5a3a:#3a4046',x+2,z,PI/2,{y:.17})
     if(k===1)treeN(e+5.4,z,rr(.7,.9),undefined,pick(G));else if(k===2)lampOld(e,z,'#e6f0ff',4.2)}
   // 手すりと、足もとの光の帯
@@ -167,8 +168,8 @@ function ringWalk(x,z){const R0=19.2,R1=23.4,n=44,y=6.1,g=B('solid',x,z),p=B('pr
   for(const s of[1,-1])for(const u of[1,-1]){const X=x+s*12.2,m=18,z0=z+u*19.3,L=13;/* 歩道をふさがないように、広場の側に下ろす */for(let i=0;i<m;i++)g.box(X,y-(i+1)*y/m-.02,z0+u*(i+.5)*L/m,2,.34,L/m+.06,0,i%2?c:c2,{b:1});for(const o of[-1.05,1.05]){g.beam([X+o,y+1.1,z0],[X+o,1.15,z0+u*L],.06,rl);for(let i=0;i<=6;i++)p.beam([X+o,y*(1-i/6)+.05,z0+u*i*L/6],[X+o,y*(1-i/6)+1.08,z0+u*i*L/6],.04,c2)}solid(X,z0+u*L*.55,2.2,L*.85)}
   for(const[a,b,r]of[[0,-1,PI],[-1,0,-PI/2],[0,1,0],[1,0,PI/2]])board('ban',x+a*(R1+.06),y-.84,z+b*(R1+.06),r,8.6,1,0,undefined,[1.6,1.6,1.6])}
 /* シェア自転車の列 */
-function bikes(p,n,col){if(p.bad)return;const r=atan2(p.nx,p.nz),g=B('prop',p.x,p.z),k=lin(col),dk=lin('#1b1d20');for(let i=0;i<n;i++){const X=p.x+p.dx*i*.62,Z=p.z+p.dz*i*.62,t=r+.16*sin(i*2.7),s=sin(t),c=cos(t),q=(f,y,o=0)=>[X+s*f+c*o,y,Z+c*f-s*o];for(const f of[-.52,.52])for(let j=0;j<12;j++){const a=j/12*TAU,b=(j+1)/12*TAU,W=(u,R,o)=>q(f+cos(u)*R,.50+sin(u)*R,o);g.quad(W(a,.33,.02),W(b,.33,.02),W(b,.285,.02),W(a,.285,.02),dk);g.quad(W(b,.33,-.02),W(a,.33,-.02),W(a,.285,-.02),W(b,.285,-.02),dk)}
-    for(const[a,b,w,m]of[[q(-.10,.45),q(.38,.98),.05,k],[q(-.10,.45),q(-.2,1.0),.036,k],[q(.52,.5),q(.36,1.18),.036,k],[q(-.52,.5),q(-.10,.45),.05,k],[q(-.52,.5),q(-.17,.82),.03,k],[q(-.86,.72),q(-.40,.87),.05,k]])g.beam(a,b,w,m);const w=q(.34,1.18),h=q(-.21,1.02),b=q(.62,.92);g.box(w[0],w[1],w[2],.5,.04,.05,t,dk);g.box(h[0],h[1],h[2],.14,.06,.26,t,dk);g.box(b[0],b[1],b[2],.30,.03,.24,t,dk,{b:1});for(const o of[-.15,.15]){const v=q(.62,.92,o);g.box(v[0],v[1],v[2],.015,.19,.24,t,lin('#6f777c'))}for(const f of[.51,.74]){const v=q(f,.92);g.box(v[0],v[1],v[2],.30,.19,.015,t,lin('#6f777c'))}}}
+const BIKS=[];   // 貸し自転車を並べる所。ほかの物を全部置いたあとで、3g_life.js の bikesS() が置く
+function bikes(p,n,col,o,w){if(!p.bad)BIKS.push([p,n,col,o,w])}
 /* バス停。r の向きが車道 */
 function busStopS(x,z,r){const P=locP(x,z,r),p=B('prop',x,z),c=lin('#5a6268');for(const a of[-2.6,2.6]){const q=P(a,-.6);p.box(q[0],.17,q[2],.1,2.5,.1,r,c)}const q=P(0,-.1),b=P(0,-.66),a=P(1.6,-.72),s=P(3.7,.5),l=P(0,.8);p.box(q[0],2.66,q[2],6,.12,1.7,r,lin('#8a949a'),{b:1});p.box(q[0],2.61,q[2],5.4,.05,.1,r,lin('#fff6e4'),{e:2.4,b:1});p.box(b[0],.6,b[2],3.4,.07,.4,r,lin('#a9794a'),{b:1});board('ad2'+floor(rnd()*8),a[0],.55,a[2],r,2.4,1.3,1,'#33383c');p.cyl(s[0],0,s[2],.05,.05,2.8,lin('#7d868c'),6);board('busS',s[0],1.5,s[2],r+PI/2,.62,1.22,1);glow(q[0],2.5,q[2],4,'#fff0d8');pool(l[0],l[2],3.6,'#ffe9c8',.8);solid(b[0],b[2],5.4,.5,r)}
 function streetS(){const t=TOWN.S,G=['#7aa552','#8aac55','#6d9a4a'];
@@ -177,7 +178,7 @@ function streetS(){const t=TOWN.S,G=['#7aa552','#8aac55','#6d9a4a'];
   for(const[x,z]of[[704,344],[716,344],[728,344],[771,344],[784,344],[704,375],[728,375],[797,375]])planterS(x,z,6,1.6);
   for(const e of t.edges){const q=e.poly.at(e.len/2),ew=abs(q.dx)>.7;if(e.cls===1||e.r.rb||e.r.add)continue;const plane=!ew&&abs(q.x-508)<2,riv=!ew&&abs(q.x-562)<2,a=e.tr[0]+8,b=e.len-e.tr[1]-7;
     for(const k of[1,-1]){let j=0;for(let s=a;s<b;s+=e.cls===3?12.5:14,j++){const p=side(e,s,k,1);if(e.cls===3){if(j%2===0)lampS(p,8.6,1);else if(!e.med&&!riv)pit(3,p),treeAt(t,p.x,p.z,rr(.75,.95),pick(G))}else if(j%2===0&&!plane)lampS(p,6.6);else if(plane&&j%2&&!p.bad)lampOld(p.x+p.nx*-1.6,p.z+p.nz*-1.6,'#ffd9a0',3.8)}
-      if(e.len>44&&rnd()<.75){const s=lerp(a+6,b-12,rnd()),p=side(e,s,k,.95);if(e.cls!==3)bikes(p,floor(rr(5,10)),pick(['#d8a818','#2a72b8','#d8a818']));else if(!e.med)bikes(side(e,s,k,e.sw-1),floor(rr(6,12)),pick(['#d8a818','#2a72b8','#d8a818']))}}
+      if(e.len>44&&rnd()<.75){const s=lerp(a+6,b-12,rnd()),p=side(e,s,k,.95);if(e.cls!==3)bikes(p,floor(rr(5,10)),pick(['#d8a818','#2a72b8','#d8a818']),.95,e.sw);else if(!e.med)bikes(side(e,s,k,e.sw-1),floor(rr(6,12)),pick(['#d8a818','#2a72b8','#d8a818']),e.sw-1,e.sw)}}
     if(e.len>45){const p=side(e,e.len*.62,1,1.5);if(!p.bad){post(p.x,p.z,2.9);board(ew?abs(q.z-360)<3?'rd3':'rd0':abs(q.x-562)<3?'rd1':abs(q.x-508)<3?'rd2':'rd3',p.x,2.3,p.z,atan2(p.dx,p.dz),1.3,.43,1)}}}
   for(const v of[[575.6,318,-PI/2],[549.6,402,PI/2],[677.4,322,PI/2],[699.2,398,-PI/2]])busStopS(...v);}
 
