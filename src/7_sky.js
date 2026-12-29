@@ -52,12 +52,12 @@ function farCity(){cur='F';for(let i=0;i<330;i++){const a=i/330*TAU+rr(-.01,.01)
 /* ---------- 仕上げ：ためた形をメッシュにする ---------- */
 const chunks=[];let stars;
 /* 形のデータは、グラフィックへ送ったら手元の分を捨てる（スマホのメモリーを100MBほど空ける）。位置と番号だけは、バトルの地図作りで使うので残す */
-const lean=g=>{for(const k of['normal','color','uv','aEm','aTint'])g.attributes[k].onUpload(function(){this.array=null});return g};
+const lean=g=>{for(const k of['normal','color','uv','aEm','aTint']){const a=g.attributes[k];(a.data||a).onUpload(function(){this.array=null})}return g};
 function finish(){
-  for(const[k,g]of bins){const[t,m0]=k.split('|'),n2=/^(prop|bush|flower|hedge)2$/.test(m0),m=n2?m0.slice(0,-1):m0;if(!g.n)continue;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(lean(g.build()),M[m]);o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|grav|curb|kerb|tact|cover|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';let l1=0;
+  packBins();for(const[k,L]of PKB){const[t,m0]=k.split('|'),n2=/^(prop|bush|flower|hedge)2$/.test(m0),m=n2?m0.slice(0,-1):m0;if(!M[m])throw new Error('材料なし '+m);const o=new T.Mesh(lean(geoOf(L)),M[m]);L.length=0;o.name=k;o.matrixAutoUpdate=false;const flat=/^(soil|pave|grav|curb|kerb|tact|cover|road|mark|rtext|paddy|bank)/.test(m),far=t==='F';let l1=0;
     o.renderOrder=m.startsWith('soil')||m==='bank'?3:m.startsWith('pave')||m==='grav'?2:m==='curb'||m==='kerb'?2:m.startsWith('road')?2:m==='tact'?3:m==='mark'?4:m==='rtext'?5:m==='cover'?6:0;if(m!=='rtext'&&m!=='mark'&&m!=='tact'&&m!=='cover'&&m!=='paddy'&&m!=='fine'&&m!=='rail'&&!(GQ.fast&&(n2||m==='prop'||m==='bush'||m==='pf'))){o.layers.enable(1);l1=/^(solid|hedge|flower|bush|kerb|curb|prop|pf|balcony|shop|sign|roof|grav)$/.test(m)?230:0}scene.add(o);const s=o.geometry.boundingSphere,c={o,x:s.center.x,z:s.center.z,r:s.radius,l1:far?0:l1,k:far?1e9:n2?95:m==='fine'?30:m==='hedge'&&t==='N'?330:m==='rail'?110:m==='kerb'||m==='curb'?260:m==='prop'&&/[TLDSB]/.test(t)?200:m==='prop'||m==='bush'||m==='pf'||t!=='N'&&(m==='flower'||m==='hedge')?170:/^(land|soil|paddy|bank|led)/.test(m)?1e9:m==='rtext'?160:m==='cover'?95:m==='tact'?170:m==='mark'||m==='roadSand'?300:560};chunks.push(c);
     if(!flat&&!far&&m!=='fine'&&m!=='rail'&&m!=='pf'){o.layers.enable(3);if(m!=='prop'&&m!=='sign'&&m!=='bush')o.layers.enable(4);if(m==='leaf'||m==='bush')o.userData.dm=depthLeaf;o.userData.bs=c;stat.push(o)}}
-  bins.clear();
+  PKB.clear();
   // 木（インスタンス描画）
   const TG=[0,1,2,3,4,5,6,7].map(k=>treeGeo(k)),TL=TG.map((_,k)=>treeGeo(k,1));
   for(const t in TOWN){const cells={};for(const a of trees){if(a[0]!==t)continue;const v=treeKind(a),c=floor((a[1]+3000)/110)+'_'+floor((a[2]+3000)/110)+'_'+v;(cells[c]=cells[c]||[]).push(a)}

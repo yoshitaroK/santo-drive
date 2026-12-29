@@ -48,6 +48,9 @@ class Rd{constructor(u,o=0){this.u=u;this.o=o}
   u16(n){const l=this.u8(n),h=this.u8(n),r=new Uint16Array(n);for(let i=0;i<n;i++)r[i]=l[i]|h[i]<<8;return r}
   d16(n,v=0){const z=this.u16(n),r=new Int16Array(n);for(let i=0;i<n;i++)r[i]=v+=z[i]>>1^-(z[i]&1);return r}
   ix(n){const z=this.u16(n);let h=0;for(let i=0;i<n;i++){const v=z[i];z[i]=h-v;if(!v)h++}return z}}
+/* 小数を、16ビットの小数にする（色に使う。グラフィックの half float と同じ形） */
+const _hf=new Float32Array(1),_hu=new Uint32Array(_hf.buffer);
+const half=v=>{_hf[0]=v;const x=_hu[0],s=x>>>16&0x8000,e=(x>>>23&255)-112,m=x&0x7fffff;if(e<=0){if(e<-10)return s;const t=14-e;return s|((m|0x800000)+(1<<t-1)>>t)}return e>30?s|0x7bff:s|(e<<10|m>>13)+(m>>12&1)};
 class Geo{
   constructor(){this.P=[];this.N=[];this.C=[];this.U=[];this.E=[];this.M=[];this.I=[];this.n=0}
   v(x,y,z,a,b,c,u,w,k,e,m){this.P.push(x,y,z);this.N.push(a,b,c);this.C.push(k[0],k[1],k[2]);this.U.push(u,w);this.E.push(e||0);this.M.push(m||this.mt||0);return this.n++}
@@ -101,10 +104,19 @@ class Geo{
     const R=r*sqrt(1-q*q)*1.04,b=y-h/2-.045,g=lin('#ff9a48');this.cyl(x,b,z,R,R,.075,c,10);this.cyl(x,y+h/2-.03,z,R,R,.075,c,10);
     for(let i=0;i<10;i++){const s=i/10*TAU,t=(i+1)/10*TAU;this.tri([x+sin(t)*R,b,z+cos(t)*R],[x+sin(s)*R,b,z+cos(s)*R],[x,b,z],g,e*.5)}}
   ball(x,y,z,r,k,e,sy=1,det=1,t){this.geom(BALL[det],new T.Matrix4().makeScale(r,r*sy,r).setPosition(x,y,z),k,e,t)}
+  /* ためた数を、小さい入れ物に移しかえる（1つの点が 104バイト→40バイト）。f=1 は、草木や小物のように、面の向きが細かくなくてよい物 */
+  pack(f){const n=this.n,c=this.C,q=this.N,C=new Uint16Array(n*4),N=f?new Int8Array(n*4):new Int16Array(n*4),z=f?127:32767,h=[0,0,0],l=[NaN,NaN,NaN];
+    for(let i=0,j=0,k=0;i<n;i++,j+=4,k+=3){const s=z/max(1,abs(q[k]),abs(q[k+1]),abs(q[k+2]));for(let a=0;a<3;a++){N[j+a]=round(q[k+a]*s);const v=c[k+a];if(v!==l[a])h[a]=half(l[a]=v);C[j+a]=h[a]}}
+    return{n,P:new Float32Array(this.P),N,C,U:new Float32Array(this.U),E:new Float32Array(this.E),M:new Float32Array(this.M),I:n>65535?new Uint32Array(this.I):new Uint16Array(this.I)}}
   build(){const g=new T.BufferGeometry(),f=(n,a,s)=>g.setAttribute(n,new T.BufferAttribute(new Float32Array(a),s));
     f('position',this.P,3);f('normal',this.N,3);f('color',this.C,3);f('uv',this.U,2);f('aEm',this.E,1);f('aTint',this.M,1);
     g.setIndex(new T.BufferAttribute(this.n>65535?new Uint32Array(this.I):new Uint16Array(this.I),1));g.computeBoundingSphere();return g}
 }
+/* pack() した物の列を1つにつなげて、メッシュの形にする。色は4つおきに並べて3つだけ使う（4つと書くと、Three.js が「透明度つきの色」とまちがえるため） */
+function geoOf(L){const g=new T.BufferGeometry(),n=L.reduce((s,a)=>s+a.n,0),cat=k=>{if(L.length<2)return L[0][k];const r=new L[0][k].constructor(L.reduce((s,a)=>s+a[k].length,0));let o=0;for(const a of L){r.set(a[k],o);o+=a[k].length}return r},A=(m,k,s,z)=>g.setAttribute(m,new T.BufferAttribute(cat(k),s,z));
+  A('position','P',3);A('normal','N',4,true);{const b=new T.InterleavedBuffer(cat('C'),4);b.isFloat16BufferAttribute=true;g.setAttribute('color',new T.InterleavedBufferAttribute(b,3,0,false))}A('uv','U',2);A('aEm','E',1);A('aTint','M',1);
+  let I=L[0].I;if(L.length>1){I=new(n>65535?Uint32Array:Uint16Array)(L.reduce((s,a)=>s+a.I.length,0));let o=0,b=0;for(const a of L){for(let i=0;i<a.I.length;i++)I[o++]=a.I[i]+b;b+=a.n}}
+  g.setIndex(new T.BufferAttribute(I,1));g.computeBoundingSphere();return g}
 let BALL;
 
 /* ---------- 2. 道路網 ---------- */
