@@ -85,8 +85,11 @@ function bld(o){if(!MUTE&&!onNew(o.x,o.z)&&!inPort(o.x,o.z)){o.t=cur;BLD.push(o)
   face([-W,D],[W,D],w,1);face([W,D],[W,-D],d,o.shop2);face([W,-D],[-W,-D],w);face([-W,-D],[-W,D],d);
   if(g0){const l=P(-W,D+.02,0),q=P(W,D+.02,0);shopF([l[0],l[2]],[q[0],q[2]],y0,4,o.shop+(cur==='S'?16:0));
     const f=P(0,D+2.4,0);pool(f[0],f[2],w*.42,'#ffb871',.5,-c,s,.5)}
-  if(!o.noroof){const S=B('solid',x,z),rc=o.roofc||[.22,.22,.225];MTG(S,'flat').quad(P(-W,D,y1),P(W,D,y1),P(W,-D,y1),P(-W,-D,y1),rc);MTG(S)}
+  if(!o.noroof)deckG(B('solid',x,z),P,W,D,y1,o.roofc,o.deck?'deck':'flat');
   if(!o.nosolid&&!MUTE){solid(x,z,w,d,r)}return P}
+/* 屋上の床：まん中と、手すり壁のきわのよごれた帯。W,D=横と奥行きの半分 kind=flat（つぎ目のあるシート）か deck（色をぬった防水） */
+function deckG(g,P,W,D,y,k=[.22,.22,.225],kind='flat'){const w=W*2,d=D*2,e=min(1.1,W*.4,D*.4),ed=k.map(v=>v*.60);MTG(g,kind);g.quad(P(-W+e,D-e,y),P(W-e,D-e,y),P(W-e,-D+e,y),P(-W+e,-D+e,y),k,[e,e,w-e,d-e]);
+  for(const[a,b,a2,b2,U]of[[-W,D,W,D,[0,0,w,0]],[W,D,W,-D,[w,0,w,d]],[W,-D,-W,-D,[w,d,0,d]],[-W,-D,-W,D,[0,d,0,0]]]){const i=v=>v>0?v-e:v+e,n=g.n;[[a,b,U[0],U[1],ed],[a2,b2,U[2],U[3],ed],[i(a2),i(b2),U[2]?U[2]-e:e,U[3]?U[3]-e:e,k],[i(a),i(b),U[0]?U[0]-e:e,U[1]?U[1]-e:e,k]].forEach(([p,q,u,v,c])=>{const t=P(p,q,y);g.v(t[0],t[1],t[2],0,1,0,u,v,c,0)});g.I.push(n,n+1,n+2,n,n+2,n+3)}MTG(g)}
 const gable=(g,P,w,d,y,h,k,ov=.4,kw,m='slate',mw='plaster')=>{const W=w/2,D=d/2+ov;MTG(g,m);g.quad(P(-W,D,y-.15),P(W,D,y-.15),P(W,0,y+h),P(-W,0,y+h),k);g.quad(P(W,-D,y-.15),P(-W,-D,y-.15),P(-W,0,y+h),P(W,0,y+h),k);MTG(g,mw);g.tri(P(W,d/2,y),P(W,-d/2,y),P(W,0,y+h),kw||k);g.tri(P(-W,-d/2,y),P(-W,d/2,y),P(-W,0,y+h),kw||k);MTG(g)};
 /* これから作る形の材質を決める。MTG(g,'slate')…作る…MTG(g) で元にもどす。名前の表は gfx_fac.js の MTI */
 function MTG(g,k){g.mt=k?MTI[k]:0;return g}
@@ -107,27 +110,30 @@ function board(id,x,y,z,r,w,h,back,k='#5c6066',cc=[1,1,1]){const c=cos(r)*w/2,s=
   if(back)g.quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],cc,SG[id]);else B('prop',x,z).quad([x+c-nx,y,z+s-nz],[x-c-nx,y,z-s-nz],[x-c-nx,y+h,z-s-nz],[x+c-nx,y+h,z+s-nz],lin(k))}
 const post=(x,z,h,c='#80868c',r=.06)=>B('prop',x,z).cyl(x,0,z,r,r*.8,h,lin(c),6);
 
+/* 屋上の手すり壁の上に、金属のふた（笠木）をかぶせる。t=壁の厚み y=壁の上の高さ */
+function cope(S,o,t,y){const{w,d,h,r}=o,c=cos(r),s=sin(r),k=lin('#b9bebd');MTG(S);for(const[a,b,ww,dd]of[[0,d/2-t/2,w+.12,t+.14],[0,-d/2+t/2,w+.12,t+.14],[w/2-t/2,0,t+.14,d-t*2-.14],[-w/2+t/2,0,t+.14,d-t*2-.14]])S.box(o.x+a*c+b*s,h+y,o.z-a*s+b*c,ww,.075,dd,r,k)}
+const roofK=o=>{const i=floor(hash2(o.x,o.z*1.3)*8);o.roofc=DECK[i];o.deck=i<5};   // 屋上の色と、防水の種類
+const ROOFD=['#8f8d86','#a39d8c','#767777','#9c9a94'].map(lin);   // DC風の屋上（白っぽいシートと砂利）
 /* --- 東京風 --- */
 const neon=['#ff4d6a','#ffb43c','#4fd6ff','#b06bff','#5dff9b','#ff6de0'];
 function tokyo(){cur='T';const t=TOWN.T;
   // 赤い電波塔の広場
   const tx=-62,tz=395;occupy(t,tx,tz,0,44,112);tower(tx,tz);
   const H=n=>4+n*3.2;
-  const big=o=>{const fac=o.fac=pick(['ribbon','glass','punch','tile','ribbon','balcony']);o.tint=pick(['#fff','#e9eef2','#f4ead9','#d9dde0','#ffe9da']);o.shop=floor(rnd()*8);const P=bld(o),S=B('solid',o.x,o.z),p=B('prop',o.x,o.z),{w,d,h,r}=o,at=(a,b)=>{const q=P(a,b,0);return[q[0],q[2]]};
-    // 屋上：手すり壁、水タンク、空調、階段室
+  const big=o=>{const fac=o.fac=pick(['ribbon','glass','punch','tile','ribbon','balcony']);o.tint=pick(['#fff','#e9eef2','#f4ead9','#d9dde0','#ffe9da']);o.shop=floor(rnd()*8);roofK(o);const P=bld(o),S=B('solid',o.x,o.z),p=B('prop',o.x,o.z),{w,d,h,r}=o,at=(a,b)=>{const q=P(a,b,0);return[q[0],q[2]]};
+    // 屋上：手すり壁と階段室の箱
     const gc=lin(pick(['#c9c8c2','#a9adb0','#b9b0a2']));MTG(S,'conc');for(const[a,b,ww,dd]of[[0,d/2-.15,w,.3],[0,-d/2+.15,w,.3],[w/2-.15,0,.3,d],[-w/2+.15,0,.3,d]]){const q=at(a,b);S.box(q[0],h-.05,q[1],ww+.06,1,dd+.06,r,gc)}
-    let q=at(-w*.2,-d*.22);S.box(q[0],h,q[1],3.4,2.8,3.6,r,gc,{ao:.8});MTG(S);if(rnd()<.7){q=at(-w*.2,-d*.22);p.cyl(q[0],h+3.4,q[1],1.1,1.1,1.7,lin('#e8e6df'),10);for(const a of[-.8,.8]){const u=at(-w*.2+a,-d*.22);p.box(u[0],h+2.8,u[1],.15,.7,1.4,r,lin('#666'))}}
-    for(let i=0;i<3;i++){q=at(w*.22,(-.3+i*.24)*d);p.box(q[0],h,q[1],1.6,1.1,1.1,r,lin('#d3d5d3'),{ao:.7})}
+    let q=at(-w*.2,-d*.22);S.box(q[0],h,q[1],3.4,2.8,3.6,r,gc,{ao:.8});MTG(S);o.rf=rnd()<.7?2:1;/* 屋上の物は、3i_roof.js の roofT() が置く */cope(S,o,.3,.93)
     // 縦看板
     const n=h>14?2:1,sd=rnd()<.5?-1:1;for(let i=0;i<n;i++){const hh=min(6.4,h-6),yy=5+i*(hh+.5);if(yy+hh>h)break;const u=at(sd*(w/2-.1),d/2+.95),id=floor(rnd()*16);board('v'+id,u[0],yy,u[1],r+PI/2,1.6,hh,1);p.box(u[0],yy-.1,u[1],1.75,hh+.2,.09,r+PI/2,lin('#3b3f45'));const c=pick(neon);const v=at(sd*(w/2-.1),d/2+1.4);glow(v[0],yy+hh/2,v[1],7,c);
       const f=at(sd*(w/2-.6),d/2+6.5);pool(f[0],f[1],1.5,c,.5,sin(r),cos(r),3)}
     if(rnd()<.6)sign('h'+floor(rnd()*16),P,-w*.36,w*.36,4.15,4.15+w*.18,d/2+.12);
-    if(h>20&&rnd()<.5){const u=at(0,d/2-.8);board('b'+floor(rnd()*4),u[0],h+1.6,u[1],r,min(w*.9,12),min(w*.45,6),0);for(const a of[-.3,.3]){const v=at(a*w,d/2-1.1);p.box(v[0],h,v[1],.2,6,.2,r,lin('#555'))}}
+    if(h>20&&rnd()<.5){const u=at(0,d/2-.8);board('b'+floor(rnd()*4),u[0],h+1.6,u[1],r,min(w*.9,12),min(w*.45,6),0);o.bb=1}
     if(h>30){const u=at(w/2-.4,d/2-.4);glow(u[0],h+1.6,u[1],4,'#ff2a1a')}
     for(let i=0;i<4;i++){const y=5+3.2*i;if(y<h-3){q=at(-sd*(w/2+.22),-d*.2+i*.2);prop('acU:1',q[0],q[1],r-sd*PI/2,{y})}}};
-  const small=o=>{const wood=o.h<8;o.fac=pick(['punch','balcony','tile','punch']);o.tint=pick(['#fff','#f1e3cc','#cfd6da','#e8d2bd','#c7b49c']);if(!o.house)o.shop=pick([0,1,4,4,5,6,7,0]);else o.door=-o.w*.2;o.noroof=wood;if(wood){o.fac='siding';o.tint=['#e7edff','#c9d6ee','#fbf3e6','#c0a594','#c6d2cc','#8792a3','#a98468','#e7edff'][floor(hash2(o.x,o.z)*8)]}const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,p=B('prop',o.x,o.z);
+  const small=o=>{const wood=o.h<8;o.fac=pick(['punch','balcony','tile','punch']);o.tint=pick(['#fff','#f1e3cc','#cfd6da','#e8d2bd','#c7b49c']);if(!o.house)o.shop=pick([0,1,4,4,5,6,7,0]);else o.door=-o.w*.2;o.noroof=wood;roofK(o);if(wood){o.fac='siding';o.tint=['#e7edff','#c9d6ee','#fbf3e6','#c0a594','#c6d2cc','#8792a3','#a98468','#e7edff'][floor(hash2(o.x,o.z)*8)]}const P=bld(o),S=B('solid',o.x,o.z),{w,d,h,r}=o,p=B('prop',o.x,o.z);
     if(wood)gable(S,P,w,d,h,2.1,lin(pick(['#3f4a56','#4a4643','#43332d','#39465a'])),.6,tintF(o).map((v,i)=>v*MTL.siding[3][i]),'slate','siding');
-    else{for(const[a,b,ww,dd]of[[0,d/2-.1,w,.25],[0,-d/2+.1,w,.25],[w/2-.1,0,.25,d],[-w/2+.1,0,.25,d]]){const q=P(a,b,0);MTG(S,'conc').box(q[0],h-.05,q[2],ww,.7,dd,r,lin('#bdb9b0'))}MTG(S)}
+    else{for(const[a,b,ww,dd]of[[0,d/2-.1,w,.25],[0,-d/2+.1,w,.25],[w/2-.1,0,.25,d],[-w/2+.1,0,.25,d]]){const q=P(a,b,0);MTG(S,'conc').box(q[0],h-.05,q[2],ww,.7,dd,r,lin('#bdb9b0'))}cope(S,o,.25,.63);o.rf=3}if(wood)o.rf=4
     if(!o.house){for(const a of[-w*.38,w*.38]){const q=P(a,d/2+.45,0);if(o.shop===0||o.shop===4){const u=P(a,d/2,0),k=lin('#1c1815');p.lantern(q[0],3,q[2],.34,.92,1);p.beam([u[0],3.66,u[2]],[q[0],3.66,q[2]],.04,k);p.beam([q[0],3.46,q[2]],[q[0],3.66,q[2]],.02,k);glow(q[0],3,q[2],2.6,'#c04a26')}}
       const id=floor(rnd()*16),q=P(w*.42,d/2+.7,0);if(rnd()<.75&&h>7){board('v'+id,q[0],4.2,q[2],r+PI/2,.95,min(3.4,h-4.4),1);glow(q[0],6,q[2],4.5,pick(neon))}
       if(rnd()<.5)sign('h'+floor(rnd()*16),P,-w*.3,w*.3,4.1,4.1+w*.15,d/2+.08)}
@@ -137,6 +143,7 @@ function tokyo(){cur='T';const t=TOWN.T;
   // 高架道路（海の上を遠くまで続く）
   cur='X';const con=lin('#a7aaab'),con2=lin('#8a8e90');
   for(let z=-400;z<500;z+=50){const g=MTG(B('solid',75,z),'conc');g.box(75,8.3,z+25,11.6,1.1,50,0,con,{b:1,ao:.72});g.box(75,7.5,z+25,6,.9,50,0,con2,{b:1,ao:.6});for(const o of[-5.7,5.7]){g.box(75+o,9.3,z+25,.25,1.15,50,0,lin('#c9cccc'));if(z>120&&z<540)g.box(75+o*1.03,9.7,z+25,.05,.35,50,0,lin('#4f9b7a'))}
+    {const Y=9.405,up=(x0,x1,z0,z1,y,k)=>g.quad([x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],k),wl=lin('#d9dad4');MTG(g,'deck');up(75-5.58,75+5.58,z,z+50,Y,lin('#4a4c4e'));MTG(g);for(const x of[-4.6,4.6])up(75+x-.08,75+x+.08,z,z+50,Y+.02,wl);for(let i=0;i<4;i++)up(75-.07,75+.07,z+2+i*12.5,z+9+i*12.5,Y+.02,wl);for(const x of[-5.45,5.45])g.box(75+x,Y,z+25,.24,.05,50,0,con2);g.box(75,Y+.005,z,11.1,.03,.42,0,lin('#2c2e30'));MTG(g,'conc')}   // 道の上：アスファルト・線・つぎ目
     if(z<140){g.box(75,-5,z,2.4,12.6,2.4,0,con2);g.box(75,6.6,z,9,1,2.4,0,con2)}MTG(g)}
   cur='T';for(const e of t.edges)if(e.med){const s0=e.tr[0]+9,s1=e.len-e.tr[1]-9,n=max(1,round((s1-s0)/24));for(let i=0;i<=n;i++){const q=e.poly.at(lerp(s0,s1,i/n)),g=MTG(B('solid',q.x,q.z),'conc');g.box(q.x,0,q.z,1.7,6.8,1.7,0,con2,{ao:.75});g.box(q.x,6.5,q.z,9,1.05,1.9,0,con2,{b:1});MTG(g).box(q.x,.3,q.z,1.76,1.2,1.76,0,YEL);solid(q.x,q.z,2,2);
       const a=q.x-3.4;for(const X of[q.x-4.6,q.x+4.6]){prop('lampU',X,q.z+6,0,{y:7.24});glow(X,7.2,q.z+6,3.4,'#ffdf9e');pool(X,q.z+6,6.5,'#ffcf8a',.6)}}}
@@ -224,7 +231,7 @@ function deck(e,a,b,rail,body,pier=22){const n=max(2,round((b-a)/5)),W=e.w/2+e.s
   for(let s=a+pier/2;s<b;s+=pier){const q=e.poly.at(s),g=MTG(B('land',q.x,q.z),'conc');g.box(q.x,-6,q.z,2.4,4.6,W*1.7,atan2(q.dx,q.dz)+PI/2,tint(body,.7),{});MTG(g)}}
 
 /* 石の建物の屋上：ふちの石の内がわに、灰色の防水の床 */
-const topG=(g,P,W,D,y,k=[.27,.265,.25])=>{MTG(g,'flat').quad(P(-W,D,y),P(W,D,y),P(W,-D,y),P(-W,-D,y),k);MTG(g)};
+const topG=(g,P,W,D,y,k=[.27,.265,.25])=>deckG(g,P,W,D,y,k);
 /* 石の円柱：台座・みぞのある柱・柱頭。r=下の太さ rt=上の太さ h=全体の高さ q=建物の向き */
 function colG(g,x,y,z,r,rt,h,k,e=0,q=0,n=14){const c=r*.95,o={x,y,z,e,a:1},m=MTI.cut;MTG(g,'cut').box(x,y,z,r*2.7,r*.30,r*2.7,q,k,{e});lathe(g,[[r*1.32,r*.30],[r*1.32,r*.56],[r*1.05,r*.74]],k,m,n,o);lathe(g,[[r,r*.74],[rt,h-c]],k,MTI.flute,n,o);lathe(g,[[rt*1.07,h-c],[rt*1.07,h-c*.62],[rt*1.44,h-c*.28]],k,m,n,o);g.box(x,y+h-c*.28,z,rt*3.1,c*.28,rt*3.1,q,k,{e,b:1});MTG(g)}
 
@@ -252,10 +259,10 @@ function washington(){cur='D';const t=TOWN.D,st='#dcd8cd',mz=-150;occupy(t,400,m
   for(let x=258;x<535;x+=23)for(const zz of[-178,-122])if(abs(x-400)>10)lampOld(x+5,zz+2.4,'#ffe6bf',3.8);
   const W=lin(st);
   const gov=o=>{o.fac=pick(['stone','stone','arch']);o.tint=pick(['#ffffff','#fbf4e6','#f3efe6','#f7ead6']);o.bay=o.w/(round((o.w/4-1)/2)*2+1);o.fl=4;o.door=0;const P=bld(o),S=MTG(B('solid',o.x,o.z),'cut'),{w,d,h,r}=o,bx=(a,b,y,ww,hh,dd,k,e)=>{const q=P(a,b,0);S.box(q[0],y,q[2],ww,hh,dd,r,k,{b:1,e})};
-    MTG(S,'ashlar');bx(0,0,0,w+.8,1.3,d+.8,lin('#cfc7b5'));MTG(S,'cut');bx(0,0,h,w+1.4,.9,d+1.4,W);bx(0,0,h+.9,w-1,1,d-1,lin('#ddd6c6'));topG(S,P,w/2-1.1,d/2-1.1,h+1.92);MTG(S,'cut');bx(0,0,h*.5-.2,w+.3,.45,d+.3,W);for(let i=0;i<4;i++)bx((-.32+i*.21)*w,-d*.1,h+1.9,2.6,1.3,2.4,lin('#c9c8c2'));
+    MTG(S,'ashlar');bx(0,0,0,w+.8,1.3,d+.8,lin('#cfc7b5'));MTG(S,'cut');bx(0,0,h,w+1.4,.9,d+1.4,W);bx(0,0,h+.9,w-1,1,d-1,lin('#ddd6c6'));for(const[a,b,ww,dd]of[[0,d/2-.75,w-1.1,.45],[0,-d/2+.75,w-1.1,.45],[w/2-.75,0,.45,d-1.95],[-w/2+.75,0,.45,d-1.95]])bx(a,b,h+1.8,ww,.55,dd,lin('#ddd6c6'));topG(S,P,w/2-.95,d/2-.95,h+1.93,ROOFD[floor(hash2(o.x,o.z)*4)]);o.rf=5;MTG(S,'cut');bx(0,0,h*.5-.2,w+.3,.45,d+.3,W);
     if(w>21){const n=6,pw=min(w*.5,17),ch=h-3.4;for(let i=0;i<n;i++){const q=P((i/(n-1)-.5)*pw,d/2+2.2,0);colG(S,q[0],1.1,q[2],.62,.5,ch,W,.12,r)}MTG(S,'ashlar');bx(0,d/2+1.4,0,pw+2.6,.94,3.56,lin('#d6cfbe'));MTG(S,'cut');bx(0,d/2+1.4,.94,pw+2.7,.16,3.66,lin('#ded7c7'));{const sw=pw*.6;for(let i=0;i<5;i++)bx(0,d/2+3.2+i*.24+.12,0,sw,1.1*(5-i)/6,.24,lin(i%2?'#d2cbbb':'#d8d1c1'));for(const s of[-1,1]){bx(s*(sw/2+.3),d/2+3.2+.62,0,.6,.98,1.24,lin('#d6cfbe'));bx(s*(sw/2+.3),d/2+3.2+.62,.98,.72,.14,1.36,W)}}bx(0,d/2+1.4,ch+1.1,pw+2,1.3,3.4,W);
       const a=P(-pw/2-1,d/2+3.1,ch+2.4),b=P(pw/2+1,d/2+3.1,ch+2.4),c=P(0,d/2+3.1,ch+5),a2=P(-pw/2-1,d/2,ch+2.4),b2=P(pw/2+1,d/2,ch+2.4),c2=P(0,d/2,ch+5);S.tri(a,b,c,W);S.quad(b,b2,c2,c,W);S.quad(a2,a,c,c2,W);const q=P(0,d/2+1.2,0),q2=P(0,d/2+3.6,0);solid(q[0],q[2],pw+2,3.6,r);solid(q2[0],q2[2],pw*.6+1.2,1.6,r);for(const s of[-1,1]){const l=P(s*pw*.3,d/2+2.6,0);glow(l[0],2.5,l[2],8,'#ffdca0')}}MTG(S);{const q=P(0,d/2,0);prop('doorD:'+(w>21?0:1),q[0],q[2],r,{y:0})}};
-  const shopD=o=>{o.fac=pick(['stone','arch','brick','brick']);o.tint=pick(['#fff','#f3e7d6','#ffe9dc']);o.shop=12+floor(rnd()*4);o.fl=4;const P=bld(o),q=P(0,0,0);MTG(B('solid',o.x,o.z),'cut').box(q[0],o.h,q[2],o.w+.7,.8,o.d+.7,o.r,W,{b:1});MTG(B('solid',o.x,o.z))};
+  const shopD=o=>{o.fac=pick(['stone','arch','brick','brick']);o.tint=pick(['#fff','#f3e7d6','#ffe9dc']);o.shop=12+floor(rnd()*4);o.fl=4;const P=bld(o),q=P(0,0,0);const S=MTG(B('solid',o.x,o.z),'cut');S.box(q[0],o.h,q[2],o.w+.7,.8,o.d+.7,o.r,W,{b:1});for(const[a,b,ww,dd]of[[0,o.d/2,o.w+.35,.35],[0,-o.d/2,o.w+.35,.35],[o.w/2,0,.35,o.d-.35],[-o.w/2,0,.35,o.d-.35]]){const p=P(a,b,0);S.box(p[0],o.h+.7,p[2],ww,.65,dd,o.r,lin('#cfc9bb'))}MTG(S);topG(S,P,o.w/2-.17,o.d/2-.17,o.h+.82,ROOFD[floor(hash2(o.x,o.z)*4)]);o.rf=6};
   for(const c of[3,2])for(const e of t.edges)if(e.cls===c)for(const k of[1,-1])row(t,e,k,()=>{const sh=c===2&&rnd()<.45;return sh?{w:rr(10,16),d:14,h:pick([12,16,16]),set:.4,gapx:rr(0,1),fn:shopD}:{w:rr(22,36),d:rr(17,22),h:pick([16,16,20,20,24]),set:3.6,gapx:rr(4,8),fn:gov}});
   for(let i=0;i<500;i++){const x=rr(198,602),z=rr(-352,12);if(freeAt(t,x,z)>3.2){treeAt(t,x,z,rr(.9,1.3),pick(['#5d8f44','#68984a','#7aa552','#8a9e48']));occupy(t,x,z,0,6,6)}}
   for(const e of t.edges)for(const k of[1,-1]){let i=0;for(let s=e.tr[0]+7;s<e.len-e.tr[1]-6;s+=10.5,i++){const p=side(e,s,k,1.1);if(i%3===1)lampD(p);else pit(1,p),treeAt(t,p.x,p.z,rr(.85,1.1),pick(['#6a9a48','#78a651','#8aac55']))}

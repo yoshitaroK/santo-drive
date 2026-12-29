@@ -249,6 +249,46 @@ c.l([(24,48),(13,36)],6.4,'#fff');c.end('icH',0)
 c=C(160,32,'#000')
 for i in range(10):c.t(str(i),16*i+8,16.5,27,'#fff','e','Bold',sx=.86)
 c.end('dg',0)
+# ---- 東京風の屋上：ビル用の室外機（正面・上）、受水そうの板、変電設備の箱、階段室の戸、空気の口、太陽光の板 ----
+def coil(c,x,y,w,h,bg='#2b2f31',st=2.6,k='#c9cac2'):   # 奥の暗いひれと、手前の細い針金
+    c.r(x,y,w,h,bg)
+    for i in range(int(w/1.6)):c.r(x+i*1.6,y,.5,h,'#4a5052')
+    for i in range(int(h/st)+1):c.r(x,min(y+i*st,y+h-.7),w,.8,k)
+    for i in range(1,4):c.r(x+w*i/4-.5,y,1,h,k)
+c=C(80,128,'#d6d6ce');c.r(0,0,80,128,'#d6d6ce',2,'#a9aaa2',1);coil(c,6,8,68,50);c.r(0,62,80,1.6,'#8e9088');c.r(39.4,63,1.2,58,'#9a9c94');c.r(5,68,30,48,'#dcdcd5',1,'#b7b8b0',.8);c.r(45,68,30,48,'#dcdcd5',1,'#b7b8b0',.8)
+for x in(14,54):c.r(x,88,12,5,'#5a5e5e',1.5)
+c.t('KAZE',20,74.5,6,'#4b6a8f','e','Bold');c.r(50,72,20,8,'#f1efe2',0,'#8b8d86',.5)
+for i in range(3):c.r(52,73.6+i*2,14,.7,'#6a6d6d')
+c.r(0,121,80,7,'#7d807a');c.end('vrf',.20)
+c=C(96,84,'#cfcfc7');c.r(0,0,96,84,'#cfcfc7',2,'#a4a59d',1);c.o(48,42,37,'#a9aaa2');c.o(48,42,35,'#16191a')
+for i in range(5):
+    a0=i*2*math.pi/5;c.p([(48+math.cos(a0+t)*r,42+math.sin(a0+t)*r) for t,r in((0,8),(.10,32),(.62,31),(.55,9))],'#3d4345')
+c.o(48,42,9,'#565c5e')
+for i in range(8):c.d.ellipse([(48-34+i*4)*S,(42-34+i*4)*S,(48+34-i*4)*S,(42+34-i*4)*S],outline='#c2c3bb',width=int(.9*S))
+for i in range(6):a=i*math.pi/6;c.l([(48-math.cos(a)*35,42-math.sin(a)*35),(48+math.cos(a)*35,42+math.sin(a)*35)],.9,'#c2c3bb')
+c.end('vrfT',.22)
+c=C(72,72,'#e3dfd0');c.g(0,0,72,72,lambda X,Y:1+.10*np.clip(1-np.abs(np.abs(X-.5)-np.abs(Y-.5))*9,0,1)-.13*np.clip(1-np.minimum(np.minimum(X,1-X),np.minimum(Y,1-Y))*16,0,1)+.05*np.clip(1-np.hypot(X-.5,Y-.5)*6,0,1))
+for i in range(6):
+    for q in((6+i*12,2.6),(6+i*12,69.4),(2.6,6+i*12),(69.4,6+i*12)):c.o(q[0],q[1],1.1,'#8f9189')
+c.end('frp',.16)
+c=C(128,116,'#cdc8b6');c.r(0,0,128,116,'#cdc8b6',1,'#8f8b7c',1.4)
+for i in range(4):
+    x=2+i*31;c.r(x+.6,4,29.8,104,'#d3cebd',0,'#a19d8d',.9);c.r(x+(25 if i%2==0 else 3),52,3,12,'#4c4f4e',1)
+    for j in range(6):c.r(x+7,86+j*2.8,17,1.5,'#77766b')
+for x in(64,):c.r(x-.6,2,1.2,108,'#8a8677')
+c.r(10,22,17,13,'#f3c514',1,'#2a2a28',.8);c.p([(18.5,23.6),(24.6,33.6),(12.4,33.6)],'#1c1c1a');c.p([(18.5,25.6),(22.8,32.6),(14.2,32.6)],'#f3c514');c.l([(19.2,27),(17.4,30),(19.6,30),(18,32)],.7,'#1c1c1a')
+c.r(34,22,27,13,WH,0,RED,1);c.t('高圧危険',47.5,28.6,6.6,RED,b=.08,fit=24);c.r(96,24,22,8,WH,0,'#6b6e6e',.6);c.t('変電設備',107,28,4.8,BK,b=.05,fit=20);c.r(0,110,128,6,'#6f6d63');c.end('cub',.24)
+c=C(48,102,'#7f8a86');c.r(0,0,48,102,'#6c7672');c.r(3,3,42,99,'#8d9893',0,'#5f6864',.8);c.r(16,14,16,24,'#2a3336',1,'#aab2ae',1.4);c.l([(18,20),(29,15.6)],.7,'#6d7a7d')
+for i in range(5):c.l([(16.6,16+i*5),(31.4,16+i*5)],.35,'#56646a')
+c.r(37,52,4,9,'#c9cdca',1);c.r(32,55,8,2,'#dfe2e0',.8);c.r(3,90,42,12,'#7b8581');c.end('dorR',.24)
+c=C(72,48,'#b9bdbb');c.r(0,0,72,48,'#a7acaa',1,'#7d8280',1)
+for i in range(8):c.r(4,4+i*5.2,64,2.2,'#d2d6d3');c.r(4,6.2+i*5.2,64,2.6,'#3a3f40')
+c.end('louv',.20)
+c=C(60,96,'#16233c')
+for i in range(6):
+    for j in range(10):c.r(1.6+i*9.6,1.6+j*9.4,8.8,8.6,'#1b2d50' if (i+j)%2 else '#1a2a4a',.8)
+for i in range(6):c.r(5.6+i*9.6,1,.7,94,'#8b98ad')
+c.r(0,0,60,96,None,0,'#c5cacd',1.6);c.end('sol',.05)
 print('面積の割合',round(sum((a[1].size[0]+4)*(a[1].size[1]+4) for a in cells)/N/NH,3),file=sys.stderr)
 # ---- 1枚に並べる（大きい順に、いちばんぴったりのすき間へ） ----
 A=Image.new('RGB',(N,NH),(120,122,120));PF={};free=[(0,0,N,NH)]   # free=まだ空いている四角
@@ -266,5 +306,5 @@ for id,im in sorted(cells,key=lambda a:(-max(a[1].size),-a[1].size[0]*a[1].size[
     free=[r for i,r in enumerate(n) if not any((q[0]<=r[0] and q[1]<=r[1] and q[0]+q[2]>=r[0]+r[2] and q[1]+q[3]>=r[1]+r[3]) and (q!=r or j<i) for j,q in enumerate(n) if j!=i)]
     a=np.pad(np.asarray(im),((2,2),(2,2),(0,0)),'edge');A.paste(Image.fromarray(a),(x,y));PF[id]=[x+2,y+2,w,k]
 y=sum(v[2]*v[3] for v in PF.values())/N/NH
-A.save(OUT+'/props.webp',quality=88,method=6);print('const PF='+json.dumps(PF,separators=(',',':')).replace('"','')+';');print('使った割合',round(y,3),os.path.getsize(OUT+'/props.webp'),file=sys.stderr)
+A.save(OUT+'/props.webp',quality=84,method=6);print('const PF='+json.dumps(PF,separators=(',',':')).replace('"','')+';');print('使った割合',round(y,3),os.path.getsize(OUT+'/props.webp'),file=sys.stderr)
 if len(sys.argv)>2:A.save(sys.argv[2])
