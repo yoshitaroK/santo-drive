@@ -49,8 +49,9 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
   const wall={T:'#9a9fa2',L:'#8f8574',D:'#c9c4b6',N:'#a6a59d',S:'#a9a59b',B:'#b99a6c'}[st],lampC={T:'#ffd9a0',L:'#ffcf8a',D:'#ffe2b0',N:'#e6f0ff',S:'#ffc27a',B:'#ffc987'}[st];
   // 岸壁の本体（海の中から立ち上がる）と、上の舗装
   bx('solid:conc',(a0+a1)/2,-5.4,D/2-.3,a1-a0,5.38,D+.6,wall,{ao:.5});
-  const pv={T:'curb',L:'paveL',D:'paveD',N:'curb',S:'paveS',B:'curb'}[st],pc=st==='N'?[.92,.92,.88]:st==='B'?[1,.84,.6]:[1,1,1];
-  const R=6.5;fl(pv,a0,0,-R,D,.045,pc);fl(pv,R,0,a1,D,.045,pc);fl('road',-R,0,R,D,.06,lin('#f0f1f4'));for(const w of p.way)fl('road',w[0],w[1],w[2],w[3],w[1]<-9||st==='N'?.062:.062,lin('#f0f1f4'));
+  const pv={T:'curb',L:'paveL',D:'paveD',N:'curb',S:'paveS',B:'paveB'}[st],pc=st==='N'?[.92,.92,.88]:st==='B'?[1,.95,.86]:[1,1,1];
+  const R=6.5;fl(pv,a0,0,-R,D,.045,pc);fl(pv,R,0,a1,D,.045,pc);if(st==='B'){const w=p.way[0],c=(w[0]+w[2])/2,h=(w[2]-w[0])/2,q=P(0,D/2),g=B('roadB',q[0],q[2]),V=[];for(const b of[w[1],0,D])for(const s of[-1,1]){const v=P(c+s*h,b);V.push(g.v(v[0],.061,v[2],0,1,0,s*h,b,lin('#f0f1f4'),0,h))}for(const i of[0,2]){g.up(V[i],V[i+1],V[i+3]);g.up(V[i],V[i+3],V[i+2])}}   // バルカ：砂をかぶった舗装
+  else{fl('road',-R,0,R,D,.06,lin('#f0f1f4'));for(const w of p.way)fl('road',w[0],w[1],w[2],w[3],w[1]<-9||st==='N'?.062:.062,lin('#f0f1f4'))}
   // 歩道をこえる所は、ゆるい坂の板
   {const w=p.way[0];if(st!=='N'&&st!=='B')fl('road',w[0],w[1]+.1,w[2],w[1]+7.5,.185,lin('#e4e6ea'))}
   // 白い線、のりばの枠と文字
@@ -111,13 +112,24 @@ function buildPort(p){const{P,D,a0,a1,pa,PL,st}=p,H=p.h,K=k=>typeof k==='string'
     for(let i=0;i<6;i++){const q=P(-25+i%3*1.1,20+floor(i/3)*1.1);B('prop',q[0],q[2]).ball(q[0],.42,q[2],.42,lin(i%2?'#d9632b':'#e8b23a'),0,1,1)}
     {const a=26.6,b=D-3.2;cy('solid',a,0,b,1.9,1.8,.7,'#c9c8c0',14);cy('land',a,.7,b,1.25,.86,7.2,'#f7f7f3',16);cy('land',a,3.2,b,1.1,1.0,1,'#cf3a28',16);cy('land',a,7.9,b,1.25,1.25,.18,'#e6e6e0',16);cy('prop',a,8.08,b,.62,.62,1.15,'#fff3c4',10,{e:3});cy('land',a,9.23,b,.95,.06,.75,'#cf3a28',12);so(a,b,3.6,3.6);gl(a,8.7,b,26,'#fff0b0');gl(a,8.7,b,9,'#ffffff')}
     for(const[a,b,L,c,r]of[[14,D+2.6,9,'#2a6f9e',PI/2],[24.6,D+2.8,10.5,'#f0f0ea',PI/2],[-20,D+2.7,9.6,'#8f2f28',-PI/2]]){const s=sin(r),q=cos(r);boatGeo(at('prop',a,b),(x,y,z)=>{const v=P(a+x*q+z*s,b-x*s+z*q);return[v[0],-2.75+y,v[2]]},L,c,0);gl(a,1.6,b,3.4,'#ffe6b0')}}
-  else if(st==='B'){ // 砂漠の港：砂色の待合所、青い丸屋根、見張りの塔、しまの日よけ、ヤシの木
-    const c='#dfc294',c2='#c59b64',bl='#2f8d97';hall(TA,8,13,9,4.6,c,{m:'solid:mud',e:3,y:1,hh:1.5,roof:c2,fr:'#7a4f2e'});bd('port'+p.k,TA,4.7,3.2,PI,8.4,2.1,0);bd('port'+p.k,TA,4.7,12.8,0,8.4,2.1,0);for(const u of[-6.4,-5,5,6.4])for(const b of[3,13])bx('solid:mud',TA+u,4.9,b,.8,.8,.5,c);
-    cy('solid',TA,4.9,8,2.7,2.6,1.2,c,18);{const q=P(TA,8);B('land',q[0],q[2]).ball(q[0],6.1,q[2],2.6,lin(bl),0,1,1)}po(TA,1.6,9,'#ffd9a0',.8);
-    {const a=24,b=D-5;cy('solid',a,0,b,2.1,1.55,9,c,14);cy('solid',a,8.8,b,2.1,2.1,.5,c2,14);cy('prop',a,9.3,b,.95,.95,1.6,'#ffe6b0',10,{e:2.4});cy('land',a,10.9,b,1.8,.08,1.4,bl,14);so(a,b,4,4);gl(a,10.1,b,18,'#ffdc9a')}
-    for(let i=0;i<3;i++){const a=13.5+i*5,b=7;for(const u of[-1.8,1.8])for(const v of[-1.4,1.4])bx('prop',a+u,0,b+v,.12,2.5,.12,'#7a5534');for(let j=0;j<6;j++)bx('prop',a-1.65+j*.66,2.5,b,.66,.07,3.3,j%2?'#f3ead6':[bl,'#b5482f','#d39a2e'][i],{b:1});bx('solid:wood',a,0,b,3.3,.9,1.2,'#9a6b3f');for(let j=0;j<4;j++){const q=P(a-1.2+j*.8,b);B('prop',q[0],q[2]).ball(q[0],1.1,q[2],.26,lin(['#d9632b','#e8b23a','#8f3f2a','#6f8f3a'][(i+j)%4]),0,1,1)}so(a,b,3.7,2.8);gl(a,2.3,b,4,'#ffd9a0')}
-    for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const q=P(a,b),o=seed;palmB(q[0],q[2],6.4+a%1.7,1.05,0);seed=o}
-    for(const a of[-24,14])bench(a,D-4)}
+  else if(st==='B'){ // 砂漠の港：白い土壁の待合所とタイルの丸屋根、見張りの塔、市場の屋台、ヤシの木
+    const se=seed,bl=lin('#2b8391'),c=lin('#efe6d2'),y0=.045,q=P(TA,8),G=(m,a,b)=>at(m,a,b),RG=(g,R,y,n,t,k,m)=>tube(g,Array.from({length:n+1},(_,i)=>[g.ox+cos(i/n*TAU)*R,y,g.oz+sin(i/n*TAU)*R]),t,k,m,4);
+    // 待合所
+    adobeB({x:q[0],z:q[2],r:H+PI,w:13,d:9,h:4.6,y:y0,wht:1});const o=HSB.pop();backL(o,i=>hash2(i*7.7+3,i*3.1));bd('port'+p.k,TA,4.7,3.2,PI,8.4,2.1,0);bd('port'+p.k,TA,4.7,12.8,0,8.4,2.1,0);po(TA,1.6,9,'#ffd9a0',.8);po(TA,14.4,8,'#ffd9a0',.7);
+    {const g=B('solid',q[0],q[2]),O={x:q[0],y:0,z:q[2]};MTG(g,'adobe');lathe(g,[[2.78,3.9],[2.72,5.62],[2.92,5.70],[2.92,5.88],[2.60,5.92]],c,0,24,O);MTG(g);for(const[Y0,Y1,f]of[[0,3,.86],[3,5,1],[5,9,1.14]])lathe(g,[[2.56,0],[2.66,.36],[2.62,.80],[2.42,1.34],[2.04,1.92],[1.50,2.44],[.88,2.88],[.36,3.20],[.13,3.42],[0,3.46]].slice(Y0,Y1+1).map(v=>[v[0],v[1]+5.9]),bl.map(v=>v*f),0,24,O);
+      const Z=B('baz',q[0],q[2]),t=BA.tile,u=(t[3]-t[1])/4;for(let i=0;i<24;i++){const f=(j,y)=>{const a=j/24*TAU;return[q[0]+sin(a)*2.775,y,q[2]+cos(a)*2.775]};Z.quad(f(i,5.02),f(i+1,5.02),f(i+1,5.58),f(i,5.58),WHT,[t[0],t[1]+u,t[2],t[1]+u*2],0,3)}lathe(B('prop',q[0],q[2]),[[.10,9.30],[.05,9.52],[.17,9.66],[.05,9.82],[.10,9.92],[.02,10.30],[0,10.34]],lin('#c9973f'),Mt.chrome,8,O)}
+    {const f=o,p1=(a,b)=>ptF(f,a,b),W=[-4.9,4.9];for(const a of W)if(o.du===null||abs(a-o.du)>1.7){const v=p1(a,.02);prop('benB:'+(a>0?1:4),v[0],v[1],f.r,{y:y0});const s=p1(a,.27);solid(s[0],s[1],1.5,.48,f.r)}for(const a of[-6.05,6.05]){const v=p1(a,.38);potP(v[0],y0,v[1],1.2);solid(v[0],v[1],.55,.55)}
+      for(const a of[-5.6,-2,2,5.6]){const v=P(TA+a,12.86);potP(v[0],y0,v[2],1.05);solid(v[0],v[2],.5,.5)}}
+    // 見張りの塔（灯台）
+    {const a=24,b=D-5,v=P(a,b),x=v[0],z=v[2],g=B('solid',x,z),h=B('prop',x,z),O={x,y:0,z},wd=lin('#6b4a2c');h.ox=x;h.oz=z;MTG(g,'stone');lathe(g,[[2.42,0],[2.42,.46],[2.22,.58],[2.12,.60]],lin('#c59b64'),0,24,O);MTG(g,'adobe');lathe(g,[[2.12,.55],[1.99,2.0],[1.86,3.5]],c,0,24,O);lathe(g,[[1.87,3.5],[1.735,5.0]],lin('#2f8d97'),0,24,O);lathe(g,[[1.735,5.0],[1.50,8.1],[1.58,8.32],[1.86,8.58],[2.08,8.70],[2.08,8.92],[1.1,8.94]],c,0,24,O);MTG(g);
+      for(let i=0;i<14;i++){const t=i/14*TAU;tube(h,[[x+cos(t)*1.98,8.92,z+sin(t)*1.98],[x+cos(t)*1.98,9.78,z+sin(t)*1.98]],.026,wd,Mt.wood,4)}for(const y of[9.36,9.80])RG(h,1.98,y,20,.034,wd,Mt.wood);
+      lathe(h,[[.98,8.94],[.98,9.22]],c,Mt.conc,12,O);lathe(h,[[.90,9.22],[.90,10.42]],lin('#ffe2a8'),Mt.lamp,12,{...O,e:1.1});for(let i=0;i<8;i++){const t=i/8*TAU;tube(h,[[x+cos(t)*.95,9.2,z+sin(t)*.95],[x+cos(t)*.95,10.45,z+sin(t)*.95]],.030,wd,Mt.wood,4)}lathe(g,[[1.24,10.40],[1.26,10.50],[1.02,10.86],[.62,11.30],[.22,11.66],[.06,11.86],[0,11.88]],bl,0,20,O);lathe(h,[[.05,11.8],[.14,11.98],[.03,12.14],[0,12.42]],lin('#c9973f'),Mt.chrome,7,O);
+      const R=H+PI,f=(d,y,t=0)=>{const w=[x+sin(R+t)*d,z+cos(R+t)*d];return w};{const w=f(1.92,0);MTG(g,'wood').box(w[0],y0,w[1],1.16,2.18,.40,R,lin(WOODB[0]),{b:1});g.box(w[0],y0+2.18,w[1],1.6,.2,.46,R,wd,{b:1});MTG(g);const u=f(2.13,0);prop('doorB:1',u[0],u[1],R,{y:y0})}for(const[y,d,t]of[[5.7,1.665,0],[2.9,1.92,PI/2],[6.1,1.635,PI],[2.9,1.92,-PI/2]]){const w=f(d+.075,y,t);prop('winA:1:0',w[0],w[1],R+t,{y,s:.72})}so(a,b,4,4);gl(a,10.0,b,18,'#ffdc9a');po(a,b-2,7,'#ffd9a0',.6)}
+    // 屋台と荷物
+    for(let i=0;i<3;i++){const a=13.5+i*5,v=P(a,7);stallB(v[0],v[2],H+PI,[0,3,4][i]);so(a,7,3.7,2.8);for(const[u,w,k]of[[-1.2,9.0,'crtB:0'],[-.2,9.1,'sckB:'+i],[.6,8.95,'bskB:'+i],[1.4,9.05,'sckB:'+(i+1)%3]]){const n=P(a+u,w);prop(k,n[0],n[2],u*3+i,{y:y0,s:1.1})}so(a+.1,9.05,3.3,.9)}
+    for(const[a,b,k]of[[10.2,D-1.9,0],[10.95,D-2.1,1],[10.5,D-2.75,1]]){const v=P(a,b);prop('drmB',v[0],v[2],a,{y:y0,k:lin(k?'#2f7a86':'#b8452e')});so(a,b,.62,.62)}
+    for(const[a,b]of[[-27,20],[-9.6,D-9],[12,D-6],[27.6,5]]){const v=P(a,b);palmB(v[0],v[2],6.4+a%1.7,1.05,0)}
+    for(const a of[-24,14])bench(a,D-4);seed=se}
   else{ // 上海風：荷役クレーンとコンテナ
     hall(TA,9,14,9,5,'#b9cbd8',{fac:'glass',roof:'#23292f'});bd('port'+p.k,TA,5.5,9,PI,10,2.5,1);bx('prop',TA,5.34,9,15.3,.09,10.3,'#a9d8e6',{e:.9});bx('solid:cut',TA,0,9,15.2,.46,10.2,'#5d6468',{b:1});gl(TA,3,2.6,10,'#cfe8f2');po(TA,2.2,9,'#d5e9f0',.7);
     const cc=['#b4452f','#2f6d9a','#d29a34','#3f7d5a','#8d9498','#a3352c','#e0ddd2'];for(let i=0;i<4;i++)for(let j=0;j<2;j++){const a=14.6+i*2.75,b=6.2+j*7;const n=1+floor(rnd()*3);for(let y=0;y<n;y++){const c=pick(cc);bx('solid',a,y*2.62+.02,b,2.44,2.58,6.06,c,{ao:.8});for(let u=0;u<6;u++)for(const s of[-1,1])bx('prop',a+s*1.23,y*2.62+.2,b-2.4+u*.96,.05,2.2,.16,c)}so(a,b,2.6,6.2)}

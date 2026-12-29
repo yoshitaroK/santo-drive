@@ -68,12 +68,15 @@ float bxS(vec2 p,vec2 s,vec2 a,vec2 b,float h,vec2 f){if(h<=0.)return 1.;vec2 q=
 #endif
 `;
 /* 屋根・えんとつ・石の壁・柱・橋： 形を作るとき g.mt（材質の番号 MTI）を入れておくと、その材質になる。0 なら前のまま（単色とざらつき） */
-const MTI=Object.fromEntries(Object.entries(MTL).map(([k,m])=>[k,m[0]+2]));Object.assign(MTI,{flute:20,cut:21,seam:22,flat:23});   // flute=みぞのある柱 cut=みがいた石（目地なし） seam=金属の屋根板 flat=ビルの屋上
+const MTI=Object.fromEntries(Object.entries(MTL).map(([k,m])=>[k,m[0]+2]));Object.assign(MTI,{flute:20,cut:21,seam:22,flat:23,adobe:24});   // flute=みぞのある柱 cut=みがいた石（目地なし） seam=金属の屋根板 flat=ビルの屋上 adobe=土をぬった壁（バルカ）
 SURF.solid=`float id=floor(vM+.5);vec3 pX=dFdx(vP),pY=dFdy(vP);float fx=fwidth(vU.x);if(id<1.5){`+DETAIL+`}else{float l1=texture2D(uNoise,vec2(vP.x+vP.z,vP.y*.55)*.021).r,l2=texture2D(uNoise,vec2((vP.x-vP.z)*.45,vP.y*.045)).r,d1=texture2D(uDet,vec2(vP.x+vP.z,vP.y)*.55).r;alb*=(.80+.40*l1);ro=.86;
 if(id<17.5){float i=id-2.;alb*=mix(1.,.80+.40*l2,step(abs(Ng.y),.5));mtW(i,vP,Ng,pX,pY,1.,alb,N,ao);ro=i==7.?.62:i==8.?.78:.86;}
 else if(id==20.){float q=vU.x*20.,f=(abs(fract(q)-.5)-.5)*2.,w=clamp(1.3-fx*20.*1.6,0.,1.);vec3 T=normalize(cross(vec3(0.,1.,0.),Ng));float s=fract(q)-.5;N=normalize(Ng-T*s*1.5*w);ao*=mix(1.,.62+.38*smoothstep(0.,.42,abs(s)*2.),w);alb*=.93+.14*d1;}   // 円柱のみぞ（20本）
 else if(id==21.){alb*=(.90+.20*d1)*(.86+.28*l2);}
 else if(id==22.){vec3 T=abs(Ng.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),Ng));float q=dot(vP,T)/.5,w=max(fwidth(q),1e-3),s=abs(fract(q)-.5),j=(1.-smoothstep(.04-w*.5,.04+w*.5,s))*clamp(1.4-w*2.,0.,1.);alb*=(1.-.35*j)*(.86+.28*l2);N=normalize(Ng+T*sign(fract(q)-.5)*j*.5);ro=.45;}
+else if(id==24.){vec3 T=abs(Ng.y)>.97?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),Ng));vec2 u9=vec2(dot(vP,T),abs(Ng.y)>.97?vP.z:vP.y);float q1=texture2D(uNoise,u9*.040+.13).r,q2=texture2D(uNoise,u9*.21+.41).r,q3=texture2D(uNoise,vec2(u9.x*.47+(q2-.5)*.10,u9.y*.035)+.77).r,bt=exp(-max(vP.y,0.)*1.7),w9=smoothstep(.545,.585,q1*.62+q2*.38+.085*bt);
+vec3 a0=alb*(.88+.24*d1),a1=mix(alb,vec3(.42,.27,.14),.55),n0=Ng,n1=Ng;float o0=ao,o1=ao;if(w9<.99)mtW(4.,vP,Ng,pX,pY,2.2,a0,n0,o0);if(w9>.01){mtW(12.,vP,Ng,pX,pY,1.,a1,n1,o1);}
+alb=mix(a0,a1,w9)*(.84+.20*q1+.12*q2)*(1.-.13*smoothstep(.52,.80,q3)*smoothstep(.40,.60,q1*.5+q2*.5)*step(abs(Ng.y),.5))*mix(1.,.78,bt*(.4+q2));N=normalize(mix(n0,n1,w9)+T*(q2-.5)*.22+vec3(0.,(q1-.5)*.16,0.));ao=mix(o0,o1,w9)*(1.-.35*smoothstep(.0,.5,w9)*smoothstep(1.,.5,w9));ro=.92;}   // 土をぬった壁：なめらかな所と、はがれて下の土が見える所。雨のすじ
 else{vec2 w2=vP.xz;float q=texture2D(uNoise,w2*.031).r,s=min(abs(fract(w2.x)-.5),abs(fract(w2.y*.1)-.5)*10.),w=max(fwidth(w2.x)+fwidth(w2.y),1e-3);alb*=(.62+.76*q)*(.80+.40*d1)*(1.-.30*(1.-smoothstep(.02,.02+w,abs(s)))*clamp(1.3-w*3.,0.,1.));ro=.9;}   // 屋上の防水シート
 }`+SURF.solid.slice(DETAIL.length);
 SURF.fac0=SURF.facade;SNF.fac0=SNF.facade;   // 前からの描き方（新潟風の家・蔵、上海風の路地）

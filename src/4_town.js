@@ -7,7 +7,7 @@ let cur='X',MUTE=0,trash=null,OLD=0;            // MUTE=1 のあいだは、形�
 const onNew=(x,z)=>OLD&&z<-290&&z>-372&&(segD(x,z,[-372,-298],[-376,-346])<7.4||segD(x,z,[400,-342],[400,-370])<8.4);
 /* NEAR2=1 の間に作った小物は、近く（95m くらい）だけ描く入れ物 prop2・bush2 などに入る */
 let NEAR2=0;const NEARM=/^(prop|bush|flower|hedge)$/;
-const B=(m,x,z)=>{if(MUTE||onNew(x,z)||inPort(x,z))return trash=new Geo();const n2=NEAR2&&NEARM.test(m),S=cur==='F'?640:n2||m==='fine'||m==='prop'&&/[TLDSB]/.test(cur)?80:160;if(n2)m+='2';const k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
+const B=(m,x,z)=>{if(MUTE||onNew(x,z)||inPort(x,z))return trash=new Geo();const n2=NEAR2&&NEARM.test(m),S=cur==='F'?640:n2||m==='fine'||m==='baz'||m==='prop'&&/[TLDSB]/.test(cur)?80:160;if(n2)m+='2';const k=cur+'|'+m+'|'+floor((x+3000)/S)+'|'+floor((z+3000)/S);let b=bins.get(k);if(!b)bins.set(k,b=new Geo());return b};
 const glow=(x,y,z,s,c)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);glows.push([x,y,z,s,k[0],k[1],k[2],cur])};
 const pls=[],pool=(x,z,s,c,a=1)=>{if(MUTE||onNew(x,z)||inPort(x,z))return;const k=lin(c);pls.push([x,z,s,k[0]*a,k[1]*a,k[2]*a])};
 const WHITE=lin('#e9e9e4'),YEL=lin('#e2a61c');

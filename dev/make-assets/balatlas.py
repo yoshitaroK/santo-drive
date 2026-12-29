@@ -67,6 +67,9 @@ for j,(c0,c1,c2) in enumerate([((132,36,26),(232,204,150),(28,62,88)),((30,74,86
         for r,c in((15,c1),(10,c2),(5,c1)):d.polygon([(x+p/2,h/2-r*S),(x+p/2+r*S,h/2),(x+p/2,h/2+r*S),(x+p/2-r*S,h/2)],fill=c)
         for sy in(-1,1):d.polygon([(x-6*S,h/2+sy*13*S),(x+6*S,h/2+sy*13*S),(x,h/2+sy*4*S)],fill=c2)
     a=np.asarray(im.resize((512,40),Image.LANCZOS)).astype(np.float32);a*=1+noise(512,40,(2,2),.26)[...,None];out.paste(Image.fromarray(np.clip(a,0,255).astype(np.uint8)),(j*512,940))
+# 布の織り目 1024×44（色は、置くときに掛ける）
+y,x=np.mgrid[0:44,0:W];a=214+16*np.sin(x*2.1+.4*np.sin(y*.7))*np.sign(np.sin(y*1.57+.3))+noise(W,44,(2,2),30)-15+noise(W,44,(70,9),26)-13+noise(W,44,(2,40),20)-10
+out.paste(Image.fromarray(np.repeat(np.clip(a,0,255)[...,None],3,2).astype(np.uint8)),(0,980))
 out.save(O,quality=80,method=6)
 if len(sys.argv)>3:out.save(sys.argv[3],quality=92)
 import os;print(O,round(os.path.getsize(O)/1024),'KB')

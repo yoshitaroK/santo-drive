@@ -278,7 +278,7 @@ vec3 rd=vec3(dot(-V,Tn),-V.y,max(dot(-V,-Ng),.04)),r0=vec3(vU.x,vU.y,0.),sz=vec3
 float xm=t==t3.x?(rd.x>0.?.999:.001):fract((p.x-W*.5)/7.2+.5),s=7./(7.+p.z);vec2 u=.5+(vec2(xm,p.y/3.)-.5)*s,rc=vec2(mod(rm,2.),floor(rm/2.));
 vec3 k=g2l(textureLod(tB,vec2((rc.x+clamp(u.x,.003,.997))*.5,1.-(rc.y*455.+14.+(1.-clamp(u.y,.004,.996))*427.)*zB.x/(zB.y*2048.)),log2(max(zB.x*.0694*s*(D+t)*an,1.))-.3).rgb);
 float tf=1.6/rd.z;if(tf<t){vec3 pf=r0+rd*tf;vec2 uf=vec2(fract((pf.x-W*.5)/7.2+.5),pf.y/3.);rc=vec2(mod(rm,3.),floor(rm/3.));vec4 F=textureLod(tC,vec2((rc.x*682.+3.+uf.x*676.)/2048.,1.-(rc.y*341.+30.+(1.-uf.y)*282.)*zC.x/(zC.y*2048.)),log2(max(zC.x*.0459*(D+tf)*an,1.))-.3);k=k*(1.-F.a)+g2l(F.rgb/max(F.a,.03))*F.a;}
-k*=1.+1.5*smoothstep(.80,1.,min(k.r,min(k.g,k.b)));gC=k*vec3(.95,.98,.96)*mix(1.4,2.5,uNight);gF=.075;if(st>5.5){gF=-1.;gC*=mix(.40,1.,smoothstep(0.,.75,2.75-vU.y))*mix(1.35,.85,uNight);}}}   // st=6：ガラスのない店（バルカの市場）
+k*=1.+1.5*smoothstep(.80,1.,min(k.r,min(k.g,k.b)));gC=k*vec3(.95,.98,.96)*mix(1.4,2.5,uNight);gF=.075;if(st>5.5){gF=-1.;gC*=mix(.40,1.,smoothstep(0.,.75,2.75-vU.y))*mix(vec3(1.35),vec3(.52,.41,.29),uNight);}}}   // st=6：ガラスのない店（バルカの市場）
 `,
 sign:`vec4 A=texture2D(tA,vU);alb=g2l(A.rgb);ro=.35;em=alb*mix(.0,2.6,smoothstep(.15,1.,uNight));em*=vC;alb*=.8;`,
 ground:`
@@ -486,11 +486,11 @@ function drawMirror(){const c=camera,Y=U.uMirY.value;mirCam.matrixAutoUpdate=fal
 /* ---------- 仕上げ：陰り(AO)・光のにじみ・写真の色 ---------- */
 let adA,adB,adN=0,mainRT,aoRT,aoRT2,ldrRT,bl=[],pm={},pw=0,ph=0;
 function initPost(){const D=n=>({value:n});
-  pm.ao=PM(`uniform sampler2D d;uniform mat4 pi;uniform vec2 px;uniform float k;vec3 P(vec2 u){vec4 q=pi*vec4(vec3(u,texture2D(d,u).r)*2.-1.,1.);return q.xyz/q.w;}
+  pm.ao=PM(`uniform sampler2D d;uniform mat4 pi;uniform vec2 px,fs;uniform float k;vec3 P(vec2 u){u=(floor(u*fs+.25)+.5)/fs;vec4 q=pi*vec4(vec3(u,texture2D(d,u).r)*2.-1.,1.);return q.xyz/q.w;}
 void main(){float z=texture2D(d,v).r;if(z>=.99999){gl_FragColor=vec4(1.);return;}vec3 p=P(v),a=P(v+vec2(px.x,0.))-p,b=p-P(v-vec2(px.x,0.)),c=P(v+vec2(0.,px.y))-p,e=p-P(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
 float R=1.1,r=min(R*k/-p.z,.22);float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,s=0.;
 for(int i=0;i<10;i++){float t=(float(i)+.5)/10.,an=float(i)*2.39996+j;vec2 u=v+vec2(cos(an),sin(an)*px.y/px.x)*r*t*t*1.0;vec3 w=P(u)-p;float dd=dot(w,w);s+=max(0.,dot(w,n)-.02-.0012*-p.z)/(dd+.05)*step(dd,R*R*4.);}
-float ao=clamp(1.-s*.20,0.,1.);ao=mix(ao*ao,1.,smoothstep(45.,110.,-p.z));gl_FragColor=vec4(ao,-p.z/200.,0.,1.);}`,{d:D(null),pi:D(new T.Matrix4()),px:D(V2()),k:D(1)});
+float ao=clamp(1.-s*.20,0.,1.);ao=mix(ao*ao,1.,smoothstep(45.,110.,-p.z));gl_FragColor=vec4(ao,-p.z/200.,0.,1.);}`,{d:D(null),pi:D(new T.Matrix4()),px:D(V2()),fs:D(V2()),k:D(1)});
   pm.aob=PM(`uniform sampler2D t;uniform vec2 s;void main(){vec2 c=texture2D(t,v).rg;float a=0.,w=0.;for(int i=-3;i<=3;i++){vec2 q=texture2D(t,v+s*float(i)).rg;float k=exp(-abs(q.g-c.g)*260.)*exp(-float(i*i)*.12);a+=q.r*k;w+=k;}gl_FragColor=vec4(a/w,c.g,0.,1.);}`,{t:D(null),s:D(V2())});
   pm.dn=PM(`uniform sampler2D t;uniform vec2 p;uniform float f;vec3 S(vec2 o){vec3 c=min(texture2D(t,v+o*p).rgb,vec3(40.));return f>.5?c/(1.+max(c.r,max(c.g,c.b))*.25):c;}
 void main(){vec3 c=S(vec2(0.))*.25+(S(vec2(-1.,-1.))+S(vec2(1.,-1.))+S(vec2(-1.,1.))+S(vec2(1.,1.)))*.125+(S(vec2(-2.,0.))+S(vec2(2.,0.))+S(vec2(0.,-2.))+S(vec2(0.,2.)))*.0625;gl_FragColor=vec4(c,1.);}`,{t:D(null),p:D(V2()),f:D(0)});
@@ -528,7 +528,7 @@ function draw(){const r=renderer;r.info.reset();scene.updateMatrixWorld();r.setC
   const hv=heroG.visible;if(GQ.env){heroG.visible=false;const ex=menuOpen?cx:me.x,ez=menuOpen?cz:me.z;if(ch||envT_===0){envStep(ex,1.7,ez,1);envStep(ex,1.7,ez,1);envT_=1}else if(!regJob&&++envT_%GQ.envN===0)envStep(ex,1.7,ez);/* 影の地図を作っているあいだは、映り込みの更新を休む（1コマに重さを重ねない） */heroG.visible=hv}
   camera.updateMatrixWorld();if(ride==='ship')U.uReflK.value=0;/* 海の上では、路面の鏡を休む */else if(reflRT&&camera.position.y<60&&!snowDry()){U.uReflK.value=1;drawMirror()}else if(ride==='fight'||SNOW)U.uReflK.value=0;
   r.setRenderTarget(mainRT);r.render(scene,camera);
-  if(GQ.ao){const u=pm.ao.uniforms;u.d.value=mainRT.depthTexture;u.pi.value.copy(camera.projectionMatrixInverse);u.px.value.set(1/aoRT.width,1/aoRT.height);u.k.value=camera.projectionMatrix.elements[0]*.5;blit(pm.ao,aoRT);const b=pm.aob.uniforms;b.t.value=aoRT.texture;b.s.value.set(1/aoRT.width,0);blit(pm.aob,aoRT2);b.t.value=aoRT2.texture;b.s.value.set(0,1/aoRT.height);blit(pm.aob,aoRT)}
+  if(GQ.ao){const u=pm.ao.uniforms;u.d.value=mainRT.depthTexture;u.pi.value.copy(camera.projectionMatrixInverse);u.px.value.set(1/aoRT.width,1/aoRT.height);u.fs.value.set(pw,ph);u.k.value=camera.projectionMatrix.elements[0]*.5;blit(pm.ao,aoRT);const b=pm.aob.uniforms;b.t.value=aoRT.texture;b.s.value.set(1/aoRT.width,0);blit(pm.aob,aoRT2);b.t.value=aoRT2.texture;b.s.value.set(0,1/aoRT.height);blit(pm.aob,aoRT)}
   if(GQ.bloom){let s=mainRT.texture,sw=pw,sh=ph;const d=pm.dn.uniforms;bl.forEach((t,i)=>{d.t.value=s;d.p.value.set(1/sw,1/sh);d.f.value=i?0:1;blit(pm.dn,t);s=t.texture;sw=t.width;sh=t.height});const u=pm.up.uniforms;let p=bl[bl.length-1];for(let i=bl.length-2;i>=0;i--){u.t.value=p.texture;u.b.value=bl[i].texture;u.p.value.set(1/p.width,1/p.height);u.k.value=.85;blit(pm.up,bl[i].u);p=bl[i].u}pm.fin.uniforms.b.value=p.texture;const a=pm.ad.uniforms;a.t.value=bl[min(3,bl.length-1)].texture;a.p.value=adA.texture;a.k.value=envT_<=2?1:.05;blit(pm.ad,adB);[adA,adB]=[adB,adA];pm.fin.uniforms.ad.value=adA.texture;pm.fin.uniforms.ae.value.set(...GRADE.ae)}
   const f=pm.fin.uniforms;f.t.value=mainRT.texture;f.o.value=aoRT.texture;f.dp.value=mainRT.depthTexture;f.ex.value=GRADE.ex*fade;f.bk.value=GRADE.bk;f.sat.value=GRADE.sat;f.lf.value.copy(GRADE.lf);f.gn.value.copy(GRADE.gn);f.lv.value.copy(GRADE.lv);f.vg.value=GRADE.vg;f.ti.value=(U.uTime.value*60%97);
   _sp.copy(U.uSunD.value).multiplyScalar(900).add(camera.position).project(camera);const vis=_sp.z<1&&abs(_sp.x)<1.6&&abs(_sp.y)<1.6&&U.uSunD.value.dot(camera.getWorldDirection(V3()))>0;f.sun.value.set(_sp.x*.5+.5,_sp.y*.5+.5,pw/ph,vis?GRADE.ray:0);f.sc.value.copy(GRADE.sc);
