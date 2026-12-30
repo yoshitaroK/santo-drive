@@ -83,12 +83,12 @@ function stepShips(dt){if(!shipG)return;shipT+=dt;if(npcM){let n=0;const c=camer
 
 /* --- 乗る・降りる --- */
 const horn=()=>{if(!eng||!eng.on)return;const t=AC.currentTime,g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=620;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.12);g.gain.setValueAtTime(.22,t+1.35);g.gain.exponentialRampToValueAtTime(.001,t+2);for(const h of[116.5,147,175]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=h;o.connect(f);o.start(t);o.stop(t+2.05)}f.connect(g).connect(AC.destination)};
-function boardShip(k){const w=ride==='walk';shipK=k;shipHold=shipT+3;setRide('ship');toast(portName(k)+'から出航',(w?'車も乗せました　':'')+'▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ',TOWN[k].sign);horn()}
-function leaveShip(k){shipHold=shipT+3;leaveK=k;setRide('car');leaveK=null;curTown=limT=k;townUI(k);toast(portName(k)+'に着きました',TOWN[k].side<0?'左側通行です':'右側通行です',TOWN[k].sign);envT_=0;cullT=0;horn()}
+function boardShip(k){const w=ride==='walk';shipK=k;shipHold=shipT+3;setRide('ship');toast(tr('{0}から出航',portName(k)),(w?tr('車も乗せました　'):'')+tr('▲で進む　◀▶で曲がる　▼でゆっくり、うしろへ'),TOWN[k].sign);horn()}
+function leaveShip(k){shipHold=shipT+3;leaveK=k;setRide('car');leaveK=null;curTown=limT=k;townUI(k);toast(tr('{0}に着きました',portName(k)),tr(TOWN[k].side<0?'左側通行です':'右側通行です'),TOWN[k].sign);envT_=0;cullT=0;horn()}
 OFFER.unshift(()=>{if(!shipG||shipT<shipHold)return null;/* 乗った・降りた直後は出さない（2回押しても戻らないように） */
-  if(ride==='ship'){if(abs(me.v)>4.2)return null;for(const k of portList){const p=PORTS[k],[a,b]=p.loc(me.x,me.z);if(abs(a)<30&&b>p.D-4&&b<p.D+p.PL+26)return{label:portName(k)+'に降りる',go(){leaveShip(k)}}}return null}
+  if(ride==='ship'){if(abs(me.v)>4.2)return null;for(const k of portList){const p=PORTS[k],[a,b]=p.loc(me.x,me.z);if(abs(a)<30&&b>p.D-4&&b<p.D+p.PL+26)return{label:tr('{0}に降りる',portName(k)),go(){leaveShip(k)}}}return null}
   if(abs(me.v)>1.6)return null;for(const k of portList){const p=PORTS[k];if(abs(me.x-p.x)>70||abs(me.z-p.z)>70)continue;const[a,b]=p.loc(me.x,me.z);
-    if(ride==='car'?abs(a)<4.4&&b>p.D-15&&b<p.D:abs(a)<4.6&&b>p.D-7&&b<p.D+1&&hypot(me.x-carAt.x,me.z-carAt.z)>3.4)return{label:'船に乗る',go(){boardShip(k)}}}return null});
+    if(ride==='car'?abs(a)<4.4&&b>p.D-15&&b<p.D:abs(a)<4.6&&b>p.D-7&&b<p.D+1&&hypot(me.x-carAt.x,me.z-carAt.z)>3.4)return{label:tr('船に乗る'),go(){boardShip(k)}}}return null});
 /* 船の当たり：やわらかく押し返す */
 function shipPush(o,b,r){const px=me.x+me.fx*o,pz=me.z+me.fz*o,dx=px-b.x,dz=pz-b.z,u=dx*b.c-dz*b.s,v=dx*b.s+dz*b.c;let nu=u-clamp(u,-b.w,b.w),nv=v-clamp(v,-b.d,b.d),l=hypot(nu,nv),pen;if(l>=r)return;
   if(l<1e-4){const a=b.w-abs(u),c=b.d-abs(v);if(a<c){nu=u<0?-1:1;nv=0;pen=a+r}else{nu=0;nv=v<0?-1:1;pen=c+r}}else{nu/=l;nv/=l;pen=r-l}
@@ -98,7 +98,7 @@ let shipR0=0;function shipDeep(){let m=0;for(const o of SHIP.off){const x=me.x+m
 RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
   begin(){const q=berth(PORTS[shipK]);Object.assign(me,{x:q.x,z:q.z,h:q.h,fx:sin(q.h),fz:cos(q.h),vx:0,vz:0,v:0,st:0,yr:0,ax:0,rl:0,pt:0});seaGood={x:me.x,z:me.z,h:me.h};camH=me.h;wk.length=0;wakeM.visible=true;shipG.visible=true;seaWarn=0;envT_=0;cullT=0;shipUI(1)},
   end(){const k=leaveK||nearPort(me.x,me.z)[0],p=PORTS[k],q=p.P(0,p.D-8.2),h=p.h+PI;shipK=k;Object.assign(carAt,{x:q[0],z:q[2],h,fx:sin(h),fz:cos(h),v:0,y:.06});wakeM.visible=false;wk.length=0;me.gy=.06;townUI(k)},
-  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+8),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;shipUIT=0;toast(portName(k)+'の前です','黄色いボタンで、港に降りられます',TOWN[k].sign)},
+  back(){const[k]=nearPort(me.x,me.z),p=PORTS[k],q=berth(p,p.PL+8),h=p.h+PI;Object.assign(me,{x:q.x,z:q.z,h,fx:sin(h),fz:cos(h),vx:0,vz:0,v:0,yr:0});seaGood={x:me.x,z:me.z,h};camH=h;wk.length=0;shipUIT=0;toast(tr('{0}の前です',portName(k)),tr('黄色いボタンで、港に降りられます'),TOWN[k].sign)},
   step(dt){const g=gasIn(),b=brkIn(),X0=me.x,Z0=me.z,H0=me.h;steerInput(dt);const v=me.v;let a=0;if(g)a+=v<0?3.6*g:2.9*g*max(0,1-Math.pow(v/23.2,2));if(b&&!g)a-=v>.3?3.9*b:1.7*b*max(0,1+v/5);if(b&&g)a-=2.4;a-=v*(g?.012:.10)+(g||b?0:Math.sign(v)*.14);
     let nv=v+a*dt;if(!g&&!b&&abs(nv)<.03)nv=0;if(b&&!g&&v>.3&&nv<0)nv=0;me.ax=a;
     me.yr+=(input.steer*(.12+.24*min(1,abs(v)/8))-me.yr)*min(1,dt*1.7);me.h-=me.yr*dt;me.fx=sin(me.h);me.fz=cos(me.h);
@@ -107,7 +107,7 @@ RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
     {const r=shipDeep();if(r>.25&&r>shipR0+.001){me.x=X0;me.z=Z0;me.h=H0;me.fx=sin(H0);me.fz=cos(H0);me.yr=0;me.vx*=.7;me.vz*=.7}else shipR0=r}
     if(onLand(me.x,me.z)){Object.assign(me,seaGood);me.fx=sin(me.h);me.fz=cos(me.h);me.vx=me.vz=0;me.v=0;return}else{seaGood.x=me.x;seaGood.z=me.z;seaGood.h=me.h}
     // 海の外れ：知らせて、内がわへ向きを戻す
-    const e=ringD(me.x,me.z);if(e>0){const ux=(me.x-FAR.x),uz=(me.z-FAR.z),l=hypot(ux,uz),nx=ux/l,nz=uz/l,vn=me.vx*nx+me.vz*nz;if(vn>0){me.vx-=nx*vn*min(1,dt*(1+e*.4));me.vz-=nz*vn*min(1,dt*(1+e*.4))}if(e>18){me.x-=nx*(e-18);me.z-=nz*(e-18)}me.h+=clamp(angDiff(atan2(-ux,-uz),me.h),-.55*dt,.55*dt);if(seaWarn<=0){seaWarn=6;toast('海のはずれです','船の向きを、街の方へ戻します','#0b4ea2')}}
+    const e=ringD(me.x,me.z);if(e>0){const ux=(me.x-FAR.x),uz=(me.z-FAR.z),l=hypot(ux,uz),nx=ux/l,nz=uz/l,vn=me.vx*nx+me.vz*nz;if(vn>0){me.vx-=nx*vn*min(1,dt*(1+e*.4));me.vz-=nz*vn*min(1,dt*(1+e*.4))}if(e>18){me.x-=nx*(e-18);me.z-=nz*(e-18)}me.h+=clamp(angDiff(atan2(-ux,-uz),me.h),-.55*dt,.55*dt);if(seaWarn<=0){seaWarn=6;toast(tr('海のはずれです'),tr('船の向きを、街の方へ戻します'),'#0b4ea2')}}
     seaWarn-=dt;me.v=me.vx*me.fx+me.vz*me.fz},
   draw(dt){const w=wave(),k=min(1,dt*2.2);me.rl+=(clamp(me.yr*me.v*.0105,-.07,.07)-me.rl)*k;me.pt+=(clamp(-me.ax*.006-me.v*.0009,-.03,.03)-me.pt)*k;rampA+=(1.0-rampA)*min(1,dt*1.3);
     const p=w[0]+me.pt,r=w[1]+me.rl,zl=SHIP.car;poseShip(me.x,me.z,me.h,p,r,w[2]);Object.assign(carAt,{x:me.x+me.fx*zl,z:me.z+me.fz*zl,h:me.h,fx:me.fx,fz:me.fz,v:0,y:SEA+w[2]+SHIP.dk+.02-zl*p});parkHero();heroG.rotation.set(p,me.h,r,'YXZ');stepWake(dt);shipUI(dt)},
@@ -116,7 +116,7 @@ RIDE.ship={views:['後ろ','遠め','操舵室','真上'],
     if(view===3){eye.set(me.x-sx*22,78+v*1.2,me.z-cx*22);camera.position.copy(eye);camera.lookAt(me.x+sx*14,0,me.z+cx*14);return}
     const D=(view?58:33)+v*.28,H=view?23:11.4,q=max(-.32,-lookP);eye.set(me.x-sx*D,max(1.2,SEA+H+lookP*D*.8),me.z-cx*D);camera.position.copy(eye);const f=max(0,cos(lookY))*(view?12:9);look.set(me.x+me.fx*f,view?1.5:.9,me.z+me.fz*f);camera.lookAt(look)}};
 /* 船のときの左上の表示：いちばん近い港までの距離 */
-let shipUIT=0;function shipUI(dt){if((shipUIT-=dt)>0)return;shipUIT=.4;const[k,d]=nearPort(me.x,me.z);$('pname').textContent='海の上';$('pside').textContent=portName(k)+'まで '+(d<1000?round(d/10)*10+'m':(d/1000).toFixed(1)+'km');$('place').style.background='#0b4ea2'}
+let shipUIT=0;function shipUI(dt){if((shipUIT-=dt)>0)return;shipUIT=.4;const[k,d]=nearPort(me.x,me.z);$('pname').textContent=tr('海の上');$('pside').textContent=tr('{0}まで {1}',portName(k),d<1000?round(d/10)*10+'m':(d/1000).toFixed(1)+'km');$('place').style.background='#0b4ea2'}
 /* 船の音：低いエンジンと、水を切る音 */
 function shipSound(){const on=eng.on&&!menuOpen&&!document.hidden,T0=AC.currentTime,v=min(1,abs(me.v)/22),g=gasIn()*.12;eng.o.frequency.setTargetAtTime(31+(v+g)*24,T0,.25);eng.o2.frequency.setTargetAtTime(15.5+(v+g)*12,T0,.25);eng.f.frequency.setTargetAtTime(130+(v+g)*170,T0,.2);eng.g.gain.setTargetAtTime(on?.07+v*.04:0,T0,.15);eng.ng.gain.setTargetAtTime(on?.012+v*.085:0,T0,.3)}
 /* 地図：船のときの陸（遠くの陸地の輪と平野）と、港の錨の印 */

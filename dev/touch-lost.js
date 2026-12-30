@@ -4,7 +4,7 @@ const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||requ
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 let n=0,ng=0,er=[];const ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×',m,c?'':'→ '+JSON.stringify(x))},near=(a,b,e=.03)=>Math.abs(a-b)<e,W=1.9,run=k=>!only||only.includes(k);
 const UP=['touchend','touchcancel','pointerup','pointercancel','lostpointercapture'],DOWN=['touchstart','pointerdown'];
-async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,locale:'ja-JP',...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
   // __lose に入れた種類の知らせを、ゲームに届く前に消す。ブラウザ自身は、指が離れたことを知っている
   await p.addInitScript(T=>{window.__lose=[];window.__lost=0;window.__ids=new Set();for(const t of T)addEventListener(t,e=>{if(t==='pointerdown')__ids.add(e.pointerId);if(__lose.includes(t)){e.stopImmediatePropagation();__lost++}},true);
     window.__blind=true;const has=Element.prototype.hasPointerCapture;Element.prototype.hasPointerCapture=function(i){return window.__blind||has.call(this,i)}},[...UP,...DOWN]); // __blind: ブラウザに聞いても「まだある」としか答えない

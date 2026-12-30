@@ -1,12 +1,12 @@
 /* ---------- 9. くり返し処理 ---------- */
 let wrongT=0,uiT=0,mapT=0;
-function hud(dt){if(ride==='fight')return battleHud(dt);uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=ride==='ship'?(me.v<-.2?'うしろ':'前へ'):me.v<-.2?'R バック':'D';$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
+function hud(dt){if(ride==='fight')return battleHud(dt);uiT-=dt;if(uiT<0){uiT=.08;const k=abs(me.v)*3.6;$('kmh').textContent=round(k);$('arc').setAttribute('stroke-dasharray',min(100,k/1.3)+' 200');$('gear').textContent=tr(ride==='ship'?(me.v<-.2?'うしろ':'前へ'):me.v<-.2?'R バック':'D');$('gear').style.color=me.v<-.2?'#ffd23e':'';$('wheel').setAttribute('aria-valuenow',round(input.steer*100))}
   $('wsvg').style.transform=`rotate(${input.steer*WMAX}rad)`;mapT-=dt;if(mapT<0){mapT=.06;drawMap()}
-  const z=ride==='ship'?'':zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(TOWN[z].name+'へようこそ',TOWN[z].side<0?'左側通行です':'ここから右側通行です',TOWN[z].sign)}
+  const z=ride==='ship'?'':zoneAt(me.x,me.z);if(z&&z!==curTown){curTown=z;townUI(z);toast(tr('{0}へようこそ',TOWN[z].name),tr(TOWN[z].side<0?'左側通行です':'ここから右側通行です'),TOWN[z].sign)}
   // 逆走のお知らせ
   let bad=false;if(ride==='car'&&me.v>3){let bd=1e9,be=null,o=0,al=0;for(const e of near2(me.x,me.z)){const p=e.poly.p;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=segD(me.x,me.z,a,b);if(d<bd){bd=d;be=e;const l=hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;al=dx*me.fx+dz*me.fz;o=((me.x-a[0])*-dz+(me.z-a[1])*dx)}}}
       if(be&&be.cls>1&&bd<be.w/2){if(be.ring)bad=al<-.6;else if(abs(al)>.8){const off=o*Math.sign(al)*sideAt(me.x,me.z);bad=off<-1.1&&!nearNode(be)}}}
-  wrongT=bad?wrongT+dt:max(0,wrongT-dt*3);const w=$('warn'),s=wrongT>1.3;if(s===w.hidden){w.hidden=!s;w.textContent=sideAt(me.x,me.z)<0?'逆走しています。左側へ':'逆走しています。右側へ'}}
+  wrongT=bad?wrongT+dt:max(0,wrongT-dt*3);const w=$('warn'),s=wrongT>1.3;if(s===w.hidden){w.hidden=!s;w.textContent=tr(sideAt(me.x,me.z)<0?'逆走しています。左側へ':'逆走しています。右側へ')}}
 const near2=(x,z)=>edges.filter(e=>e.bb?x>e.bb[0]&&x<e.bb[2]&&z>e.bb[1]&&z<e.bb[3]:(e.bb=[1e9,1e9,-1e9,-1e9],e.poly.p.forEach(p=>{e.bb[0]=min(e.bb[0],p[0]-12);e.bb[1]=min(e.bb[1],p[1]-12);e.bb[2]=max(e.bb[2],p[0]+12);e.bb[3]=max(e.bb[3],p[1]+12)}),true));
 const nearNode=e=>[e.a,e.b].some((n,i)=>n.arms.length>2&&hypot(me.x-n.x,me.z-n.z)<e.tr[i]+3);
 const eye=new T.Vector3(),look=new T.Vector3();
@@ -49,11 +49,10 @@ function tick(dt){U.uTime.value+=dt;
   skyM.position.copy(camera.position);sky.sea.position.x=camera.position.x;sky.sea.position.z=camera.position.z;}
 let fade=1;
 
-const step=(p,m)=>new Promise(r=>{packBins();$('bar').firstElementChild.style.width=p+'%';$('lmsg').textContent=m;setTimeout(r,16)});
+const step=(p,m)=>new Promise(r=>{packBins();$('bar').firstElementChild.style.width=p+'%';$('lmsg').textContent=tr(m);setTimeout(r,16)});
 const IMG={};
 async function boot(saved){
-  const fail=m=>{$('lmsg').textContent=m};
-  if(!T){fail('3Dの部品を読み込めませんでした。通信を確認して、もう一度開いてください。');return}
+  const fail=m=>{$('lmsg').textContent=tr(m)};
   try{renderer=new T.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'})}catch{fail('この端末・ブラウザでは3Dを表示できません。別のブラウザで開いてください。');return}
   /* スマホがグラフィックのメモリーを取り上げたとき（ほかのアプリから戻った時など）は、画面が真っ黒になるので、開き直す。続けて3回起きたら、くり返さずに知らせる */
   $('view').addEventListener('webglcontextlost',()=>{let n=0;try{const o=(sessionStorage.lost||'0:0').split(':');n=Date.now()-o[1]<18e4?+o[0]:0;sessionStorage.lost=(n+1)+':'+Date.now()}catch{}

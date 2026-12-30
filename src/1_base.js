@@ -7,6 +7,7 @@
 
 /* ---------- 1. 道具 ---------- */
 const T=window.THREE, $=id=>document.getElementById(id);
+if(!T){$('lmsg').textContent=tr('3Dの部品を読み込めませんでした。通信を確認して、もう一度開いてください。');throw new Error('three.js')} // ここで知らせて止める（この先は、部品がないと動かない）
 const PI=Math.PI, TAU=PI*2, {sin,cos,abs,min,max,hypot,sqrt,floor,round,atan2,exp}=Math;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 let seed=20261222;

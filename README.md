@@ -8,6 +8,8 @@
 
 スマホでもパソコンでも遊べます。インストールはいりません。
 
+画面の文字は、メニューの「English」で英語に変えられます。 / **[Play in English](https://yoshitarok.github.io/santo-drive/en/)**: menus, buttons and messages are in English. Signs in the towns stay as they are.
+
 ![夜の東京風の街。ちょうちんの並ぶ路地の先に、赤い電波塔が見える](screenshots/tokyo.jpg)
 
 | ロンドン風（夕方） | ワシントンDC風（朝） |

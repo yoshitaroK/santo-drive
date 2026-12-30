@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(as
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 let n=0,ng=0;const er=[],ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×',m,c?'':'→ '+JSON.stringify(x))},VER=fs.readFileSync(D+'/version.txt','utf8').trim();
 // 本物のアドレスのかわりに、手元のファイルを返す。net で version.txt の答えを変える
-async function open(ctx,net){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+async function open(ctx,net){const c=await b.newContext({deviceScaleFactor:1,locale:'ja-JP',...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
   await p.route('**/*',r=>{const u=new URL(r.request().url());if(u.pathname.endsWith('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});if(u.host!=='santo.test')return r.abort();
     if(u.pathname==='/version.txt')return net.v==null?r.abort():r.fulfill({body:net.v,contentType:'text/plain'});return r.fulfill({path:D+'/index.html',contentType:'text/html'})});
   await p.goto('https://santo.test/');await p.waitForFunction('window.__ready',null,{timeout:150000});await p.evaluate('draw=()=>{};0');

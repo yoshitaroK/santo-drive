@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir(),only=process.argv[2]||'tlwsp';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 let n=0,ng=0;const er=[],dA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),/* 向きの差。3.1 と -3.1 は、すぐとなり */ok=(m,c,x)=>{n++;if(!c)ng++;console.log(c?'  ○':'  ×',m,c?'':'→ '+JSON.stringify(x))};
-async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
+async function open(ctx){const c=await b.newContext({deviceScaleFactor:1,locale:'ja-JP',...ctx}),p=await c.newPage();p.on('pageerror',e=>er.push(e.message));
   await p.addInitScript(()=>{window.__lose=[];for(const t of['touchend','touchcancel','pointerup','pointercancel','lostpointercapture'])addEventListener(t,e=>{if(__lose.includes(t))e.stopImmediatePropagation()},true)});
   await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
   await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});await p.evaluate('draw=()=>{};0');

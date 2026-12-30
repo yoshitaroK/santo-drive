@@ -10,8 +10,9 @@ function fightHands(last){const F=last('B:fire'),p=BF[0];if(!FTAP)FTAP={aim(){FI
 const aimBy=(x,y)=>{const s=lookSens();lookY=angDiff(lookY-x*.0058*s,0);lookP+=y*.0044*s},lookSens=()=>(FI.aim?gunIs('sr')?.24:.62:1)*FI.fric,gunIs=k=>BF[0]&&gunF(BF[0]).k===k;
 function doJump(){const p=BF[0];if(p.crT){p.crT=0;return}p.heal=0;jumpF(p)}
 function doCrouch(){const p=BF[0];p.crT=p.crT?0:1}
-function doHeal(){const p=BF[0];if(p.heal>0){p.heal=0;return}if(!healF(p))pickUI(p.he<=0?'回復キットがありません':'体力はいっぱいです')}
-function bigMap(){FI.map=!FI.map;FI.mapT=0;$('mapb').classList.toggle('big',FI.map);$('mapb').setAttribute('aria-label',FI.map?'地図を小さくする':'街ぜんぶの地図を見る')}
+function doHeal(){const p=BF[0];if(p.heal>0){p.heal=0;return}if(!healF(p))pickUI(tr(p.he<=0?'回復キットがありません':'体力はいっぱいです'))}
+function bigMap(){FI.map=!FI.map;FI.mapT=0;$('mapb').classList.toggle('big',FI.map);mapAria()}
+const mapAria=()=>$('mapb').setAttribute('aria-label',tr(ride!=='fight'?'地図と街の選択を開く':FI.map?'地図を小さくする':'街ぜんぶの地図を見る'));
 function fightKey(k){const p=BF[0];if(!p)return false;if(k==='Tab'){bigMap();return true}if(k===' '){if(p.st==='go'&&p.alive)doJump();return true}if(k==='c'){if(p.st==='go')doCrouch();return true}if(k==='r'){reloadF(p);return true}if(k==='1'||k==='2'){swapF(p,+k-1);return true}if(k==='q'){swapF(p,1-p.cur);return true}if(k==='4'||k==='h'){if(p.st==='go')doHeal();return true}return k==='t'}
 
 /* 自分の1歩（1コマに2〜3回） */
@@ -45,24 +46,24 @@ function fightCam(dt){const p=BF[0];if(!p)return;const sc=FI.aim&&p.aimT&&gunIs(
 /* ---- 画面の表示 ---- */
 const SAY={k:0,p:0};
 function say(id,s,t=1.5){const e=$(id);e.textContent=s;e.classList.add('on');clearTimeout(SAY[id]);SAY[id]=setTimeout(()=>e.classList.remove('on'),t*1000)}
-const pickUI=s=>say('pmsg',s,1.3),killUI=f=>{say('kmsg',f.n+' を倒した',2);killSnd()},hitMark=k=>{const e=$('mark');e.classList.remove('on','hd');void e.offsetWidth;e.classList.add('on');if(k===2)e.classList.add('hd');markSnd(k)};
-function feedUI(f,by,kind){const e=document.createElement('div'),me_=f.i===0||by&&by.i===0;e.textContent=by?by.n+' → '+f.n:kind==='zone'?f.n+' は円の外で力つきた':f.n+' が脱落';if(me_)e.className='me';const F=$('feed');F.appendChild(e);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>e.remove(),5000)}
+const pickUI=s=>say('pmsg',s,1.3),killUI=f=>{say('kmsg',tr('{0} を倒した',f.n),2);killSnd()},hitMark=k=>{const e=$('mark');e.classList.remove('on','hd');void e.offsetWidth;e.classList.add('on');if(k===2)e.classList.add('hd');markSnd(k)};
+function feedUI(f,by,kind){const e=document.createElement('div'),me_=f.i===0||by&&by.i===0;e.textContent=by?tr(by.n)+' → '+tr(f.n):tr(kind==='zone'?'{0} は円の外で力つきた':'{0} が脱落',f.n);if(me_)e.className='me';const F=$('feed');F.appendChild(e);while(F.children.length>3)F.firstChild.remove();setTimeout(()=>e.remove(),5000)}
 function hurtUI(d,by){FI.hurt=min(1,FI.hurt+.25+d*.018);if(by){let e=FI.dirs.find(q=>q.f===by);if(!e){e={f:by};FI.dirs.push(e);if(FI.dirs.length>4)FI.dirs.shift()}e.t=1.6;e.x=by.x;e.z=by.z}thud(.5)}
 const zoneHurt=()=>{FI.hurt=min(1,FI.hurt+.3)};
-function zoneUI(mv){if(BT.over)return;const last=BT.z.i>=ZP.length-1;say('kmsg',mv?'安全な円が ちぢみはじめました':last?'最後の円です':'次の円が決まりました',2.4);beep(mv?520:700,.09)}
-function landUI(){if(!FI.seen){FI.seen=true;say('kmsg',isTouch()?'光っている物に近づくと、自動で拾います':'WASD 移動　クリック 撃つ　右クリック 構える　Shift 走る',4.5)}else say('kmsg','武器をさがそう',2)}
+function zoneUI(mv){if(BT.over)return;const last=BT.z.i>=ZP.length-1;say('kmsg',tr(mv?'安全な円が ちぢみはじめました':last?'最後の円です':'次の円が決まりました'),2.4);beep(mv?520:700,.09)}
+function landUI(){if(!FI.seen){FI.seen=true;say('kmsg',tr(isTouch()?'光っている物に近づくと、自動で拾います':'WASD 移動　クリック 撃つ　右クリック 構える　Shift 走る'),4.5)}else say('kmsg',tr('武器をさがそう'),2)}
 const setTx=(id,s)=>{const e=$(id);if(e.textContent!==s)e.textContent=s},mmss=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0');
 function battleHud(dt){const p=BF[0],z=BT.z;if(!p)return;const w=wpF(p),g=gunF(p);
   // 照準：いまの ちらばりの大きさに合わせて開く
   const sp=spreadP(p,w),H=innerHeight/2/Math.tan(camera.fov*PI/360),gap=clamp(Math.tan(sp*PI/180)*H,3,60);FI.sp+=(gap-FI.sp)*min(1,dt*18);const c=$('cross'),show=p.alive&&p.st==='go'&&!BT.fp&&p.heal<=0&&!BT.res;c.hidden=!show;c.style.setProperty('--g',FI.sp.toFixed(1)+'px');c.classList.toggle('red',!!FI.red);$('scope').hidden=!BT.fp;
   FI.hurt=max(0,FI.hurt-dt*1.4);const low=p.alive?clamp((38-p.hp)/38,0,1)*(.32+.12*sin(BT.t*5)):0;$('hurt').style.opacity=max(FI.hurt*.8,low).toFixed(2);
   {const E=$('dirs').children;for(let i=0;i<4;i++){const d=FI.dirs[i];if(d)d.t-=dt;const on=d&&d.t>0;E[i].style.opacity=on?min(1,d.t*1.4):0;if(on){const a=angDiff(p.yaw,atan2(d.x-p.x,d.z-p.z));E[i].style.transform=`rotate(${a.toFixed(3)}rad) translateY(${(-.27*min(innerHeight,innerWidth)).toFixed(0)}px)`}}FI.dirs=FI.dirs.filter(d=>d.t>0)}
-  if(p.rl>0||p.heal>0){$('prog').hidden=false;$('prog').firstElementChild.style.width=round((p.rl||p.heal)*100)+'%';setTx('progt',p.rl>0?'弾を入れています':'回復しています')}else $('prog').hidden=true;
+  if(p.rl>0||p.heal>0){$('prog').hidden=false;$('prog').firstElementChild.style.width=round((p.rl||p.heal)*100)+'%';setTx('progt',tr(p.rl>0?'弾を入れています':'回復しています'))}else $('prog').hidden=true;
   if((FI.mapT-=dt)<=0){FI.mapT=FI.map?.12:.06;drawMapB()}if((FI.uiT-=dt)>0)return;FI.uiT=.09;
   $('hpb').firstElementChild.style.width=clamp(p.hp,0,100)+'%';$('hpb').classList.toggle('low',p.hp<35);$('arb').firstElementChild.style.width=clamp(p.ar,0,100)+'%';setTx('hpn',String(Math.ceil(p.hp)));
-  for(let i=0;i<2;i++){const q=p.gun[i],e=$('b_g'+i);e.classList.toggle('sel',i===p.cur);e.classList.toggle('no',!q);setTx('gn'+i,q?WP[q.k].s||WP[q.k].n:'なし');setTx('ga'+i,q?q.m+' / '+p.am:'');if(i===p.cur)e.classList.toggle('low',q.m<=WP[q.k].mag*.25)}
+  for(let i=0;i<2;i++){const q=p.gun[i],e=$('b_g'+i);e.classList.toggle('sel',i===p.cur);e.classList.toggle('no',!q);setTx('gn'+i,tr(q?WP[q.k].s||WP[q.k].n:'なし'));setTx('ga'+i,q?q.m+' / '+p.am:'');if(i===p.cur)e.classList.toggle('low',q.m<=WP[q.k].mag*.25)}
   setTx('hen',String(p.he));$('b_heal').classList.toggle('want',p.he>0&&p.hp<60);$('b_heal').classList.toggle('no',p.he<=0);$('b_aim').classList.toggle('on',FI.aim);$('b_crouch').classList.toggle('on',!!p.crT&&p.st==='go');
-  setTx('pname','残り '+BT.left+'人');setTx('pside','倒した数 '+p.kill);const out=p.st==='go'&&outZ(p.x,p.z),nz=nextZ(),far=outZ(p.x,p.z,nz),t=Math.ceil(z.t),Z=$('zonet');setTx('zonet',z.i>=ZP.length?'最後の円':out?'円の外です！ 中へ':z.mv?'円がちぢみ中 '+t:'円がちぢむまで '+t);Z.classList.toggle('out',out);Z.classList.toggle('far',!out&&far);
+  setTx('pname',tr('残り {0}人',BT.left));setTx('pside',tr('倒した数 {0}',p.kill));const out=p.st==='go'&&outZ(p.x,p.z),nz=nextZ(),far=outZ(p.x,p.z,nz),t=Math.ceil(z.t),Z=$('zonet');setTx('zonet',tr(z.i>=ZP.length?'最後の円':out?'円の外です！ 中へ':z.mv?'円がちぢみ中 {0}':'円がちぢむまで {0}',t));Z.classList.toggle('out',out);Z.classList.toggle('far',!out&&far);
   if(BT.res&&!FI.res&&BT.over>(BT.res.rank===1?2.6:1.9))showRes()}
 /* 地図：近くを大きく。押すと街ぜんぶ。青い所は円の外、白い輪は次の円 */
 function drawMapB(){const g=mctx,S=256,p=BF[0],z=BT.z,t=BM.t,big=FI.map,cx=(t.x0+t.x1)/2,cz=(t.z0+t.z1)/2,k=big?S*.97/max(t.x1-t.x0,t.z1-t.z0):1.35,X=big?cx:p.x,Z=big?cz:p.z,mh=big?PI:p.yaw;g.setTransform(1,0,0,1,0,0);g.fillStyle='#79aecb';g.fillRect(0,0,S,S);g.translate(S/2,S/2);g.scale(k,k);g.rotate(mh+PI);const s=1/MS;g.drawImage(mapC,MX-X,MZ-Z,mapC.width*s,mapC.height*s);
@@ -72,7 +73,7 @@ function drawMapB(){const g=mctx,S=256,p=BF[0],z=BT.z,t=BM.t,big=FI.map,cx=(t.x0
   g.save();g.translate(p.x-X,p.z-Z);g.scale(1/k,1/k);g.rotate(-p.yaw+PI);g.beginPath();g.moveTo(0,-17);g.lineTo(12,13);g.lineTo(0,6);g.lineTo(-12,13);g.closePath();g.fillStyle='#e0301e';g.fill();g.lineWidth=3.5;g.strokeStyle='#fff';g.stroke();g.restore();
   g.setTransform(1,0,0,1,0,0)}
 /* 結果 */
-function showRes(){const r=BT.res,w=r.rank===1;FI.res=1;FI.fire=FI.mf=FI.aim=false;letGo();document.exitPointerLock?.();const o=(store.get('bb')||'').split(','),br=+o[0]||99,bk=+o[1]||0,nb=r.rank<br||r.rank===br&&r.kill>bk;if(nb)store.set('bb',r.rank+','+r.kill);setTx('rtitle',w?'優勝！':r.by?r.by+' に倒された':r.kind==='zone'?'円の外で力つきた':'バトル終了');setTx('rrank',r.rank+'位');setTx('rinfo','倒した数 '+r.kill+'　生き残った時間 '+mmss(r.t));setTx('rbest',nb?'自己ベスト！':'これまでの最高 '+br+'位（倒した数 '+bk+'）');$('res').classList.toggle('win',w);$('res').hidden=false;$('hud').classList.add('rs')}
+function showRes(){const r=BT.res,w=r.rank===1;FI.res=1;FI.fire=FI.mf=FI.aim=false;letGo();document.exitPointerLock?.();const o=(store.get('bb')||'').split(','),br=+o[0]||99,bk=+o[1]||0,nb=r.rank<br||r.rank===br&&r.kill>bk;if(nb)store.set('bb',r.rank+','+r.kill);setTx('rtitle',w?tr('優勝！'):r.by?tr('{0} に倒された',r.by):tr(r.kind==='zone'?'円の外で力つきた':'バトル終了'));setTx('rrank',tr('{0}位',r.rank));setTx('rinfo',tr('倒した数 {0}　生き残った時間 {1}',r.kill,mmss(r.t)));setTx('rbest',nb?tr('自己ベスト！'):tr('これまでの最高 {0}位（倒した数 {1}）',br,bk));$('res').classList.toggle('win',w);$('res').hidden=false;$('hud').classList.add('rs')}
 function hideRes(){FI.res=0;$('res').hidden=true;$('hud').classList.remove('rs')}
 
 /* ---- 音 ---- */
@@ -92,13 +93,13 @@ let windN=null;function battleSnd(){if(!eng||!eng.ng)return;const p=BF[0],on=sOn
 /* ---- 始める・やめる ---- */
 RIDE.fight={views:['','','',''],step:fightStep,cam:fightCam,
   draw(dt){if(!BT.on)return;const d=menuOpen?0:dt;drawFighters(d);drawFx(d);heroG.visible=false;U.uCar.value.set(9e3,-900,9e3)},
-  begin(){for(const c of cars)c.on=false;for(const p of peds)p.on=false;heroG.visible=false;Object.assign(FI,{fire:false,mf:false,aim:false,z:0,d:5,sh:0,kick:0,hurt:0,cy:BF[0].y,foe:null,red:false,map:false,dirs:[],pings:[],res:0,shk:0,fric:1});$('mapb').classList.remove('big');$('mapb').setAttribute('aria-label','街ぜんぶの地図を見る');$('feed').textContent='';hideRes();resize()},
-  end(){BT.on=BT.fp=false;BF.length=0;BT.items=[];BT.z=null;hideFighters();hideRes();heroG.visible=true;document.exitPointerLock?.();$('mapb').classList.remove('big');$('mapb').setAttribute('aria-label','地図と街の選択を開く');townUI(curTown||'T')},
+  begin(){for(const c of cars)c.on=false;for(const p of peds)p.on=false;heroG.visible=false;Object.assign(FI,{fire:false,mf:false,aim:false,z:0,d:5,sh:0,kick:0,hurt:0,cy:BF[0].y,foe:null,red:false,map:false,dirs:[],pings:[],res:0,shk:0,fric:1});$('mapb').classList.remove('big');mapAria();$('feed').textContent='';hideRes();resize()},
+  end(){BT.on=BT.fp=false;BF.length=0;BT.items=[];BT.z=null;hideFighters();hideRes();heroG.visible=true;document.exitPointerLock?.();$('mapb').classList.remove('big');$('mapb').setAttribute('aria-label',tr('地図と街の選択を開く'));townUI(curTown||'T')},
   back(){}};
 /* いま持っている銃と交換する */
-function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:'持ちかえる：'+(WP[b.k].s||WP[b.k].n)+(isTouch()?'':'（E）'),go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
+function swapOffer(){const p=BF[0];if(!p||!p.alive||p.st!=='go')return null;let b=null,bd=2;for(const o of BT.items)if(o.on&&o.t==='gun'){const d=hypot(o.x-p.x,o.z-p.z);if(d<bd&&wantB(p,o)===2){bd=d;b=o}}return b?{label:tr('持ちかえる：{0}',WP[b.k].s||WP[b.k].n)+(isTouch()?'':tr('（E）')),go(){const s=takeB(p,b);if(s)pickUI(s)}}:null}
 function playBattle(k){const back=BT.on&&ride==='fight'&&BT.k===k&&BT.lv===lvSel&&!BT.res;const show=()=>{playing=true;menuOpen=false;$('menu').hidden=true;$('hud').hidden=false;resize();if(!isTouch())lockM()};if(back){show();return}
-  $('load').hidden=false;$('lmsg').textContent='バトルの用意をしています';$('bar').firstElementChild.style.width='60%';setTimeout(()=>{try{goTown(k);curTown=k;makeFighters();startB(k,lvSel);for(const f of BF)f.rgb=lin(f.col);setRide('fight');fightStep(.001);const s=TOWN[k];show();$('place').style.background='#10203ad9';U.uGlow.value.setRGB(...s.glow);envT_=0;toast('バトル開始',isTouch()?'スティックで、降りる所をえらぶ':'WASDで、降りる所をえらぶ','#10203ae6')}finally{$('load').hidden=true}},40)}
+  $('load').hidden=false;$('lmsg').textContent=tr('バトルの用意をしています');$('bar').firstElementChild.style.width='60%';setTimeout(()=>{try{goTown(k);curTown=k;makeFighters();startB(k,lvSel);for(const f of BF)f.rgb=lin(f.col);setRide('fight');fightStep(.001);const s=TOWN[k];show();$('place').style.background='#10203ad9';U.uGlow.value.setRGB(...s.glow);envT_=0;toast(tr('バトル開始'),tr(isTouch()?'スティックで、降りる所をえらぶ':'WASDで、降りる所をえらぶ'),'#10203ae6')}finally{$('load').hidden=true}},40)}
 /* PC：マウスで見回す。使えないブラウザでは、ドラッグで見回す */
 let lockN=0;const lockNo=()=>{if(++lockN>=3)FI.noLock=true}; // 3回続けてことわられたら、使えないブラウザとみなす
 function lockM(){const v=$('view');if(isTouch()||document.pointerLockElement===v)return;if(!v.requestPointerLock){FI.noLock=true;return}try{const r=v.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch{lockNo()}}
@@ -112,4 +113,4 @@ function bindBattle(){const v=$('view');
   for(const b of $('segm').children)b.onclick=()=>setMode(b.dataset.m);for(const b of $('segl').children)b.onclick=()=>setLv(+b.dataset.l);$('restart').onclick=()=>{BT.res=BT.res||{};playBattle(selTown)};
   setLv(clamp(+(store.get('l')??1),0,2)|0);setMode(store.get('m')==='b'?'b':'d')}
 function setLv(i){lvSel=i;store.set('l',i);for(const b of $('segl').children)b.setAttribute('aria-pressed',+b.dataset.l===i);selectTown(selTown)}
-function setMode(m){gmode=m;store.set('m',m);$('menu').dataset.m=m;for(const b of $('segm').children)b.setAttribute('aria-pressed',b.dataset.m===m);const pc=!isTouch();$('how').textContent=m==='b'?pc?'WASD 移動　マウス ねらう　クリック 撃つ　右クリック 構える　R 弾こめ　C しゃがむ　スペース ジャンプ　4 回復　E 銃を交換　1・2 持ちかえ　Tab 地図':'20人で戦い、最後まで残れば優勝。左のスティックで動き、なぞって ねらう。円の外は体力がへる':HOWD;selectTown(selTown)}
+function setMode(m){gmode=m;store.set('m',m);$('menu').dataset.m=m;for(const b of $('segm').children)b.setAttribute('aria-pressed',b.dataset.m===m);const pc=!isTouch();$('how').textContent=tr(m==='b'?pc?'WASD 移動　マウス ねらう　クリック 撃つ　右クリック 構える　R 弾こめ　C しゃがむ　スペース ジャンプ　4 回復　E 銃を交換　1・2 持ちかえ　Tab 地図':'20人で戦い、最後まで残れば優勝。左のスティックで動き、なぞって ねらう。円の外は体力がへる':HOWD);selectTown(selTown)}

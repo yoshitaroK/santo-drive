@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir();
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-for(const[n,w,h]of[['q1',360,640],['q2',780,390]]){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
+for(const[n,w,h]of[['q1',360,640],['q2',780,390]]){const c=await b.newContext({locale:'ja-JP',viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:1});const p=await c.newPage();const er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});
 await p.evaluate(()=>{(0,eval)('window.__draw=draw;draw=()=>{}')}); // 描画を止めて操作だけ確認

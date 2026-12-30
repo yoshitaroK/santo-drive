@@ -24,10 +24,10 @@ function hands(){const live=z=>[...held.keys()].filter(i=>{const f=held.get(i);r
   if(w!==grip){grip=w;gripB=input.steer*WMAX;input.kb=false} // いまの向きから始めるので、とばない
   else if(hypot(f.x-x,f.y-y)>=14){gripB=clamp(gripB+angDiff(a,gripA),-WMAX,WMAX);input.steer=gripB/WMAX} // まん中のすぐ近くでは回さない
   gripA=a}
-const tname=(i,f)=>String(i).slice(-3)+({L:'左',R:'右',V:'画'}[f&&f.z]||'外')+(f&&f.off?'×':''),tnote=s=>{tlog.push((performance.now()/1000).toFixed(1)+' '+s);if(tlog.length>36)tlog.shift()}; // 操作の記録（メニューの版の番号を押すと見える。どこにも送らない）
+const tname=(i,f)=>String(i).slice(-3)+tr({L:'左',R:'右',V:'画'}[f&&f.z]||'外')+(f&&f.off?'×':''),tnote=s=>{tlog.push((performance.now()/1000).toFixed(1)+' '+s);if(tlog.length>36)tlog.shift()}; // 操作の記録（メニューの版の番号を押すと見える。どこにも送らない）
 function leave(f){f.off=true;if(f.z)for(const o of held.values())if(!o.off&&o.z===f.z&&o.seen<f.born)o.off=true}
 function letGo(){for(const[i,f]of held)if(f.type==='touch')f.off=true;else held.delete(i);input.keys={};hands()}
-function setCtl(i){ctl=((i|0)%3+3)%3;$('hud').dataset.ctl=ctl;$('lctl').textContent=CTL[ctl];letGo();store.set('c',ctl)}
+function setCtl(i){ctl=((i|0)%3+3)%3;$('hud').dataset.ctl=ctl;$('lctl').textContent=tr(CTL[ctl]);letGo();store.set('c',ctl)}
 function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=false;
   const done=(f,t)=>{if(f.cap&&!f.lost&&t-f.born>300)trust++;leave(f)}; // 踏んでいる間ずっと「ある」と答えて、普通に離れた：ブラウザの答えは当てになる
   // 指。見るだけにして（passive）、メニューのスクロールやボタンを待たせない
@@ -36,7 +36,7 @@ function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=fals
     for(const c of ts){const i=c.identifier,k=[c.clientX,c.clientY,c.radiusX,c.radiusY,c.force].join();let f=held.get(i);
       if(!f||(st&&ch.includes(i))){if(grip===i)grip=null;f={type:'touch',z:zoneOf(c.target),el:c.target,born:now,seen:now,k,lx:c.clientX,ly:c.clientY};held.set(i,f); // 番号は使い回されることがある。同じ番号でも新しい指
         const q=downs.findIndex(d=>abs(d.x-c.clientX)+abs(d.y-c.clientY)<3);if(q>=0){f.p=downs.splice(q,1)[0].id;try{f.cap=f.el.hasPointerCapture(f.p)}catch{}}}
-      else if(f.k!==k){f.seen=now;f.k=k;if(f.off){f.off=false;f.lx=c.clientX;f.ly=c.clientY;back=' もどった'+tname(i,f)}if(f.lost){trust=-1e9;f.cap=f.lost=false}} // 動いた：本当にある指。「無い」と言われていたら、もうその答えは使わない
+      else if(f.k!==k){f.seen=now;f.k=k;if(f.off){f.off=false;f.lx=c.clientX;f.ly=c.clientY;back=tr(' もどった')+tname(i,f)}if(f.lost){trust=-1e9;f.cap=f.lost=false}} // 動いた：本当にある指。「無い」と言われていたら、もうその答えは使わない
       f.x=c.clientX;f.y=c.clientY}
     if(t!=='touchmove'||back)tnote(t.slice(5)+' '+who.join()+back+' ｜ '+[...held].map(([i,f])=>tname(i,f)).join(' '));if(!menuOpen)hands()},{capture:true,passive:true});
   // ここに触れた指では、拡大や「前のページに戻る」などスマホ側の動作を始めさせない
@@ -50,12 +50,12 @@ function bindHands(){const touch='ontouchstart'in window,downs=[];let multi=fals
       else if(t==='pointerup'||t==='pointercancel')for(const f of held.values())if(f.p===e.pointerId&&!f.off){done(f,now);if(t==='pointercancel')tnote('pointercancel');if(!menuOpen)hands()}return}
     if(t==='pointerdown'){const z=ride==='fight'&&e.target===$('view')?'':zoneOf(e.target);if(e.isPrimary)for(const[j,o]of held)if(o.type===e.pointerType)held.delete(j);if(grip===i)grip=null;if(z){e.preventDefault();try{e.target.setPointerCapture(e.pointerId)}catch{}held.set(i,{type:e.pointerType,z,el:e.target,born:now,seen:now,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY})}}
     else if(!f)return;else if(t==='pointermove'&&e.buttons){f.x=e.clientX;f.y=e.clientY;f.seen=now}else held.delete(i);if(!menuOpen)hands()},true);
-  setInterval(()=>{let n=0;for(const[i,f]of held)if(f.cap&&!f.off&&!f.lost&&!f.el.hasPointerCapture(f.p)){f.lost=true;if(trust>=2){leave(f);tnote('知らせなしで離れた '+tname(i,f));n=1}}if(n&&!menuOpen)hands()},100);
+  setInterval(()=>{let n=0;for(const[i,f]of held)if(f.cap&&!f.off&&!f.lost&&!f.el.hasPointerCapture(f.p)){f.lost=true;if(trust>=2){leave(f);tnote(tr('知らせなしで離れた ')+tname(i,f));n=1}}if(n&&!menuOpen)hands()},100);
   addEventListener('blur',letGo);addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo();else checkVer()});
-  $('bctl').onclick=()=>{setCtl(ctl+1);toast('操作：'+CTL[ctl],['左の ◀ ▶ で曲がります','左のスティックで曲がります。上で進み、下でブレーキ','左のハンドルを回して曲がります'][ctl],'#0b4ea2')};
+  $('bctl').onclick=()=>{setCtl(ctl+1);toast(tr('操作：{0}',CTL[ctl]),tr(['左の ◀ ▶ で曲がります','左のスティックで曲がります。上で進み、下でブレーキ','左のハンドルを回して曲がります'][ctl]),'#0b4ea2')};
   setCtl(+(store.get('c')||0));
-  $('ver').onclick=()=>{if(newVer){location.replace(location.pathname+'?v='+newVer);return}const p=$('tlog');p.hidden=!p.hidden;p.textContent=[`版 ${VER}　操作 ${CTL[ctl]}　確かめ ${trust}`,navigator.userAgent,...tlog].join('\n')};checkVer()}
+  $('ver').onclick=()=>{if(newVer){location.replace(location.pathname+'?v='+newVer);return}const p=$('tlog');p.hidden=!p.hidden;p.textContent=[tr('版 {0}　操作 {1}　確かめ {2}',VER,CTL[ctl],trust),navigator.userAgent,...tlog].join('\n')};checkVer()}
 /* 版の番号。公開ページに新しい版が出ていたら、メニューで知らせる */
 const VER=window.VERSION||'';let newVer='',verT=-1e9;
-function checkVer(){$('ver').textContent=newVer?'新しい版があります。押して更新':'版 '+VER;if(location.protocol!=='https:'||newVer||performance.now()-verT<6e4)return;verT=performance.now();
+function checkVer(){$('ver').textContent=newVer?tr('新しい版があります。押して更新'):tr('版 {0}',VER);if(location.protocol!=='https:'||newVer||performance.now()-verT<6e4)return;verT=performance.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[\d.]+-\w+$/.test(v)&&v!==VER){newVer=v;$('ver').classList.add('new');checkVer()}}).catch(()=>{})}

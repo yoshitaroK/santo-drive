@@ -34,7 +34,7 @@ function stepMe(dt){const gas=gasIn(),brk=brkIn();steerInput(dt);
   const v=me.v,av=abs(v),maxA=min(.6,Math.atan(WB*8.6/(v*v+.01))*1.12),tgt=Math.sign(input.steer)*Math.pow(abs(input.steer),1.25)*maxA;me.st+=(tgt-me.st)*min(1,dt*11);
   let a=0;if(gas){a+=v<-.2?9*gas:5*gas*max(0,1-Math.pow(max(0,v)/33,1.7))*(v<2?.75:1)}if(brk&&!gas){if(v>.25)a-=9.5*brk;else a-=3.2*brk*max(0,1+v/6)}if(brk&&gas)a-=6;
   a-=v*.02+Math.sign(v)*(v*v*.0006+(gas||brk?0:.55));
-  const mud=depthN(me.x,me.z);if(mud>.3){a-=v*1.5*mud;if(!me.mud){me.mud=1;if(abs(v)>1)thud(.35);toast('田んぼに落ちました','アクセルで はい上がるか、「戻る」で道に戻れます','#3f7327')}}else if(me.mud&&mud<.02)me.mud=0;
+  const mud=depthN(me.x,me.z);if(mud>.3){a-=v*1.5*mud;if(!me.mud){me.mud=1;if(abs(v)>1)thud(.35);toast(tr('田んぼに落ちました'),tr('アクセルで はい上がるか、「戻る」で道に戻れます'),'#3f7327')}}else if(me.mud&&mud<.02)me.mud=0;
   let nv=v+a*dt;if(!gas&&!brk&&abs(nv)<.06)nv=0;if(brk&&!gas&&v>.25&&nv<0)nv=0;
   let lat=me.vx*-me.fz+me.vz*me.fx;                 // 横すべりの速さ
   me.h-=nv*Math.tan(me.st)/WB*dt;                    // 右へ切ると右へ曲がる

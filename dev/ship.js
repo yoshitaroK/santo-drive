@@ -12,7 +12,7 @@ const judge=(n,r)=>{if(!r||r.startsWith('ERR'))return bad(n,r);const L=JSON.pars
  else if(n==='quay')for(const e of L)e[2]>0&&bad(n,'港から海に落ちた '+JSON.stringify(e));
  if(ng===k0)console.log('  ○',n)};
 (async()=>{const S=process.env.WORK||require('os').tmpdir(),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await c.newPage(),errs=[];
+ const c=await b.newContext({locale:'ja-JP',viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await c.newPage(),errs=[];
  p.on('console',m=>{if(m.type()==='error'&&!/ERR_FAILED/.test(m.text()))errs.push(m.text().slice(0,400))});p.on('pageerror',e=>errs.push('PE '+e.stack.slice(0,500)));
  await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
  await p.goto(process.env.PAGE||'file://'+path.resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});

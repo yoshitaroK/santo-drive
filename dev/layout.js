@@ -7,7 +7,7 @@ const BX={T:[-150,150,180,480],L:[-530,-190,-330,10],D:[190,610,-360,20],N:[-190
 const NAME={T:'東京風',L:'ロンドン風',D:'DC風',N:'新潟風',S:'上海風',B:'バルカ','-':'街の外'};
 const town=(x,z)=>{for(const k in BX){const[a,b,c,d]=BX[k];if(x>a-15&&x<b+15&&z>c-15&&z<d+15)return k}return'-'};
 (async()=>{const S=process.env.WORK||require('os').tmpdir(),b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const get=async f=>{const c=await b.newContext({viewport:{width:320,height:200}}),p=await c.newPage();
+ const get=async f=>{const c=await b.newContext({locale:'ja-JP',viewport:{width:320,height:200}}),p=await c.newPage();
   await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
   await p.goto('file://'+path.resolve(f));await p.waitForFunction('window.__ready',null,{timeout:150000});
   const v=await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const seen=new Set(),C=[],q=v=>Math.round(v*20)/20;for(const[,L]of hash)for(const c of L)if(!seen.has(c)){seen.add(c);C.push([q(c.x),q(c.z),q(c.w),q(c.d)])}

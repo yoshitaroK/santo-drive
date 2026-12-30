@@ -4,7 +4,7 @@ const kids=p=>{try{return cp.execSync('pgrep -P '+p).toString().trim().split('\n
 const rss=p=>{try{const s=fs.readFileSync('/proc/'+p+'/status','utf8');return +(/VmRSS:\s+(\d+)/.exec(s)||[0,0])[1]/1024}catch{return 0}};
 (async()=>{for(const f of process.argv.slice(2)){
  const srv=await chromium.launchServer({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc']});const b=await chromium.connect(srv.wsEndpoint());
- const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:3});const p=await c.newPage();let err='';p.on('pageerror',e=>err=e.message);
+ const c=await b.newContext({locale:'ja-JP',viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:3});const p=await c.newPage();let err='';p.on('pageerror',e=>err=e.message);
  await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:process.env.WORK+'/t/package/build/three.min.js',contentType:'text/javascript'});if(u.startsWith('file:'))return r.continue();return r.abort()});
  const rp=kids(srv.process().pid).filter(q=>{try{return fs.readFileSync('/proc/'+q+'/cmdline','utf8').includes('--type=renderer')}catch{return false}});
  let mx=0,L=[],on=true;const t0=Date.now();const loop=(async()=>{while(on){const now=Math.max(...kids(srv.process().pid).filter(q=>{try{return fs.readFileSync('/proc/'+q+'/cmdline','utf8').includes('--type=renderer')}catch{return false}}).map(rss),0);L.push([Date.now()-t0,Math.round(now)]);mx=Math.max(mx,now);await new Promise(r=>setTimeout(r,120))}})();

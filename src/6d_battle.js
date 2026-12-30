@@ -132,7 +132,6 @@ function dieF(f,by,kind){f.hp=0;f.alive=false;f.rank=BT.left--;f.dieT=BT.t;f.kin
 function dropF(f){const p=[];for(const g of f.gun)if(g&&g.k!=='pi')p.push(['gun',g.k,g.m]);p.push(['am',0,max(20,min(60,f.am))]);if(f.he>0)p.push(['he',0,1]);if(f.ar>40)p.push(['ve',0,round(f.ar)]);p.forEach((q,i)=>{const a=i/p.length*TAU+f.h,x=f.x+sin(a)*.8,z=f.z+cos(a)*.8,o=pushB({x,z},.2,f.y)?{x:f.x+sin(a)*.2,z:f.z+cos(a)*.2}:{x,z};addItem(q[0],q[1],q[2],o.x,o.z,1)})}
 
 /* ---- 落ちている物 ---- */
-const ITN={am:'弾',ve:'ベスト',he:'回復キット'};
 function addItem(t,k,n,x,z,dead){const o={t,k,n,x,z,y:floorB(x,z,gyB(x,z)+.3)+.02,r:Math.random()*TAU,on:true,dead:!!dead,id:BT.items.length};BT.items.push(o);return o}
 function spawnItems(){BT.items=[];const m=BM,W=m.W,w=m.wx,side=m.cells.filter(c=>W[c]===1&&(!W[c-1]||!W[c+1]||!W[c-w]||!W[c+w])),area=m.cells.length,N=clamp(round(area/620),80,130),put=[],bag=[];for(const[t,k,n]of[['gun','ar',.15],['gun','sm',.14],['gun','sg',.10],['gun','sr',.08],['am',0,.20],['ve',0,.16],['he',0,.17]])for(let i=0;i<n*N;i++)bag.push([t,k]);
   for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}
@@ -140,9 +139,9 @@ function spawnItems(){BT.items=[];const m=BM,W=m.W,w=m.wx,side=m.cells.filter(c=
 const gapB=(x,z)=>gapAt(BM.t,x,z); // 車道のふちからの長さ
 /* 拾えるか、何になるか。0=いらない 1=そのまま拾う 2=持っている銃と交換 */
 function wantB(f,o){if(o.t==='am')return f.am<240?1:0;if(o.t==='he')return f.he<5?1:0;if(o.t==='ve')return o.n>f.ar+8?1:0;const h=f.gun.some(g=>g&&g.k===o.k);if(h)return o.taken===f.i?0:f.am<240?1:0;return f.gun.some(g=>!g||g.k==='pi')?1:2}
-function takeB(f,o){const w=wantB(f,o);if(!w||!o.on)return'';o.on=false;const see=f.i===0;let s='';if(o.t==='am'){f.am+=o.n;s='弾 +'+o.n}else if(o.t==='he'){f.he+=o.n;s='回復キット'}else if(o.t==='ve'){f.ar=o.n;s='ベスト'}
-  else if(f.gun.some(g=>g&&g.k===o.k)){f.am+=o.n||10;s='弾 +'+(o.n||10)}
-  else{let i=f.gun.findIndex(g=>!g);if(i<0)i=f.gun.findIndex(g=>g.k==='pi');if(i<0){i=f.cur;const q=gunF(f);addItem('gun',q.k,q.m,o.x+.3,o.z+.2,1).wait=BT.t+2.5}f.gun[i]={k:o.k,m:o.n};f.rl=0;f.heal=0;if(f.i===0||gunF(f).k==='pi'||w===2)f.cur=i;f.sw=.3;s=WP[o.k].n;f.am+=o.dead?0:20}
+function takeB(f,o){const w=wantB(f,o);if(!w||!o.on)return'';o.on=false;const see=f.i===0;let s='';if(o.t==='am'){f.am+=o.n;s=tr('弾 +{0}',o.n)}else if(o.t==='he'){f.he+=o.n;s=tr('回復キット')}else if(o.t==='ve'){f.ar=o.n;s=tr('ベスト')}
+  else if(f.gun.some(g=>g&&g.k===o.k)){f.am+=o.n||10;s=tr('弾 +{0}',o.n||10)}
+  else{let i=f.gun.findIndex(g=>!g);if(i<0)i=f.gun.findIndex(g=>g.k==='pi');if(i<0){i=f.cur;const q=gunF(f);addItem('gun',q.k,q.m,o.x+.3,o.z+.2,1).wait=BT.t+2.5}f.gun[i]={k:o.k,m:o.n};f.rl=0;f.heal=0;if(f.i===0||gunF(f).k==='pi'||w===2)f.cur=i;f.sw=.3;s=tr(WP[o.k].n);f.am+=o.dead?0:20}
   if(see)pickSnd();return s}
 
 /* ---- 安全な円 ---- */

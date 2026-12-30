@@ -1,6 +1,6 @@
 // 車が陸から海へ出てしまう すき間をさがす： WORK=作業用フォルダ node dev/holes.js [X T L D N S B …]   X=橋のたもとに集中（何も付けないと X）。1つの街につき約40秒、でたらめに走らせ、海に出た場所と回数を書く
 const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir(),ks=process.argv.length>2?process.argv.slice(2):['X'],b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const p=await(await b.newContext({viewport:{width:300,height:160}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
+const p=await(await b.newContext({locale:'ja-JP',viewport:{width:300,height:160}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
 await p.goto(process.env.PAGE||'file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});await p.addScriptTag({content:'window.requestAnimationFrame=()=>0;start();'});
 for(const k of ks){const r=await p.evaluate(({k,sec})=>(0,eval)(`(()=>{const T0=performance.now(),k='${k}',W=TOWN[k],hit={},DT=1/60;let runs=0,bad=0;const oq=typeof onQuay==='function'?onQuay:()=>false,land=(x,z)=>(typeof onLand==='function'?onLand(x,z):Object.values(TOWN).some(t=>t.slabs.some(s=>inPoly(s,x,z))))||oq(x,z);

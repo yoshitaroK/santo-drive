@@ -4,7 +4,7 @@ const [,,PORT,MODE='l',PAGE]=process.argv;
 fs.mkdirSync(process.env.WORK+'/look',{recursive:true});
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const o={l:{viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:1},l2:{viewport:{width:844,height:390},hasTouch:true,isMobile:true,deviceScaleFactor:2},h:{viewport:{width:1100,height:620},deviceScaleFactor:1},p:{viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:1}}[MODE];
- const c=await b.newContext(o),p=await c.newPage();let errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.text().slice(0,900))});p.on('pageerror',e=>errs.push('PE '+e.stack.slice(0,700)));
+ const c=await b.newContext({locale:'ja-JP',...o}),p=await c.newPage();let errs=[];p.on('console',m=>{if(['error','warning'].includes(m.type()))errs.push(m.text().slice(0,900))});p.on('pageerror',e=>errs.push('PE '+e.stack.slice(0,700)));
  await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:process.env.WORK+'/t/package/build/three.min.js',contentType:'text/javascript'});if(u.startsWith('file:'))return r.continue();return r.abort()});
  const open=async page=>{errs=[];const t0=Date.now();await p.goto(page);await p.waitForFunction('window.__ready',null,{timeout:200000});
   await p.evaluate(()=>{window.requestAnimationFrame=()=>0;window.cam=(...a)=>{window.__c=a};window.at=(x,z,h)=>teleport(x,z,h);

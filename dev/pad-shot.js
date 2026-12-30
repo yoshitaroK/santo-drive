@@ -1,7 +1,7 @@
 // 操作ボタンの見た目を、いろいろな画面の大きさで撮る： node dev/pad-shot.js [操作 0〜2、または menu（メニューだけ）]   画像は WORK に pad_*.png
 const {chromium}=require('playwright');(async()=>{const S=process.env.WORK||require('os').tmpdir(),only=process.argv[2];
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const c=await b.newContext({viewport:{width:844,height:326},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await c.newPage();p.on('pageerror',e=>console.log('エラー',e.message));
+const c=await b.newContext({locale:'ja-JP',viewport:{width:844,height:326},hasTouch:true,isMobile:true,deviceScaleFactor:1}),p=await c.newPage();p.on('pageerror',e=>console.log('エラー',e.message));
 await p.route('**/*',r=>{const u=r.request().url();if(u.includes('three.min.js'))return r.fulfill({path:S+'/t/package/build/three.min.js',contentType:'text/javascript'});return u.startsWith('file:')?r.continue():r.abort()});
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.waitForFunction('window.__ready',null,{timeout:150000});
 await p.evaluate('window.__d=draw;window.requestAnimationFrame=()=>0;0');await p.waitForTimeout(200);
